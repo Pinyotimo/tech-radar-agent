@@ -72,6 +72,18 @@ DATA_DIR.mkdir(exist_ok=True)
 HISTORY_CSV = DATA_DIR / "nse_history.csv"
 REDDIT_CACHE = DATA_DIR / "reddit_cache.json"
 ALERT_STATE = DATA_DIR / "alert_state.json"
+NEWS_CACHE = DATA_DIR / "news_cache.json"
+NEWS_HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; TechRadarAgent/2.0; personal use)"}
+NEWS_MAX_AGE = timedelta(days=7)          # drop older news/social posts
+NEWS_CACHE_MAX_AGE = timedelta(hours=48)  # only reuse a last-good fetch for 48h
+# Public, login-free routes verified 2026-11-30. TKWS's own /feed/ is 410 Gone and its
+# newsletter's advertised RSS host (rss.hiivinternal.com) does not resolve publicly, so
+# the publisher's public Telegram preview is used. WSA Intelligence is a waitlist-only BI
+# platform with no public feed/channel; wallstreet.africa/feed.xml is the parent company's
+# press-release feed, not WSA Intelligence posts, so it is deliberately not substituted.
+MARKETS_SOCIAL_SOURCES = {
+    "The Kenyan Wall Street": {"kind": "telegram", "url": "https://t.me/s/kenyanwallstreet"},
+}
 OUT_DIR = Path("output")
 OUT_DIR.mkdir(exist_ok=True)
 
@@ -211,9 +223,12 @@ PURPLE, TEAL, AMBER = "#8B5CF6", "#14B8A6", "#F59E0B"
 PALETTE = ["#2563EB", "#0D9488", "#7C3AED", "#D97706", "#DB2777"]
 
 plt.rcParams.update({
-    "font.family": "DejaVu Sans", "axes.spines.top": False, "axes.spines.right": False,
+    "font.family": "DejaVu Sans", "font.size": 8, "axes.titlesize": 10.5, "axes.labelsize": 8,
+    "xtick.labelsize": 7.5, "ytick.labelsize": 7.5, "legend.fontsize": 7.5,
+    "axes.spines.top": False, "axes.spines.right": False,
     "axes.edgecolor": "#CBD5E1", "axes.labelcolor": GREY, "xtick.color": GREY,
-    "ytick.color": GREY, "axes.grid": True, "grid.color": "#E2E8F0", "grid.linewidth": 0.6,
+    "ytick.color": GREY, "axes.grid": True, "grid.color": "#E2E8F0", "grid.linewidth": 0.5,
+    "grid.alpha": 0.7,
 })
 
 
@@ -649,18 +664,20 @@ def github_charts(g):
     for x, v in zip(xs, vals):
         if v:
             a1.text(x, v + peak * 0.03, str(v), ha="center", fontsize=7, color=NAVY, fontweight="bold")
-    a1.set_xticks(xs)
-    a1.set_xticklabels([d.strftime("%d %b") for d in days], rotation=60, fontsize=7)
+    a1.set_xticks(xs[::2])
+    a1.set_xticklabels([days[i].strftime("%d %b") for i in xs[::2]], rotation=0, fontsize=7)
     a1.grid(False, axis="x")
     a1.spines["left"].set_visible(False)
     a1.set_yticks([])
     ttl(a1, "Commits pushed - last 14 days", fontsize=10)
     top = g["langs"].most_common(6)
     if top:
-        a2.pie([c for _, c in top], labels=[l for l, _ in top], colors=PALETTE,
-               textprops={"fontsize": 7}, wedgeprops={"width": 0.38, "edgecolor": "white"})
-        a2.text(0, 0, f"{sum(g['langs'].values())}\nrepos", ha="center", va="center",
-                fontsize=9, fontweight="bold", color=NAVY, fontfamily="DejaVu Serif")
+        wedges, _ = a2.pie([c for _, c in top], colors=PALETTE,
+                           wedgeprops={"width": 0.38, "edgecolor": "white"})
+        a2.text(0, 0, f"{sum(g['langs'].values())}\ntagged repos", ha="center", va="center",
+                fontsize=8, fontweight="bold", color=NAVY, fontfamily="DejaVu Serif")
+        a2.legend(wedges, [f"{l} ({c})" for l, c in top], loc="upper center",
+                  bbox_to_anchor=(0.5, -0.04), fontsize=6.8, frameon=False, ncol=2)
         ttl(a2, "Repo languages", fontsize=10)
     a2.grid(False)
     fig.tight_layout()
@@ -693,22 +710,147 @@ def _feed_item(e, feed):
             "summary": summary}
 
 
+def _parse_published(value):
+    try:
+        return datetime.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _recent_items(items):
+    """Only posts published within the last 7 days; undated posts are too risky to keep."""
+    cutoff = NOW - NEWS_MAX_AGE
+    return [i for i in items if (dt := _parse_published(i.get("published"))) and dt >= cutoff]
+
+
+def _social_headline(text, limit=160):
+    """First sentence of a post, trimmed at a word boundary; the rest becomes the summary."""
+    text = _plain(text, limit=4000).replace("*", "")  # Telegram posts carry raw Markdown emphasis
+    m = re.match(r"^.{3,%d}?[.!?](?=\s|$)" % (limit - 1), text)
+    if m:
+        title, rest = m.group(0).rstrip(), text[m.end():].strip()
+    else:
+        title = text[:limit].rsplit(" ", 1)[0].rstrip(" ,;:")
+        rest = text[len(title):].lstrip(" .;:,")
+        if rest:
+            title += "…"
+    return title, _plain(rest, limit=320)
+
+
+def _telegram_items(url, source, limit):
+    """Parse t.me/s/<channel> HTML preview (public, no login) into news-shaped items."""
+    r = requests.get(url, headers=NEWS_HEADERS, timeout=15)
+    r.raise_for_status()
+    blocks = re.findall(
+        r'<div class="tgme_widget_message_wrap js-widget_message_wrap".*?'
+        r'(?=<div class="tgme_widget_message_wrap js-widget_message_wrap"|$)', r.text, re.S)
+    items = []
+    for block in blocks:
+        when = re.search(r'<time datetime="([^"]+)"', block)
+        text = re.search(r'<div class="tgme_widget_message_text js-message_text"[^>]*>(.*?)</div>',
+                         block, re.S)
+        if not (when and text):
+            continue
+        title, summary = _social_headline(text.group(1))
+        if not title:
+            continue
+        link = re.search(r'<a class="tgme_widget_message_date" href="([^"]+)"', block)
+        stamp = _parse_published(when.group(1))
+        items.append({"title": title, "url": link.group(1) if link else "",
+                      "source": source, "published": stamp.astimezone(TZ).isoformat() if stamp else None,
+                      "summary": summary})
+    items.sort(key=lambda i: i["published"] or "", reverse=True)  # preview is oldest-first
+    return items[:limit]
+
+
+def _rss_source_items(url, source, limit):
+    r = requests.get(url, headers=NEWS_HEADERS, timeout=12)
+    r.raise_for_status()
+    feed = feedparser.parse(r.content)
+    items = []
+    for e in feed.entries[:limit]:
+        if e.get("title"):
+            item = _feed_item(e, feed)
+            item["source"] = source
+            items.append(item)
+    return items
+
+
+def _load_news_cache():
+    try:
+        return json.loads(NEWS_CACHE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _cached_news(name, cache):
+    rec = cache.get(name) or {}
+    fetched = _parse_published(rec.get("fetched_at"))
+    if not fetched or NOW - fetched > NEWS_CACHE_MAX_AGE:
+        return []
+    out = []
+    for item in _recent_items(rec.get("items") or []):
+        item = dict(item)
+        item["source"] = f"{item.get('source') or name} (cached)"
+        out.append(item)
+    return out
+
+
+def _collect_markets_social(per_section):
+    """Fresh fetch per source with a 48h last-good cache; one failure cannot break the run."""
+    cache = _load_news_cache()
+    items, seen = [], set()
+    for name, spec in MARKETS_SOCIAL_SOURCES.items():
+        fresh = []
+        try:
+            fetch = _telegram_items if spec["kind"] == "telegram" else _rss_source_items
+            fresh = _recent_items(fetch(spec["url"], name, max(per_section, 8)))
+        except Exception as e:
+            print(f"  ! {name}: {e}")
+        if fresh:
+            cache[name] = {"fetched_at": NOW.isoformat(), "items": fresh}
+        else:
+            fresh = _cached_news(name, cache)
+            if fresh:
+                print(f"  ... {name}: using cached items")
+        for item in fresh:
+            key = (item.get("url") or "", item["title"].strip().lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            items.append(item)
+    cache = {name: rec for name, rec in cache.items() if name in MARKETS_SOCIAL_SOURCES}
+    try:
+        NEWS_CACHE.write_text(json.dumps(cache, indent=2), encoding="utf-8")
+    except OSError as e:
+        print(f"  ! news cache: {e}")
+    items.sort(key=lambda i: i["published"] or "", reverse=True)
+    return items[:per_section]
+
+
 def collect_news(per_section=6):
     out = {}
     for section, urls in NEWS_FEEDS.items():
         items, seen = [], set()
         for u in urls:
             try:
-                feed = feedparser.parse(requests.get(u, headers={"User-Agent": "TechRadarAgent/2.0"},
+                feed = feedparser.parse(requests.get(u, headers=NEWS_HEADERS,
                                                      timeout=10).content)
                 for e in feed.entries[:5]:
-                    if e.get("title") and e.title not in seen:
-                        seen.add(e.title)
+                    key = (e.get("link") or "", e.title.strip().lower())
+                    if e.get("title") and key not in seen:
+                        seen.add(key)
                         items.append(_feed_item(e, feed))
             except Exception:
                 continue
+        items = _recent_items(items)
         items.sort(key=lambda i: i["published"] or "", reverse=True)   # newest first
         out[section] = items[:per_section]
+    try:
+        out["Markets & social"] = _collect_markets_social(per_section)
+    except Exception as e:
+        print(f"  ! markets & social: {e}")
+        out["Markets & social"] = []
     return out
 
 
@@ -1102,14 +1244,19 @@ def mmf_chart(data):
     x = list(range(len(watch)))
     ax.bar([i - 0.2 for i in x], vals, 0.4, color=BLUE, label="Published yield")
     ax.bar([i + 0.2 for i in x], nets, 0.4, color=TEAL, label="After 15% WHT")
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels, rotation=0, ha="center", fontsize=7.5)
+    ax.set_ylabel("% p.a.")
+    for i, v in enumerate(vals):
+        ax.text(i - 0.2, v + 0.08, f"{v:.2f}", ha="center", va="bottom", fontsize=7, color=NAVY)
+        ax.text(i + 0.2, nets[i] + 0.08, f"{nets[i]:.2f}", ha="center", va="bottom", fontsize=7, color=TEAL)
     avg = data.get("market_avg")
     if avg:
-        ax.axhline(avg, color=AMBER, lw=1.6, ls="--", label=f"Market avg {avg:.2f}%")
-    ax.set_xticks(x)
-    ax.set_xticklabels(labels, rotation=18, ha="right", fontsize=8)
-    ax.set_ylabel("% p.a.")
+        ax.axhline(avg, color=AMBER, lw=1.4, ls="--")
+        ax.text(-0.45, avg + 0.1, f"avg {avg:.2f}%", color=AMBER,
+                fontsize=7, ha="left", va="bottom")
     ttl(ax, "Watched funds - published yield vs after-tax")
-    ax.legend(frameon=False, fontsize=8)
+    ax.margins(y=0.18)
     fig.tight_layout()
     return fig_to_image(fig)
 
@@ -1125,11 +1272,20 @@ def mmf_history_chart(data):
     if not series:
         return None
     fig, ax = plt.subplots(figsize=(8, 3))
-    for name, pts in series:
-        ax.plot([p[0] for p in pts], [p[1] for p in pts], marker="o", ms=3, lw=1.6, label=name)
+    for idx, (name, pts) in enumerate(series):
+        color = PALETTE[idx % len(PALETTE)]
+        ax.plot([p[0] for p in pts], [p[1] for p in pts], marker="o", ms=2.6, lw=1.5, color=color)
+        short = (name.replace(" Money Market Fund", " MMF").replace(" Multi Asset", "")
+                 .replace(" (KES)", " KES"))
+        ax.text(pts[-1][0], pts[-1][1] + 0.04, short, color=color, fontsize=7,
+                ha="right", va="bottom", bbox=dict(facecolor="white", edgecolor="none", alpha=0.8, pad=0.4))
     ax.set_ylabel("% p.a.")
-    ttl(ax, "Yield history - daily readings")
-    ax.legend(frameon=False, fontsize=7, ncol=2)
+    ticks = ax.get_xticks()
+    if len(ticks) > 6:
+        ax.set_xticks(ticks[::max(1, len(ticks) // 5)])
+    fig.autofmt_xdate(rotation=0, ha="center")
+    ttl(ax, "Yield history - stored daily readings")
+    ax.margins(y=0.22, x=0.02)
     fig.tight_layout()
     return fig_to_image(fig)
 
@@ -1374,23 +1530,30 @@ def market_commentary(nse, glob, news):
 
 # ------------------------------------------------------------------ 5. PDF BUILD
 ss = getSampleStyleSheet()
-H1 = ParagraphStyle("H1", parent=ss["Title"], fontName=SERIF_B, fontSize=26,
-                    textColor=colors.white, alignment=0, leading=30)
-SUB = ParagraphStyle("SUB", parent=ss["Normal"], fontName=SANS, fontSize=10, textColor=colors.HexColor("#CBD5E1"))
-H2 = ParagraphStyle("H2", parent=ss["Heading2"], fontName=SERIF_B, fontSize=16,
-                    textColor=colors.HexColor(NAVY), spaceBefore=12, spaceAfter=2)
-H3 = ParagraphStyle("H3", parent=ss["Heading3"], fontName=SANS_B, fontSize=10.5,
-                    textColor=colors.HexColor(BLUE), spaceBefore=8, spaceAfter=3)
+H1 = ParagraphStyle("H1", parent=ss["Title"], fontName=SERIF_B, fontSize=25,
+                    textColor=colors.white, alignment=0, leading=29, spaceAfter=2)
+SUB = ParagraphStyle("SUB", parent=ss["Normal"], fontName=SANS, fontSize=9.5, leading=13,
+                     textColor=colors.HexColor("#CBD5E1"))
+H2 = ParagraphStyle("H2", parent=ss["Heading2"], fontName=SERIF_B, fontSize=15,
+                    textColor=colors.HexColor(NAVY), spaceBefore=10, spaceAfter=5, leading=18,
+                    keepWithNext=1)
+H3 = ParagraphStyle("H3", parent=ss["Heading3"], fontName=SANS_B, fontSize=10,
+                    textColor=colors.HexColor(NAVY), spaceBefore=9, spaceAfter=3, leading=13,
+                    keepWithNext=1)
 BODY = ParagraphStyle("BODY", parent=ss["Normal"], fontName=SANS, fontSize=9, leading=13,
-                      textColor=colors.HexColor("#334155"))
-SMALL = ParagraphStyle("SMALL", parent=BODY, fontSize=8, textColor=colors.HexColor(GREY))
-BUL = ParagraphStyle("BUL", parent=BODY, leftIndent=10, bulletIndent=0, spaceAfter=2)
+                      textColor=colors.HexColor("#334155"), spaceAfter=3)
+SMALL = ParagraphStyle("SMALL", parent=BODY, fontSize=8, leading=11, textColor=colors.HexColor(GREY))
+CAPTION = ParagraphStyle("CAPTION", parent=SMALL, fontSize=7.5, leading=10,
+                         textColor=colors.HexColor(GREY))
+BUL = ParagraphStyle("BUL", parent=BODY, fontSize=9, leftIndent=11, bulletIndent=0, spaceAfter=3)
 
 
 def section(title, need_mm=70):
-    """Heading + rule; CondPageBreak moves it to a new page only if little room is left."""
-    return [CondPageBreak(need_mm * mm), P(title, H2),
-            HRFlowable(width="100%", thickness=1.4, color=colors.HexColor(BLUE), spaceBefore=0, spaceAfter=6)]
+    """Heading + rule; CondPageBreak moves the whole heading block if space is short."""
+    return [CondPageBreak(need_mm * mm),
+            KeepTogether([P(title, H2),
+                          HRFlowable(width="100%", thickness=1.2, color=colors.HexColor(BLUE),
+                                     spaceBefore=1, spaceAfter=7)])]
 
 
 def banner(title, subtitle):
@@ -1437,6 +1600,13 @@ def trunc(s, n):
     return s if len(s) <= n else s[:n - 1] + "..."
 
 
+def tidy_money(s):
+    """Serrari repeats some values ('550MKES 550M'); display the amount once."""
+    s = latin(s or "").strip()
+    m = re.fullmatch(r"([0-9][0-9.,]*\s*[KMB]?)\s*KES\s*\1", s)
+    return "KES " + m.group(1) if m else (s or "-")
+
+
 def footer(canvas, doc):
     canvas.saveState()
     canvas.setFont(SANS, 7.5)
@@ -1464,9 +1634,119 @@ def callout(flowables, accent=BLUE, bg="#F5F3FF"):
     return t
 
 
+def kpi_tiles(tiles):
+    """Compact KPI strip: (label, value, delta text, tone). Tone None = neutral."""
+    if not tiles:
+        return None
+    n = len(tiles)
+    cells = []
+    for label, value, delta, tone in tiles:
+        col = GREEN if tone is True else RED if tone is False else GREY
+        cells.append(Paragraph(
+            f'<font name="{SERIF_B}" size="14" color="{NAVY}">{escape(str(value))}</font><br/>'
+            f'<font name="{SANS}" size="7" color="{GREY}">{escape(str(label).upper())}</font><br/>'
+            f'<font name="{SANS}" size="7" color="{col}">{escape(str(delta))}</font>', BODY))
+    t = Table([cells], colWidths=[180 * mm / n] * n)
+    t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(LIGHT)),
+                           ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#E2E8F0")),
+                           ("INNERGRID", (0, 0), (-1, -1), 0.5, colors.white),
+                           ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                           ("TOPPADDING", (0, 0), (-1, -1), 7),
+                           ("BOTTOMPADDING", (0, 0), (-1, -1), 7)]))
+    return t
+
+
+def takeaway_box(lines):
+    """Cover box: three facts drawn from this run's data, never generated prose."""
+    if not lines:
+        return None
+    body = [Paragraph('<font name="%s" size="8" color="%s">TOP 3 TAKEAWAYS</font>' % (SANS_B, NAVY), BODY)]
+    for i, line in enumerate(lines, 1):
+        body.append(Paragraph(f'<font name="{SANS_B}" size="8" color="{BLUE}">{i:02d}</font>  '
+                              f'{escape(latin(line))}', BODY))
+    return callout(body, BLUE, "#F8FAFC")
+
+
+def header_footer(canvas, doc):
+    canvas.saveState()
+    canvas.setFont(SANS, 7)
+    canvas.setFillColor(colors.HexColor(GREY))
+    canvas.drawString(15 * mm, 289 * mm, "TECHWATCH  /  DAILY INTELLIGENCE")
+    canvas.drawRightString(195 * mm, 289 * mm, TODAY_PRETTY.upper())
+    canvas.setStrokeColor(colors.HexColor("#E2E8F0"))
+    canvas.setLineWidth(0.5)
+    canvas.line(15 * mm, 286 * mm, 195 * mm, 286 * mm)
+    canvas.setFont(SANS, 7.5)
+    canvas.drawString(15 * mm, 8 * mm,
+                      f"TechWatch Daily Intelligence - {TODAY_PRETTY} - AI by {LLM_NAME} - not investment advice")
+    canvas.drawRightString(195 * mm, 8 * mm, f"Page {doc.page}")
+    canvas.restoreState()
+
+
+def _previous_nse_breadth(symbols):
+    """Advancers/decliners on the last two dates stored in data/nse_history.csv."""
+    try:
+        by_date = defaultdict(dict)
+        for row in csv.DictReader(HISTORY_CSV.open(encoding="utf-8")):
+            by_date[row["date"]][row["symbol"]] = float(row["price"])
+    except (OSError, ValueError):
+        return None
+    dates = sorted(by_date)[-2:]
+    if len(dates) < 2:
+        return None
+    prev, cur = dates
+    adv = dec = 0
+    for sym in symbols:
+        if sym in by_date[prev] and sym in by_date[cur]:
+            if by_date[cur][sym] > by_date[prev][sym]:
+                adv += 1
+            elif by_date[cur][sym] < by_date[prev][sym]:
+                dec += 1
+    return adv, dec, prev
+
+
+def _mmf_history_delta(mmf):
+    """Average-yield change between the last two stored daily readings (no inference)."""
+    hist = mmf.get("history") or {}
+    dates = sorted({p["date"] for pts in hist.values() for p in pts if p.get("date")})[-2:]
+    if len(dates) < 2:
+        return None
+    avgs = []
+    for d in dates:
+        vals = [p["yield"] for pts in hist.values() for p in pts
+                if p.get("date") == d and p.get("yield") is not None]
+        avgs.append(sum(vals) / len(vals) if vals else None)
+    if None in avgs:
+        return None
+    return avgs[-1] - avgs[0], dates[0]
+
+
+def news_theme(it):
+    src = str(it.get("source") or "").split(" (cached)")[0]
+    if src in MARKETS_SOCIAL_SOURCES or str(it.get("url") or "").startswith("https://t.me/"):
+        return "Social/analysis"
+    desk = it.get("desk") or ""
+    if desk == "Kenya Tech & Events":
+        return "Kenya tech"
+    if desk == "NSE & Kenya Markets":
+        return "Markets"
+    return "Global tech"
+
+
+def news_tags(it):
+    tags = []
+    if news_theme(it) == "Social/analysis":
+        tags.append(pill("Social", TEAL))
+    if "(cached)" in str(it.get("source") or ""):
+        tags.append(pill("Cached", AMBER))
+    elif (it.get("age_h") or 0) > 48:
+        tags.append(pill("Stale", GREY))
+    return tags
+
+
 def news_block(it, show_desk=True):
     col = report_html.DESK_HEX.get(it["desk"], BLUE)
-    flags = []
+    flags = [t for t in news_tags(it) if not (t == pill("Social", TEAL) and it["desk"] == "Markets & social")]
     if "breaking" in it["flags"]:
         flags.append(pill("Breaking", RED))
     if "high" in it["flags"]:
@@ -1478,7 +1758,7 @@ def news_block(it, show_desk=True):
     meta = f'{escape(latin(it.get("source") or ""))} · {escape(report_html.ago(it["dt"], NOW))}'
     out = [Paragraph(head, SMALL)] if head.strip() else []
     out.append(Paragraph(f'<font name="{SANS_B}" size="10">{link_markup(it["title"], it.get("url", ""))}</font>', BODY))
-    out.append(Paragraph(meta, SMALL))
+    out.append(Paragraph(meta, CAPTION))
     if it.get("why"):
         out.append(Paragraph(f'<font color="{PURPLE}"><b>Why it matters (AI):</b></font> {escape(latin(it["why"]))}', BODY))
     out.append(Spacer(1, 6))
@@ -1490,138 +1770,200 @@ def build_pdf(path, weather, nse, glob, gh_data, news, reddit, brief, news_take,
                             topMargin=12 * mm, bottomMargin=16 * mm, title="TechWatch Daily Intelligence")
     ctx = ctx or {}
     prep = prep or {"items": [], "events": [], "ops": []}
-    s = [banner("TechWatch · Daily Intelligence",
-                f"{TODAY_PRETTY}  |  {LOCATION['name']}  |  Generated {NOW.strftime('%H:%M')} EAT"), Spacer(1, 8)]
+    mk = [r for r in ctx.get("nse_market") or [] if r.get("pct") is not None]
+    mmf = ctx.get("mmf") or {}
+    ca = ctx.get("corporate_actions") or {}
+    wk = ctx.get("weekly") or {}
+    n = [0]
 
-    # 1. Executive briefing
+    def head(title, need_mm=70):
+        n[0] += 1
+        return section(f"{n[0]}  {title}", need_mm)
+
+    s = [banner("TechWatch · Daily Intelligence",
+                f"{TODAY_PRETTY}  |  {LOCATION['name']}  |  As of {NOW.strftime('%H:%M')} EAT"),
+         Spacer(1, 6)]
+    takeaways = []
+    if mk:
+        mover = max(mk, key=lambda r: abs(r["pct"]))
+        takeaways.append(f"NSE mover: {mover['sym']} {fmt_pct(mover['pct'])}")
+    watched = [w for w in mmf.get("watch") or [] if w.get("change30") is not None]
+    if watched:
+        w = max(watched, key=lambda x: abs(x["change30"]))
+        takeaways.append(f"MMF: {w['watch_name']} {w['change30']:+.2f} pp over 30d")
+    elif mmf.get("market_avg") is not None:
+        takeaways.append(f"MMF market average {mmf['market_avg']:.2f}% p.a. (no 30d delta)")
+    else:
+        takeaways.append("MMF yields: n/a")
+    takeaways.append("Top headline: " + (trunc(prep["items"][0]["title"], 105) if prep["items"] else "n/a"))
+    cover = takeaway_box(takeaways[:3])
+    if cover:
+        s += [cover, Spacer(1, 8)]
+
+    # Executive briefing (AI interpretation stays visually separate from the facts above).
     if brief:
-        s += section("1  Executive briefing", 40)
+        s += head("Executive briefing", 40)
         s.append(callout([bullet(l) for l in brief.splitlines() if l.strip()]
                          + [P(f"AI summary of the data in this report ({LLM_NAME}).", SMALL)], PURPLE))
     if weather:
         c, d = weather["current"], weather["daily"]
-        s += [Spacer(1, 6), P(f"{LOCATION['name']} weather - today", H3),
-              kpi_row([("Now", f"{c['temperature_2m']:.0f} C"),
-                       ("High / Low", f"{d['temperature_2m_max'][0]:.0f} / {d['temperature_2m_min'][0]:.0f} C"),
+        s += [P(f"{LOCATION['name']} weather - today", H3),
+              kpi_row([("Now", f"{c['temperature_2m']:.0f}° C"),
+                       ("High / Low", f"{d['temperature_2m_max'][0]:.0f}° / {d['temperature_2m_min'][0]:.0f}° C"),
                        ("Conditions", WMO.get(c["weather_code"], "-")),
                        ("Rain chance", f"{d['precipitation_probability_max'][0]}%"),
-                       ("Wind", f"{c['wind_speed_10m']:.0f} km/h")])]
+                       ("Wind", f"{c['wind_speed_10m']:.0f} km/h")]), Spacer(1, 6)]
 
-    # 2. Top stories (ranked)
+    # Top stories (ranked).
     if prep["items"]:
-        s += section("2  Top technology news", 60)
-        s.append(P("Ranked by AI-estimated impact, recency, your alert keywords and Kenyan relevance.", SMALL))
-        s.append(Spacer(1, 4))
+        s += head("Top technology news", 60)
+        s.append(P("Ranked by impact, recency, your alert keywords and Kenyan relevance.", CAPTION))
         s += [news_block(it) for it in prep["items"][:6]]
 
-    # 3. Nairobi events
-    s += section("3  Nairobi technology events", 50)
+    # Nairobi events - the section is omitted entirely when there are no events.
     if prep["events"]:
+        s += head("Nairobi technology events", 50)
         rows = []
         for ev in sorted(prep["events"], key=lambda x: (-x["register_now"], x["dt"]))[:12]:
             price = "Free" if ev.get("is_free") else (ev.get("price_text") or "Paid")
-            reg = "REGISTER SOON" if ev["register_now"] else (ev.get("availability") or "-")
+            if ev["register_now"]:
+                reg = Paragraph(f'<font color="{RED}"><b>Register soon</b></font>', SMALL)
+            elif "open" in str(ev.get("availability") or "").lower():
+                reg = Paragraph(f'<font color="{GREEN}"><b>Open</b></font>', SMALL)
+            else:
+                reg = Paragraph(trunc(ev.get("availability") or "-", 14), SMALL)
             rows.append([Paragraph(ev["dt"].strftime("%a %d %b<br/>%H:%M"), SMALL),
                          Paragraph(link_markup(ev["name"], ev["url"]) + "<br/>"
                                    + escape(latin(ev.get("organizer") or "")), SMALL),
                          Paragraph("Online" if ev["online"] else escape(latin(ev.get("area") or ev.get("city") or "Nairobi")), SMALL),
-                         price, Paragraph(f'<font color="{RED if ev["register_now"] else GREY}"><b>{escape(reg)}</b></font>', SMALL)])
+                         price, reg])
         s.append(data_table(["When", "Event / organizer", "Where", "Price", "Registration"], rows, [22, 80, 32, 20, 26]))
-        s.append(P("Source: Luma public Nairobi feed. Instagram, WhatsApp, LinkedIn and Microsoft Events are not connected yet.", SMALL))
-    else:
-        s.append(P("No upcoming events returned by Luma this run.", SMALL))
+        s.append(P("Source: Luma public Nairobi feed. Instagram, WhatsApp, LinkedIn and Microsoft Events are not connected yet.", CAPTION))
 
-    # 4. Developer activity
+    # Developer activity.
     if gh_data:
         u = gh_data["user"]
-        s += section(f"4  Developer activity - GitHub {GITHUB_USER}", 110) + [
-            kpi_row([("Commits (14d)", gh_data["total14"]), ("Public repos", u["public_repos"]),
-                     ("Stars", gh_data["stars"]), ("Followers", u["followers"])]),
-            Spacer(1, 6), github_charts(gh_data)]
+        s += head(f"Developer activity - GitHub {GITHUB_USER}", 110)
+        s.append(kpi_tiles([("Commits 14d", gh_data["total14"], "no stored history", None),
+                            ("Public repos", u["public_repos"], "github.com", None),
+                            ("Stars", gh_data["stars"], "github.com", None),
+                            ("Followers", u["followers"], "github.com", None)]))
+        s += [Spacer(1, 6), github_charts(gh_data)]
         if gh_data["pushes"]:
+            pushes = sorted(gh_data["pushes"],
+                            key=lambda p: datetime.strptime(f"{NOW.year} {p[0]}", "%Y %d %b %H:%M"),
+                            reverse=True)
             s += [P("Recent pushes", H3),
                   data_table(["When", "Repo", "#", "Latest message"],
-                             [[w, trunc(r.split("/")[-1], 26), n, trunc(m, 48)] for w, r, n, m in gh_data["pushes"]],
-                             [28, 55, 10, 87], mono_cols=(0,))]
+                             [[p[0], trunc(p[1].split("/")[-1], 22), p[2], trunc(p[3] or "-", 58)]
+                              for p in pushes[:8]],
+                             [29, 42, 8, 101], mono_cols=(0,))]
 
-    # 5. Markets
-    s += section("5  Markets", 90)
-    if nse:
-        ch = nse_chart(nse)
-        if ch:
-            s.append(ch)
-        missing = [r["sym"] for r in nse if r["price"] is None]
-        if len(missing) == len(nse):
-            note = "NSE price sources were unreachable for this run."
-        else:
-            note = f"NSE prices are end-of-day closes (not live), source: {ctx.get('nse_source', 'NSE table')}."
-            if missing:
-                note += f" No NSE listing found for: {', '.join(missing)}."
-        note += " Dangote Petroleum Refinery is unlisted, so no price."
-        s.append(P(note, SMALL))
-    mk = [r for r in ctx.get("nse_market") or [] if r.get("pct") is not None]
-    if mk:
-        adv = sum(1 for r in mk if r["pct"] > 0)
-        dec = sum(1 for r in mk if r["pct"] < 0)
-        g = sorted([r for r in mk if r["pct"] > 0], key=lambda r: -r["pct"])[:5]
-        l = sorted([r for r in mk if r["pct"] < 0], key=lambda r: r["pct"])[:5]
-        s += [P(f"NSE breadth: {adv} advancing, {dec} declining, {len(ctx['nse_market']) - adv - dec} unchanged or not traded", H3)]
-        rows = []
-        for i in range(max(len(g), len(l))):
-            a_ = g[i] if i < len(g) else None
-            b_ = l[i] if i < len(l) else None
-            rows.append([a_["sym"] if a_ else "", Paragraph(f'<font color="{GREEN}"><b>{fmt_pct(a_["pct"])}</b></font>', BODY) if a_ else "",
-                         b_["sym"] if b_ else "", Paragraph(f'<font color="{RED}"><b>{fmt_pct(b_["pct"])}</b></font>', BODY) if b_ else ""])
-        if rows:
-            s.append(data_table(["Top gainer", "Change", "Top loser", "Change"], rows, [45, 45, 45, 45], mono_cols=(0, 2)))
-    if glob:
-        gc = global_chart(glob)
-        if gc:
-            s += [Spacer(1, 8), gc]
-    if ctx.get("market_take"):
-        s += [Spacer(1, 6), callout([P("Daily market analysis (AI interpretation, not investment advice)", H3)]
-                                    + [bullet(l) for l in ctx["market_take"].splitlines() if l.strip()],
-                                    PURPLE)]
+    # Markets.
+    if nse or mk or glob or wk.get("movers"):
+        s += head("Markets", 90)
+        tiles = []
+        adv = dec = 0
+        up = down = []
+        if mk:
+            adv = sum(1 for r in mk if r["pct"] > 0)
+            dec = sum(1 for r in mk if r["pct"] < 0)
+            up = sorted([r for r in mk if r["pct"] > 0], key=lambda r: -r["pct"])
+            down = sorted([r for r in mk if r["pct"] < 0], key=lambda r: r["pct"])
+            prev = _previous_nse_breadth([r["sym"] for r in mk])
+            delta = (f"prev {prev[0]}A / {prev[1]}D · {prev[2][5:]}" if prev else "no stored history")
+            tiles.append(("NSE adv / dec", f"{adv} / {dec}", delta, None))
+            tiles.append(("Best / worst", (f"{up[0]['sym']} / {down[0]['sym']}" if up and down else "n/a"),
+                          (f"{fmt_pct(up[0]['pct'])} / {fmt_pct(down[0]['pct'])}" if up and down else "-"), None))
+        if wk.get("movers"):
+            best, worst = wk["movers"][0], wk["movers"][-1]
+            tiles.append(("5-day range", f"{fmt_pct(best['week'])} / {fmt_pct(worst['week'])}",
+                          f"as at {wk.get('as_of') or 'n/a'}", None))
+        t = kpi_tiles(tiles)
+        if t:
+            s += [t, Spacer(1, 6)]
+        if nse:
+            ch = nse_chart(nse)
+            if ch:
+                s.append(ch)
+            missing = [r["sym"] for r in nse if r["price"] is None]
+            if len(missing) == len(nse):
+                note = "NSE price sources were unreachable for this run."
+            else:
+                note = f"NSE prices are end-of-day closes (not live), source: {ctx.get('nse_source', 'NSE table')}."
+                if missing:
+                    note += f" No NSE listing found for: {', '.join(missing)}."
+            note += " Dangote Petroleum Refinery is unlisted, so no price."
+            s.append(P(note, CAPTION))
+        if mk:
+            s += [P(f"NSE breadth: {adv} advancing, {dec} declining, "
+                    f"{len(ctx['nse_market']) - adv - dec} unchanged or not traded", H3)]
+            rows = []
+            for i in range(max(len(up), len(down))):
+                a_ = up[i] if i < len(up) else None
+                b_ = down[i] if i < len(down) else None
+                rows.append([a_["sym"] if a_ else "",
+                             Paragraph(f'<font color="{GREEN}"><b>{fmt_pct(a_["pct"])}</b></font>', BODY) if a_ else "",
+                             b_["sym"] if b_ else "",
+                             Paragraph(f'<font color="{RED}"><b>{fmt_pct(b_["pct"])}</b></font>', BODY) if b_ else ""])
+            if rows:
+                s.append(KeepTogether(data_table(["Top gainer", "Change", "Top loser", "Change"], rows,
+                                                 [45, 45, 45, 45], mono_cols=(0, 2))))
+        if glob:
+            gc = global_chart(glob)
+            if gc:
+                s += [Spacer(1, 8), gc]
+        if ctx.get("market_take"):
+            s += [Spacer(1, 6), callout([P("Daily market analysis (AI interpretation, not investment advice)", H3)]
+                                        + [bullet(l) for l in ctx["market_take"].splitlines() if l.strip()],
+                                        PURPLE)]
+        if wk.get("movers"):
+            wc = weekly_movers_chart(wk)
+            if wc:
+                s += [Spacer(1, 8), wc]
+            best, worst = wk["movers"][0], wk["movers"][-1]
+            s.append(callout([P(f"Best of the week: {best['sym']} {fmt_pct(best['week'])} · "
+                                f"Worst: {worst['sym']} {fmt_pct(worst['week'])} "
+                                f"({wk.get('as_of') or 'n/a'}, {wk.get('count', 0)} counters)", BODY)], TEAL))
 
-    wk = ctx.get("weekly") or {}
-    if wk.get("movers"):
-        wc = weekly_movers_chart(wk)
-        if wc:
-            s += [Spacer(1, 8), wc]
-        best, worst = wk["movers"][0], wk["movers"][-1]
-        s.append(callout([P(f"Best of the week: {best['sym']} {fmt_pct(best['week'])} · "
-                           f"Worst: {worst['sym']} {fmt_pct(worst['week'])} "
-                           f"({wk.get('as_of') or 'n/a'}, {wk.get('count', 0)} counters)", BODY)], TEAL))
-
-    # 6. Dividends, book closures and corporate actions
+    # Dividends, book closures and corporate actions.
     ca = ctx.get("corporate_actions") or {}
-    s += section("6  Dividends, book closures and corporate actions", 60)
     if ca.get("upcoming"):
-        rows = []
-        for ev in ca["upcoming"][:10]:
-            rows.append([Paragraph(ev.get("ticker") or "-", SMALL),
-                         Paragraph(trunc(ev["company"], 34), SMALL),
-                         Paragraph(ev.get("dps") or "-", SMALL),
-                         Paragraph(ev["closure"].strftime("%a %d %b %Y"), SMALL),
-                         Paragraph(f'{ev["days"]}d', SMALL),
-                         Paragraph(trunc(ev.get("payment_text") or "-", 22), SMALL),
-                         Paragraph(trunc(ev.get("status") or "-", 30), SMALL)])
-        s.append(data_table(["Code", "Company", "DPS", "Book closure", "In", "Payment", "Status"],
-                            rows, [12, 50, 18, 30, 10, 28, 32]))
-        s.append(P("Source: " + ca.get("source", "") + ". Dates are issuer/CDSC announcements, not exchange "
-                    "guarantees. NSE equities settle T+3, so the last cum-date (not the closure date) is the "
-                    "real qualification deadline. Confirm the latest notice before trading.", SMALL))
-    else:
-        s.append(P("No upcoming book closures were found in the collected calendars this run.", SMALL))
-    if ca.get("recent"):
-        s.append(Spacer(1, 4))
-        s.append(P("Recently closed: " + "; ".join(
-            f"{e['ticker'] or e['company']} ({e['closure'].strftime('%d %b')})" for e in ca["recent"][:6]), SMALL))
+        s += head("Dividends, book closures and corporate actions", 60)
+        if ca.get("upcoming"):
+            rows = []
+            for ev in ca["upcoming"][:10]:
+                rows.append([Paragraph(ev.get("ticker") or "-", SMALL),
+                             Paragraph(trunc(ev["company"], 34), SMALL),
+                             Paragraph(ev.get("dps") or "-", SMALL),
+                             Paragraph(ev["closure"].strftime("%a %d %b %Y"), SMALL),
+                             Paragraph(f'{ev["days"]}d', SMALL),
+                             Paragraph(trunc(ev.get("payment_text") or "-", 22), SMALL),
+                             Paragraph(trunc(ev.get("status") or "-", 30), SMALL)])
+            s.append(data_table(["Code", "Company", "DPS", "Book closure", "In", "Payment", "Status"],
+                                rows, [12, 50, 18, 30, 10, 28, 32]))
+            s.append(P("Source: " + ca.get("source", "") + ". Dates are issuer/CDSC announcements, not exchange "
+                       "guarantees. NSE equities settle T+3, so the last cum-date (not the closure date) is the "
+                       "real qualification deadline. Confirm the latest notice before trading.", CAPTION))
+        if ca.get("recent"):
+            s.append(P("Recently closed: " + "; ".join(
+                f"{e['ticker'] or e['company']} ({e['closure'].strftime('%d %b')})" for e in ca["recent"][:6]), SMALL))
 
-    # 7. MMFs and special funds
-    mmf = ctx.get("mmf") or {}
-    s += section("7  MMFs and special funds", 60)
     if mmf.get("watch"):
+        s += head("MMFs and special funds", 60)
+        tiles = []
+        avg = mmf.get("market_avg")
+        if avg is not None:
+            d = _mmf_history_delta(mmf)
+            as_of = str(mmf.get("as_of") or "")
+            cached = bool(as_of and as_of[:10] != TODAY)
+            delta = (f"{d[0]:+.2f} pp vs {d[1][5:]}" if d else
+                     ("cached · " + as_of if cached else "n/a - no history"))
+            tiles.append(("Market avg", f"{avg:.2f}%", delta, None))
+        tiles.append(("Watched funds", len(mmf["watch"]), "funds tracked", None))
+        t = kpi_tiles(tiles)
+        if t:
+            s += [t, Spacer(1, 6)]
         ch = mmf_chart(mmf)
         if ch:
             s.append(ch)
@@ -1634,7 +1976,7 @@ def build_pdf(path, weather, nse, glob, gh_data, news, reddit, brief, news_take,
         if macro.get("usdkes") is not None:
             bits.append(f"USD/KES {macro['usdkes']:.2f}")
         if bits:
-            s.append(P("Rates: " + " · ".join(bits), SMALL))
+            s.append(P("Rates: " + " · ".join(bits), CAPTION))
         rows = []
         for w in mmf["watch"]:
             rows.append([Paragraph(trunc(w["watch_name"], 30), SMALL),
@@ -1642,58 +1984,76 @@ def build_pdf(path, weather, nse, glob, gh_data, news, reddit, brief, news_take,
                          Paragraph(f'{w["yield"]:.2f}%' if w.get("yield") is not None else "n/a", SMALL),
                          Paragraph(f'{w["net"]:.2f}%' if w.get("net") is not None else "n/a", SMALL),
                          Paragraph(f'{w["change30"]:+.2f} pp' if w.get("change30") is not None else "-", SMALL),
-                         Paragraph(trunc(w.get("aum") or "-", 16), SMALL),
-                         Paragraph(trunc(w.get("min") or "-", 16), SMALL)])
-        s.append(data_table(["Fund", "Type", "Yield", "After tax", "30d chg", "AUM", "Min"],
-                            rows, [48, 22, 16, 18, 16, 22, 20]))
-        avg = mmf.get("market_avg")
+                         Paragraph(tidy_money(w.get("aum")), SMALL),
+                         Paragraph(tidy_money(w.get("min")), SMALL)])
+        s.append(KeepTogether(data_table(["Fund", "Type", "Yield", "After tax", "30d chg", "AUM", "Min"],
+                                         rows, [48, 22, 17, 18, 17, 29, 29])))
         s.append(P((f"Market average across {len(mmf.get('mmfs') or [])} shilling MMFs: {avg:.2f}%"
                     if avg else "Market average unavailable")
-                    + f" · figures as at {mmf.get('as_of') or 'n/a'} · source: {mmf.get('source', 'Serrari Group')}. "
-                    "Yields are the managers' published figures, net of fees and before 15% withholding tax "
-                    "unless labelled after tax. Past yields are not a promise.", SMALL))
+                   + f" · figures as at {mmf.get('as_of') or 'n/a'} · source: {mmf.get('source', 'Serrari Group')}. "
+                   "Yields are the managers' published figures, net of fees and before 15% withholding tax "
+                   "unless labelled after tax. Past yields are not a promise.", CAPTION))
         hc = mmf_history_chart(mmf)
         if hc:
             s += [Spacer(1, 6), hc]
-    else:
-        s.append(P("MMF and special-fund data was unavailable this run.", SMALL))
 
-    # News by desk
-    s += section("8  News coverage by desk", 60)
-    for sec_name, items in news.items():
-        col = report_html.DESK_HEX.get(sec_name, BLUE)
-        block = [Paragraph(f'<font color="{col}">●</font> {escape(sec_name)}', H3)]
-        if news_take.get(sec_name):
-            block += [bullet(l) for l in news_take[sec_name].splitlines() if l.strip()]
-        block.append(Spacer(1, 2))
-        for i in items:
-            when = report_html.ago(report_html.parse_dt(i.get("published")), NOW)
-            block.append(Paragraph("&bull; " + link_markup(i["title"], i["url"])
-                                   + f' <font color="{GREY}">· {escape(latin(i.get("source") or ""))} · {when}</font>', SMALL))
-        s.append(KeepTogether(block))
+    if any(news.values()):
+        news_head = head("News coverage by theme", 40)
+        shown = {i.get("url") for i in prep["items"][:6]}
+        groups = {theme: [] for theme in ("Markets", "Kenya tech", "Global tech", "Social/analysis")}
+        for it in prep["items"][6:]:
+            if it.get("url") in shown:
+                continue
+            groups[news_theme(it)].append(it)
+        theme_parts = []
+        for theme, its in groups.items():
+            if not its:
+                continue
+            part = [Paragraph(theme, H3)]
+            for i in its[:3]:
+                when = report_html.ago(report_html.parse_dt(i.get("published")), NOW)
+                tags = " " + " ".join(news_tags(i)) if news_tags(i) else ""
+                summary = trunc(latin(i.get("summary") or ""), 90)
+                part.append(KeepTogether([
+                    Paragraph(link_markup(i["title"], i.get("url", "")) + tags, BODY),
+                    Paragraph(f'<font color="{GREY}">{escape(latin(i.get("source") or ""))} · {when}</font>', CAPTION),
+                    Paragraph(escape(latin(summary)), CAPTION) if summary else Spacer(1, 1)]))  # type: ignore[arg-type]
+            theme_parts.append(part)
+        if theme_parts:
+            first = theme_parts[0]
+            s.append(news_head[0])
+            s.append(KeepTogether([news_head[1], first[0], first[1]]))  # type: ignore[arg-type]
+            s.extend(first[2:])
+            for part in theme_parts[1:]:
+                s.extend(part)
 
-    # 9. Reddit
-    s += section("9  Reddit - community discussion (opinion, not fact)", 60)
-    rc = reddit_chart(reddit)
-    if rc:
-        s.append(rc)
-    for lang, posts in reddit.items():
-        if posts:
-            block = [P(lang, H3)] + [Paragraph("&bull; " + link_markup(p["title"], p["url"]), SMALL)
-                                     for p in posts[:3]]
-            s.append(KeepTogether(block))
-    if not any(reddit.values()):
-        s.append(P("Reddit blocked the request (common from cloud IPs). Try running locally.", SMALL))
+    if any(reddit.values()):
+        s += head("Reddit - community discussion (opinion, not fact)", 60)
+        rc = reddit_chart(reddit)
+        if rc:
+            s.append(rc)
+        for lang, posts in reddit.items():
+            if posts:
+                block = []
+                block.append(P(lang, H3))
+                for p in posts[:3]:
+                    block.append(Paragraph("&bull; " + link_markup(p["title"], p["url"]), SMALL))
+                s.append(KeepTogether(block))  # type: ignore[arg-type]
 
-    # 10. Opportunities
     if prep["ops"]:
-        s += section("10  Opportunities worth watching", 40)
-        for o in prep["ops"]:
+        s += head("Opportunities worth watching", 40)
+        seen_ops = set()
+        for o in prep["ops"][:9]:
+            key = (o["title"], o["why"])
+            if key in seen_ops:
+                continue
+            seen_ops.add(key)
             s.append(Paragraph(f'<font name="{SANS_B}" color="{PURPLE}">{escape(o["kind"].upper())}</font>  '
-                               + link_markup(o["title"], o["url"] or "") + f'<br/><font color="{GREY}">{escape(latin(o["why"]))}</font>', BUL))
-        s.append(P("Leads built by rules from this report's data, not recommendations.", SMALL))
+                               + link_markup(o["title"], o["url"] or "")
+                               + f'<br/><font color="{GREY}">{escape(latin(o["why"]))}</font>', BUL))
+        s.append(P("Leads built by rules from this report's data, not recommendations.", CAPTION))
 
-    doc.build(s, onFirstPage=footer, onLaterPages=footer)
+    doc.build(s, onFirstPage=header_footer, onLaterPages=header_footer)
 
 
 # ------------------------------------------------------------------ 6. EMAIL

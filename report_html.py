@@ -18,12 +18,14 @@ from html import escape as _esc
 # ------------------------------------------------------------------ TOKENS
 # News desks -> fixed categorical order (validated light + dark with the dataviz validator).
 DESKS = ["Tech Giants", "DevOps & Cloud", "Cybersecurity", "Fintech", "Kenya Tech & Events",
-         "NSE & Kenya Markets"]
+         "NSE & Kenya Markets", "Markets & social"]
 DESK_ICON = {"Tech Giants": "building-2", "DevOps & Cloud": "cloud", "Cybersecurity": "shield-alert",
-             "Fintech": "landmark", "Kenya Tech & Events": "map-pin", "NSE & Kenya Markets": "candlestick-chart"}
+             "Fintech": "landmark", "Kenya Tech & Events": "map-pin", "NSE & Kenya Markets": "candlestick-chart",
+             "Markets & social": "radio"}
 # Same hexes, for the PDF and email (light surfaces only).
 DESK_HEX = {"Tech Giants": "#2563EB", "DevOps & Cloud": "#0D9488", "Cybersecurity": "#7C3AED",
-            "Fintech": "#D97706", "Kenya Tech & Events": "#DB2777", "NSE & Kenya Markets": "#0F766E"}
+            "Fintech": "#D97706", "Kenya Tech & Events": "#DB2777", "NSE & Kenya Markets": "#0F766E",
+            "Markets & social": "#0D9488"}
 
 AI_RE = re.compile(r"\b(ai|a\.i\.|llms?|gpt[\w.-]*|openai|anthropic|claude|gemini|llama|copilot|chatbot|"
                    r"machine learning|deep learning|neural|agents?|agentic|nvidia|deepmind|mistral|model)\b", re.I)
