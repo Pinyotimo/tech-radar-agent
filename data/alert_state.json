@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-01T03:14:07.772767+03:00",
+  "last_run": "2026-12-01T19:26:02.346999+03:00",
   "seen": [
     "global:2026-11-11:NVDA:-5.47",
     "global:2026-11-11:META:5.12",
@@ -371,6 +371,20 @@
     "news:https://nairobileo.co.ke/business/article/31772/details-emerge-as-kenya-prepares-to-host-ict-connected-africa-summits",
     "news:https://t.me/kenyanwallstreet/22040",
     "news:https://t.me/kenyanwallstreet/22038",
-    "news:https://t.me/kenyanwallstreet/22036"
+    "news:https://t.me/kenyanwallstreet/22036",
+    "push:28839754019",
+    "push:28834679967",
+    "global:2026-12-01:NVDA:3.39",
+    "news:https://www.bleepingcomputer.com/news/google/google-lets-users-opt-out-of-ai-training-on-search-activity-without-disabling-search-history/",
+    "news:https://thehackernews.com/2026/12/docker-sandboxes-flaw-lets-malicious-ai.html",
+    "news:https://thehackernews.com/2026/12/artex-ai-hacking-tool-used-by.html",
+    "news:https://thehackernews.com/2026/12/new-protopterus-windows-spyware-found.html",
+    "news:https://www.cncf.io/blog/2026/12/01/building-secure-ai-agent-infrastructure-with-openshell/",
+    "news:https://www.finextra.com/newsarticle/48838/pra-and-lloyds-chiefs-raise-encryption-concerns?utm_medium=rssfinextra&utm_source=finextrafeed",
+    "news:https://www.finextra.com/newsarticle/48836/aws-launches-specialised-ai-for-financial-services?utm_medium=rssfinextra&utm_source=finextrafeed",
+    "news:https://techcrunch.com/2026/12/01/canada-may-take-some-public-services-offline-following-ai-powered-hacks-on-government-departments/",
+    "news:https://t.me/kenyanwallstreet/22047",
+    "news:https://t.me/kenyanwallstreet/22046",
+    "news:https://t.me/kenyanwallstreet/22045"
   ]
 }
