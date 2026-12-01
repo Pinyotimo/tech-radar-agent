@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-11-30T14:02:07.757309+03:00",
+  "last_run": "2026-12-01T03:14:07.772767+03:00",
   "seen": [
     "global:2026-11-11:NVDA:-5.47",
     "global:2026-11-11:META:5.12",
@@ -350,6 +350,27 @@
     "news:https://www.theverge.com/tech/1046182/cyberattack-cook-county-court-paper-only-filings",
     "news:https://news.google.com/rss/articles/CBMivAFBVV95cUxQdjBhZDJEMDVudmhWUXBvdU5abE9DaU1Qb25kZ254clR1WVd0QTlYSlA0Z3lmSXNPWFJYWHhZRGJtYXMtbVVJdngzODlQQTRmaDFsdndCejB3QTZEdjZsQWNUamJVUUF0QV94ZVNSMTJOYnVrS1AyU0FPbmxLaG9VY0NCZDRxanZKcEpGdVdaazVta3cyNERZbFljYS1Bc0Jodk5jWDBGZ0dxV2N3dmtyZjViVTBkZXp3NG5yMw?oc=5",
     "news:https://capitalfm.africa/value-of-building-approvals-in-nairobi-rises-sh57bn-to-sh187bn/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
-    "news:https://news.google.com/rss/articles/CBMivAFBVV95cUxOdDZZanJYeVpYd0x2NUwxbXotcmFvOHVuRVE0UjZvM21tM1N3RDJHdVRxQm9GZFJMcjdHTDdzd2l5WEh1RDkxM085bWJJR1d4TDU3TGdTRXp1cXVxakRmZ254akxsNEZjWG5GeFBhcEtTbDNZVHJCSXdFTlVYaWxNQ0tKRkJieFJqM0ZicHVvN053Y1BHdDNUbXYwSjE1NHJHaW5kZ19tTGUzQWplVHo4M3JhbnJUUDNXT2EzWQ?oc=5"
+    "news:https://news.google.com/rss/articles/CBMivAFBVV95cUxOdDZZanJYeVpYd0x2NUwxbXotcmFvOHVuRVE0UjZvM21tM1N3RDJHdVRxQm9GZFJMcjdHTDdzd2l5WEh1RDkxM085bWJJR1d4TDU3TGdTRXp1cXVxakRmZ254akxsNEZjWG5GeFBhcEtTbDNZVHJCSXdFTlVYaWxNQ0tKRkJieFJqM0ZicHVvN053Y1BHdDNUbXYwSjE1NHJHaW5kZ19tTGUzQWplVHo4M3JhbnJUUDNXT2EzWQ?oc=5",
+    "nse:2026-12-01:COOP:-5.01",
+    "nse:2026-12-01:SBIC:4.56",
+    "nse:2026-12-01:EGAD:-11.82",
+    "global:2026-12-01:GOOGL:7.35",
+    "news:https://thehackernews.com/2026/11/new-weight2shell-attack-hides-ai.html",
+    "news:https://thehackernews.com/2026/11/easydns-breach-exposes-customer-aws.html",
+    "news:https://www.bleepingcomputer.com/news/security/ai-agents-can-cut-security-corners-and-you-wouldnt-even-notice/",
+    "news:https://www.cncf.io/blog/2026/11/30/from-runtime-alert-to-merge-request-an-ai-agent-that-mitigates-kubernetes-threats-with-falco-and-kyverno/",
+    "news:https://www.finextra.com/newsarticle/48835/uae-based-fintech-ziina-raises-52m?utm_medium=rssfinextra&utm_source=finextrafeed",
+    "news:https://www.finextra.com/newsarticle/48833/deutsche-bank-wires-elliptic-blockchain-risk-monitoring-into-crypto-custody-controls?utm_medium=rssfinextra&utm_source=finextrafeed",
+    "news:https://www.finextra.com/newsarticle/48832/ai-investment-startup-supertake-raises-20m?utm_medium=rssfinextra&utm_source=finextrafeed",
+    "news:https://www.theverge.com/ai-artificial-intelligence/1047388/a-mystery-cybersecurity-paper-is-sowing-panic-in-the-ai-world",
+    "news:https://www.theverge.com/gadgets/1046974/ugreen-usb-c-cable-with-screen-240w-cyber-monday-2026-deal-sale",
+    "news:https://techcrunch.com/2026/11/30/openai-echoes-anthropics-call-to-pace-ai-minus-the-details/",
+    "news:https://techcrunch.com/2026/11/30/openais-latest-model-cracked-a-historical-mystery-thats-a-warning-for-the-future/",
+    "news:https://capitalfm.africa/jubilee-wins-top-ai-award-after-cutting-medical-approval-time-to-45-seconds/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
+    "news:https://capitalfm.africa/tourism-industry-challenged-to-end-harassment-and-discrimination-against-women/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
+    "news:https://nairobileo.co.ke/business/article/31772/details-emerge-as-kenya-prepares-to-host-ict-connected-africa-summits",
+    "news:https://t.me/kenyanwallstreet/22040",
+    "news:https://t.me/kenyanwallstreet/22038",
+    "news:https://t.me/kenyanwallstreet/22036"
   ]
 }
