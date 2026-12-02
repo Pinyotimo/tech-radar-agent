@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-01T19:26:02.346999+03:00",
+  "last_run": "2026-12-02T17:01:04.400298+03:00",
   "seen": [
     "global:2026-11-11:NVDA:-5.47",
     "global:2026-11-11:META:5.12",
@@ -385,6 +385,26 @@
     "news:https://techcrunch.com/2026/12/01/canada-may-take-some-public-services-offline-following-ai-powered-hacks-on-government-departments/",
     "news:https://t.me/kenyanwallstreet/22047",
     "news:https://t.me/kenyanwallstreet/22046",
-    "news:https://t.me/kenyanwallstreet/22045"
+    "news:https://t.me/kenyanwallstreet/22045",
+    "nse:2026-12-02:COOP:-5.01",
+    "nse:2026-12-02:SBIC:4.56",
+    "nse:2026-12-02:EGAD:-11.82",
+    "news:https://thehackernews.com/2026/12/foundational-doesnt-mean-easy-security.html",
+    "news:https://thehackernews.com/2026/12/microsoft-details-ai-assisted-isp.html",
+    "news:https://www.bleepingcomputer.com/news/security/docker-sandboxes-bug-could-leak-ai-api-keys-via-malicious-updates/",
+    "news:https://thehackernews.com/2026/12/google-and-anthropic-ai-found-18-year.html",
+    "news:https://www.finextra.com/newsarticle/48841/mastercard-and-krungthai-team-on-agentic-commerce-bank-account-payments?utm_medium=rssfinextra&utm_source=finextrafeed",
+    "news:https://www.finextra.com/newsarticle/48842/veridox-raises-65m-to-help-insurers-take-on-ai-fraud?utm_medium=rssfinextra&utm_source=finextrafeed",
+    "news:https://www.finextra.com/newsarticle/48840/uk-regulator-tells-visa-and-mastercard-to-provide-detailed-financial-reports?utm_medium=rssfinextra&utm_source=finextrafeed",
+    "news:https://techcrunch.com/2026/12/02/aws-is-making-anthropic-claude-available-on-premises-for-the-first-time/",
+    "news:https://techcrunch.com/2026/12/02/ambanis-jio-takes-aim-at-the-u-s-enterprise-ai-market-in-480m-venture-with-accenture/",
+    "news:https://techcrunch.com/2026/12/02/sequoia-index-and-bessemer-back-oras-75m-bet-to-make-the-web-ready-for-ai-agents/",
+    "news:https://www.theverge.com/tech/1048580/google-favorites-search-news-discover-ai-summaries",
+    "news:https://capitalfm.africa/why-comfort-matters-as-nairobi-experiences-hotter-and-colder-days/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
+    "news:https://capitalfm.africa/airtel-money-taps-kenneth-gitonga-from-coca-cola-for-md-post/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
+    "news:https://news.google.com/rss/articles/CBMitAFBVV95cUxONFZDUTB4VnFpVEpRV3hqNEFwYm15ZW9HX3A5bGZvSmdMUFdLeHpUSzFTblhOQ2dxYnlQa1p6QVFRR204SzhFMjBBVDVlaDRVb2h1Tk1rTExBcnkyZUs2LTdUNTY2ZUVkWk5XY2dyaF83QTNBTzdQeDJqd0VxT1pOQ05mRjlrWkQyaTI5bkp4NFlBcHZuUDdEN3paYkZmeVNENVdaSlJYSjE4cmJFQUc2bDZicko?oc=5",
+    "news:https://news.google.com/rss/articles/CBMiswFBVV95cUxQSEt1U1hxdVMyUGVmczBlUVVzTm4tLWFmY0hwWmRTOEpKeEdLWTVKYm9NZVh5QkNZVkVRYXF2S044MEliVHd6UjlVQU00dDV1OXhlSEFnNEo3OFM4S3NLSUpwbDBGRUpoSHI2M2c3ZHVfc3c2eDlrN1dXU0xRZUZ0bzFBZFVpeEZiOTJaQXFqenpXTDV6OEw2aFV4RGZMeDdncUROaTdMNHdTTUNZcGtmNnNsYw?oc=5",
+    "news:https://news.google.com/rss/articles/CBMid0FVX3lxTE5haVZMOXhJVWhqbkN2dzFYN0dWQTBEeV9Mb3NfaXJZQzNKMktpeXJWNmgyVGQ2WFBCeDZQYzV0WVRnYW01MHg0dkhPWXVPaW5SN3BRTmtOb08xemVCSy1XUm5sbzFBbGZETFl5YTZfQ09SZ1Z4MkpB?oc=5",
+    "news:https://t.me/kenyanwallstreet/22048"
   ]
 }
