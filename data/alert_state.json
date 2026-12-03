@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-02T17:01:04.400298+03:00",
+  "last_run": "2026-12-03T19:46:06.167801+03:00",
   "seen": [
     "global:2026-11-11:NVDA:-5.47",
     "global:2026-11-11:META:5.12",
@@ -405,6 +405,30 @@
     "news:https://news.google.com/rss/articles/CBMitAFBVV95cUxONFZDUTB4VnFpVEpRV3hqNEFwYm15ZW9HX3A5bGZvSmdMUFdLeHpUSzFTblhOQ2dxYnlQa1p6QVFRR204SzhFMjBBVDVlaDRVb2h1Tk1rTExBcnkyZUs2LTdUNTY2ZUVkWk5XY2dyaF83QTNBTzdQeDJqd0VxT1pOQ05mRjlrWkQyaTI5bkp4NFlBcHZuUDdEN3paYkZmeVNENVdaSlJYSjE4cmJFQUc2bDZicko?oc=5",
     "news:https://news.google.com/rss/articles/CBMiswFBVV95cUxQSEt1U1hxdVMyUGVmczBlUVVzTm4tLWFmY0hwWmRTOEpKeEdLWTVKYm9NZVh5QkNZVkVRYXF2S044MEliVHd6UjlVQU00dDV1OXhlSEFnNEo3OFM4S3NLSUpwbDBGRUpoSHI2M2c3ZHVfc3c2eDlrN1dXU0xRZUZ0bzFBZFVpeEZiOTJaQXFqenpXTDV6OEw2aFV4RGZMeDdncUROaTdMNHdTTUNZcGtmNnNsYw?oc=5",
     "news:https://news.google.com/rss/articles/CBMid0FVX3lxTE5haVZMOXhJVWhqbkN2dzFYN0dWQTBEeV9Mb3NfaXJZQzNKMktpeXJWNmgyVGQ2WFBCeDZQYzV0WVRnYW01MHg0dkhPWXVPaW5SN3BRTmtOb08xemVCSy1XUm5sbzFBbGZETFl5YTZfQ09SZ1Z4MkpB?oc=5",
-    "news:https://t.me/kenyanwallstreet/22048"
+    "news:https://t.me/kenyanwallstreet/22048",
+    "nse:2026-12-03:COOP:-5.01",
+    "nse:2026-12-03:SBIC:4.56",
+    "nse:2026-12-03:EGAD:-11.82",
+    "news:https://www.bleepingcomputer.com/news/security/how-attackers-are-adapting-clickfix-into-longer-attack-chains/",
+    "news:https://www.bleepingcomputer.com/news/security/device-code-phishing-campaign-plants-rogue-devices-in-305-entra-tenants/",
+    "news:https://thehackernews.com/2026/12/perplexity-uncovers-autonomous-ai.html",
+    "news:https://www.finextra.com/newsarticle/48849/narrative-raises-30-million-for-ai-powered-compliance-judgement?utm_medium=rssfinextra&utm_source=finextrafeed",
+    "news:https://techcrunch.com/2026/12/03/huang-explains-why-nvidia-banned-megaspeed-in-june-2025/",
+    "news:https://techcrunch.com/2026/12/03/aikido-quadruples-its-valuation-to-4b-becoming-europes-most-valuable-cybersecurity-startup/",
+    "news:https://www.theverge.com/tech/1049434/amazon-ai-chatbot-toys-removed-safety-concerns",
+    "news:https://www.theverge.com/games/1048807/ea-marvels-iron-man-reveal-trailer",
+    "news:https://techcrunch.com/2026/12/03/apples-iphone-app-of-the-year-is-a-playful-camera-app-that-shuns-ai/",
+    "news:https://techcrunch.com/2026/12/03/dews-new-web-browser-is-an-arc-alternative-featuring-ai-agents/",
+    "news:https://news.google.com/rss/articles/CBMiekFVX3lxTE1BbklYUk5yN1RnY0hEeFUzR0R6QWE5SkRUMkJwNUtOcDh2Y0g4ZDhYa1FQRDJHVERYTE1sMUdIZ1VaZ1BOWV9pYlJ6am44NG96UUVrZnpsMkJVV3RfTjM5Sk1VM2hteC1rRG5yVERQMUxFOHVka2V3UmFR?oc=5",
+    "news:https://news.google.com/rss/articles/CBMitgFBVV95cUxPanpMSHFEeHdmazUwN1pwRDlKMXRFUTVmSFVjOXBGelJEel9RcVpSaHZYSWZwQkFTVFBvaUNMVEdMWlIzM0FUSEs1cURwZ2RwbnFRQllMT293eklJVlFJQjVCbHBDQnl6ZkRYOHpjQTNpRHZPXzdaRi1meGtuYm96NUxEei1NMG9laDJwbUZWMFFIXzNLRFpHVVdGWm9SMnd5MXEzLWo3VkwwZGR4ZmFrWUtPeVR1dw?oc=5",
+    "news:https://capitalfm.africa/nairobi-water-faces-senate-probe-over-sh7-1bn-wage-bill/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
+    "news:https://news.google.com/rss/articles/CBMiZkFVX3lxTFBJRW5jOGNTeUZ2dDNoblJxQ2RUMnRlOHp3N0h0RkNseEQzc1dSZTVqaERZaDMyYjhILU9lNjVwUU4tVEVramEyVlZTWkpfMXU4OC1KeExPRkdHeFgwTDlvQ0o4cmRwQQ?oc=5",
+    "news:https://capitalfm.africa/omtatah-seeks-probe-into-encroachment-sewage-pollution-at-nairobi-national-park/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
+    "news:https://news.google.com/rss/articles/CBMi3wFBVV95cUxNeTFSMUFnMzlaSzU4WDFuTERmQlhJb0xuMngtYUdNdUxQX1VrZUViaVdHajZpUDRKaXh1ZVJLaFJ3NHNvdWF2ZXpGNUZWZ2FlTjJFYWhaM2N1c1I1eERKZExzMWM0S0prN3h2UWN4cnl4Xy1pMDR0ZlFNdTNHaUEyZFpueFBqLUJ3UWotbWxiZmoyVG1ZdV9YdFB6RDl1OVp6THplcmhNYlg4RE1qUzE4dnZRX3haMFZmNlRxUlFBUkE1bkYtNDk4YS02dUtqYmY5RDB5ZGFNQjljT2lHXzBB?oc=5",
+    "news:https://news.google.com/rss/articles/CBMie0FVX3lxTFBzQkpyX3Zubk1uakNQdHNhaVRIOThYbGxxQTBFNFljell6X0lyeHY4MXNDeEJfU0F0OVBlUzY4bW9JTTFKcjRtNDhlRHI2TDc1MGhDdmFOdklTSDUtWHJ2aENuS3B0dlNkQ2pxTE92WWRUaDRZeTZvdnNNYw?oc=5",
+    "news:https://news.google.com/rss/articles/CBMi3wFBVV95cUxOOWpOZEdPblRrVzQtYnl2OHRyOWRtVzdXM3ZKSE9qZlpBQTE5dEtROXBZc3k3V2drWWxFNUhmMHpMRzhCV201NTcxOFoxRnlxelFXYnJWOU1Yc3lRZ0E3UlAtWmVfeXBxU3o3c2NBUzZKd0RtMmZjVVFHdlhET2VPcGxTeFA3NUVGODZCdngtUHdnT2phMDlocVZ4T2w0QmJfcnU1SFVWQWRDMTREc1JfcVMtakNuTWw4UDB0V2d0aXhzdGU0b0k3bGNmZ1p3eGk5UmI1N05RN3kzT2Z3d2xN?oc=5",
+    "news:https://capitalfm.africa/nairobi-drops-to-sixth-in-africas-most-attractive-cities-ranking/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
+    "news:https://capitalfm.africa/ntsa-barred-from-suspending-driving-licences-over-unpaid-instant-fines/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
+    "news:https://t.me/kenyanwallstreet/22049"
   ]
 }
