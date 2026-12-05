@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-05T04:11:43.630499+03:00",
+  "last_run": "2026-12-05T12:31:50.460671+03:00",
   "seen": [
     "global:2026-11-11:NVDA:-5.47",
     "global:2026-11-11:META:5.12",
@@ -466,6 +466,9 @@
     "news:https://www.finextra.com/newsarticle/48861/hsbc-redirects-all-tech-efforts-to-cybersecurity-amid-ai-fears---sky-news?utm_medium=rssfinextra&utm_source=finextrafeed",
     "news:https://techcrunch.com/2026/12/04/openais-annualized-revenue-reportedly-hovers-at-50b/",
     "news:https://www.theverge.com/tech/1050757/chamberlain-garage-door-smart-home-camera-tos-terms-service-train-ai-license",
-    "news:https://techcrunch.com/2026/12/04/openai-is-restricting-its-independent-evaluators-apollo-research-exec-says/"
+    "news:https://techcrunch.com/2026/12/04/openai-is-restricting-its-independent-evaluators-apollo-research-exec-says/",
+    "global:2026-12-05:NVDA:-7.81",
+    "global:2026-12-05:MSFT:-3.66",
+    "news:https://nairobileo.co.ke/business/article/31877/kra-foils-attempt-to-sneak-electronic-cigarettes-into-kenya-through-eldoret-airport"
   ]
 }
