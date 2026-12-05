@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-05T12:31:50.460671+03:00",
+  "last_run": "2026-12-05T21:37:36.129597+03:00",
   "seen": [
     "global:2026-11-11:NVDA:-5.47",
     "global:2026-11-11:META:5.12",
@@ -469,6 +469,11 @@
     "news:https://techcrunch.com/2026/12/04/openai-is-restricting-its-independent-evaluators-apollo-research-exec-says/",
     "global:2026-12-05:NVDA:-7.81",
     "global:2026-12-05:MSFT:-3.66",
-    "news:https://nairobileo.co.ke/business/article/31877/kra-foils-attempt-to-sneak-electronic-cigarettes-into-kenya-through-eldoret-airport"
+    "news:https://nairobileo.co.ke/business/article/31877/kra-foils-attempt-to-sneak-electronic-cigarettes-into-kenya-through-eldoret-airport",
+    "news:https://thehackernews.com/2026/12/fbi-warns-hackers-are-using-autonomous.html",
+    "news:https://thehackernews.com/2026/12/the-state-of-cybersecurity-in-age-of-ai.html",
+    "news:https://techcrunch.com/2026/12/05/pebbles-75-ring-puts-ai-agents-at-your-fingertips/",
+    "news:https://www.theverge.com/podcast/1049436/odyssey-ceo-oliver-cameron-ai-world-models-robotics-self-driving-cars-automation",
+    "news:https://www.theverge.com/entertainment/1050453/solitaire-games-2026"
   ]
 }
