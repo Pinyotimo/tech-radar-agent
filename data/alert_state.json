@@ -1,8 +1,6 @@
 {
-  "last_run": "2026-12-06T20:38:58.239766+03:00",
+  "last_run": "2026-12-07T02:55:15.280411+03:00",
   "seen": [
-    "global:2026-11-11:NVDA:-5.47",
-    "global:2026-11-11:META:5.12",
     "news:https://www.bleepingcomputer.com/news/apple/railway-breach-leads-to-740-000-in-fraudulent-ai-charges/",
     "news:https://thehackernews.com/2026/11/sglang-rce-exploit-breaches-near-ai.html",
     "news:https://thehackernews.com/2026/11/hackers-exploit-critical-xen-orchestra.html",
@@ -491,6 +489,17 @@
     "news:https://techcrunch.com/2026/12/06/techcrunch-mobility-motional-ceo-on-zoox-ai-and-hyundais-role-in-scaling-robotaxis/",
     "news:https://techcrunch.com/2026/12/06/pangram-ceo-says-we-should-not-pretend-its-ai-detector-is-infallible/",
     "news:https://www.theverge.com/ai-artificial-intelligence/1051064/youtube-demonetizing-ai-music",
-    "news:https://capitalfm.africa/kra-intercepts-104-concealed-vapes-at-eldoret-airport/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business"
+    "news:https://capitalfm.africa/kra-intercepts-104-concealed-vapes-at-eldoret-airport/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
+    "push:29363336574",
+    "push:29360829488",
+    "nse:2026-12-07:COOP:-5.01",
+    "nse:2026-12-07:SBIC:4.56",
+    "nse:2026-12-07:EGAD:-11.82",
+    "global:2026-12-07:NVDA:-7.81",
+    "global:2026-12-07:MSFT:-3.66",
+    "news:https://www.bleepingcomputer.com/news/security/artexpot-honeypot-exploits-artex-ai-flaws-to-hack-back-attackers/",
+    "news:https://www.bleepingcomputer.com/news/security/liberty-mutual-investigates-data-breach-after-hackers-email-customers/",
+    "news:https://techcrunch.com/2026/12/06/vibe-coding-startup-anything-shuts-down-its-ai-app-builder-a-year-after-reaching-100m-valuation/",
+    "news:https://www.theverge.com/ai-artificial-intelligence/1051081/apple-ai-agent-app-store"
   ]
 }
