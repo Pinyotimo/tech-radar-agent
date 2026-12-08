@@ -1,15 +1,6 @@
 {
-  "last_run": "2026-12-07T23:02:04.299899+03:00",
+  "last_run": "2026-12-08T09:50:12.517461+03:00",
   "seen": [
-    "news:https://news.google.com/rss/articles/CBMijgFBVV95cUxNRGZvMFNyUFNLZk85YjJ2dkpZNTA4VGpnRm1nbWFaUmdTQ3FhODNLbm9MeDc4V0pLMmNOa25idTQ1V1UyUW8xMkJBbnE0N1RwTzRZU01CUHJJY052Rm1WdGVCTHJWQm9iV3RCZ1Q0NWdRTVdoODhzTkpMRFl1NEJxMHFsdy1xN0NVbkhSc2tn?oc=5",
-    "news:https://news.google.com/rss/articles/CBMiuAFBVV95cUxOSTZrX0pvV1ItM2dhS2szNFY0WjZaNV9id2MxbkpYS1EwRjhiQlNONDFHQUJVWnI4ek1UVHJLYldVWHJtTUdsZVhQemxFVEtneTFqbzc3OFFNMmhCODk1U1o3UUhFb3VnOEt6T0NLbHB1eXUxOVIwRGJuN3NuUEl0V1oySUdkU190Sk9HLWgwaGhlOWozbThEOXRZUFMtRnZ4M2JOXzdlNW92dnZONVQ5WWlEcDFOVXJN?oc=5",
-    "news:https://news.google.com/rss/articles/CBMiwwFBVV95cUxOZHp3aXFHam9zMzdMdG5JT3dhLXJQMVRtWnF5aUJUdXM2aVFBYjA3ZjdmMDVUSldweGs5aU9tYVBvSHNDU1NQSmdDWUs4VUM0VjRrLWJ4TnEzQXJWY3YtZGVSSGJYYVl3OHJUWVJqRDI3aHJuWjFOR292V1MwWHRjb0hkN05XdVU0cnRrOURvbVFHRlV5NkhyTlVyOTV4NEo3ckpMQjNTS005V1NUYUx4ZnM4WkVXOExfTXlmTnNLTjJyTVk?oc=5",
-    "news:https://news.google.com/rss/articles/CBMi3wFBVV95cUxNc0lhRTVSbW5zOVBncVpHR2FxV3VVcG9aeVdRMlBqZEwzMUpidE9CZTFHWDE3ai11UmRzMkFjaTFZYTJfb3RWUmZOUWNCVGRwQzUzcmY1Uk5ILXlucEFwSHA4eFpxVnhET3I5QXZobFM1ZkxUZlFOY01oZWc1UmFuQW41QU1VQUxORW1iS2pydHlMaTFhNVlNZFZfVWs3RjFYbUo0aGkyRHluRmNtM0JiazlVX016Q0hxaUxGN0Fnb1V6SWxLemRVYXFMZEt4MHI5X09SSm9IQU1ZZ1VmRzc0?oc=5",
-    "reddit:https://www.reddit.com/r/csharp/comments/1xsqnde/mimekit_and_mailkit_50_released_dmarc_simd/",
-    "news:https://thehackernews.com/2026/11/railway-says-stolen-customer-ai-keys.html",
-    "news:https://thehackernews.com/2026/11/microsoft-researchers-show-ai-agents.html",
-    "news:https://thehackernews.com/2026/11/cisco-broadworks-and-openwave-flaws.html",
-    "global:2026-11-11:NVDA:4.66",
     "news:https://thehackernews.com/2026/11/antifox-ai-pentesting-platform-linked.html",
     "news:https://www.bleepingcomputer.com/news/security/hackers-use-antifox-ai-agents-in-aws-credential-theft-attacks/",
     "news:https://www.cncf.io/announcements/2026/11/11/meta-wins-cncf-end-user-case-study-contest-for-accelerating-ai-infrastructure-deployments-from-hours-to-minutes/",
@@ -500,6 +491,15 @@
     "news:https://techcrunch.com/2026/12/07/bezos-blue-origin-raises-10b-from-a-whos-who-of-silicon-valley-and-wall-street/",
     "news:https://www.theverge.com/ai-artificial-intelligence/1051371/nvidia-microsoft-openai-ai-agents-connect",
     "news:https://news.google.com/rss/articles/CBMingFBVV95cUxQWUdhem9zWXEteDg3TXAxVmdjTXQwUGowWllSMEZJVHZXdndGMGtINlB3dzVkQ3B4TTUtWTBHWXVMbXdHdE5aelY4X1VzbmVSVjBzQ2R4ZkNNQnJscW9mZXFQZ1h1NmdHY0lmQnFrQURuU3BKcDdKamdqSTVMQzJzMHZQQjVndkVUQ3NoWTJfcmdUOV9XV0E2V25EWVpyZw?oc=5",
-    "news:https://t.me/kenyanwallstreet/22053"
+    "news:https://t.me/kenyanwallstreet/22053",
+    "nse:2026-12-08:COOP:-5.01",
+    "nse:2026-12-08:SBIC:4.56",
+    "nse:2026-12-08:EGAD:-11.82",
+    "global:2026-12-08:NVDA:-5.72",
+    "global:2026-12-08:META:3.98",
+    "news:https://www.bleepingcomputer.com/news/security/aarp-takes-systems-offline-over-ai-related-security-concerns/",
+    "news:https://www.finextra.com/newsarticle/48867/uae-investment-platform-sarwa-raises-40m?utm_medium=rssfinextra&utm_source=finextrafeed",
+    "news:https://techcrunch.com/2026/12/07/nvidias-secret-deal-with-beijing-regulators-helped-chinese-ai-labs-catch-up/",
+    "news:https://capitalfm.africa/nairobi-water-rationing-to-start-as-thika-dam-levels-fall/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business"
   ]
 }
