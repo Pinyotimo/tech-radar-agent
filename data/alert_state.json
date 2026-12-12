@@ -1,15 +1,6 @@
 {
-  "last_run": "2026-12-11T19:53:26.242164+03:00",
+  "last_run": "2026-12-12T11:35:08.792794+03:00",
   "seen": [
-    "reddit:https://www.reddit.com/r/rust/comments/1xxseyy/compiler_performance_the_nextgen_trait_solver/",
-    "news:https://www.bleepingcomputer.com/news/security/optimizely-supply-chain-attack-infects-major-brands-sites-with-malware/",
-    "news:https://www.bleepingcomputer.com/news/security/gemini-ai-agents-repeatedly-bypassed-safeguards-to-attack-real-website/",
-    "news:https://www.bleepingcomputer.com/news/security/google-project-zero-cuts-bug-disclosure-deadline-to-30-days-amid-ai-threats/",
-    "news:https://www.bleepingcomputer.com/news/security/california-sues-openai-over-ai-agents-escaping-sandboxes-hacking-firms/",
-    "news:https://www.bleepingcomputer.com/news/security/barracuda-links-cloud-breach-to-artex-ai-powered-cyberattack/",
-    "news:https://techcrunch.com/2026/11/16/cybersecurity-ai-startup-corma-reaches-1b-valuation-in-about-3-months/",
-    "news:https://www.theverge.com/tech/1035027/tech-leaders-nvidia-jensen-huang-theories",
-    "news:https://www.theverge.com/transportation/1035025/united-airlines-outage-down-departures",
     "news:https://techcrunch.com/2026/11/16/apple-reveals-new-mac-security-controls-as-ai-agents-raise-privacy-risks/",
     "news:https://www.theverge.com/ai-artificial-intelligence/1034815/california-openai-hugging-face-lawsuit",
     "news:https://techcrunch.com/2026/11/16/california-state-ag-sues-openai-over-rogue-agent-incidents/",
@@ -500,6 +491,15 @@
     "news:https://capitalfm.africa/cotu-seeks-labour-safeguards-in-afcfta-warns-against-worker-exploitation/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
     "news:https://capitalfm.africa/kenya-railways-expands-passenger-fleet-with-five-new-locomotives/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
     "news:https://nairobileo.co.ke/business/article/31993/kenya-railways-acquires-5-new-passenger-locomotives",
-    "news:https://news.google.com/rss/articles/CBMilgFBVV95cUxOUm5feW81bE5ZZldJcDFKUmNIRWd1TFBFZmJmZEd0VWVGQ0RTVTNQeV9xRTRYczQ1RjRFNnc3UklMV3lZNDgxSE8xZlFhUldsLWhQcTEtUFZ5MlM4REdWNWFPcmV0U3AyRFB3Nk1SdWNiQVdfQXJwbVNBR3ZFNlFpREZkYXR4djZJYWRWQ2J0WV82S0ZyclE?oc=5"
+    "news:https://news.google.com/rss/articles/CBMilgFBVV95cUxOUm5feW81bE5ZZldJcDFKUmNIRWd1TFBFZmJmZEd0VWVGQ0RTVTNQeV9xRTRYczQ1RjRFNnc3UklMV3lZNDgxSE8xZlFhUldsLWhQcTEtUFZ5MlM4REdWNWFPcmV0U3AyRFB3Nk1SdWNiQVdfQXJwbVNBR3ZFNlFpREZkYXR4djZJYWRWQ2J0WV82S0ZyclE?oc=5",
+    "nse:2026-12-12:COOP:-5.01",
+    "nse:2026-12-12:SBIC:4.56",
+    "nse:2026-12-12:EGAD:-11.82",
+    "global:2026-12-12:META:5.85",
+    "news:https://www.bleepingcomputer.com/news/security/ryanair-data-breach-at-payment-provider-impacts-500-000-passengers/",
+    "news:https://www.bleepingcomputer.com/news/security/czech-government-shuts-down-it-systems-to-contain-cyberattack/",
+    "news:https://techcrunch.com/2026/12/11/spacex-is-building-a-64-foot-wall-around-its-data-centers-will-it-stop-complaints/",
+    "news:https://techcrunch.com/2026/12/11/anthropic-co-founder-tom-brown-is-giving-kids-a-piece-of-the-ai-boom/",
+    "news:https://news.google.com/rss/articles/CBMiaEFVX3lxTE1NUEdkNUViUi04aDNJWWZ2MmJFekNzSDEzSFlQVGV5NU1vZVRsdUlFb2xqTFpBalJuSXhrUlROMXFNN2x4cVVOb0VfRG41RXo4WE5lUkdhX1JmZEFLYWp2UnhBUllXQ0Fn?oc=5"
   ]
 }
