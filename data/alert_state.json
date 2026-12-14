@@ -1,11 +1,6 @@
 {
-  "last_run": "2026-12-13T17:07:13.916907+03:00",
+  "last_run": "2026-12-14T08:13:20.791266+03:00",
   "seen": [
-    "news:https://www.theverge.com/tech/1035805/framework-wireless-touchpad-keyboard-preorder-open",
-    "news:https://techcrunch.com/2026/11/17/model-ml-raises-250m-to-automate-investment-banking-grunt-work/",
-    "news:https://www.theverge.com/gadgets/1035085/jbl-tour-one-m3-deal-sale-black-friday-2026",
-    "news:https://www.theverge.com/tech/1035756/google-spark-ai-tasks-free",
-    "news:https://news.google.com/rss/articles/CBMifEFVX3lxTFBPYXZfSDNGcWdMUHV1ZnBkRHNCVnZfZFl2S0NyTUR3aC1waU0yQW9ZZHllQVhtSFc3dER4U2VxbVFhQnljZzdSQ012TWUtZUlVcG5pQjVrSUpPbHlvcV92TjA2b0luT0ZyV2JMZ1pEd0hQMndqTXlIMmpIRWk?oc=5",
     "news:https://news.google.com/rss/articles/CBMivwFBVV95cUxOcGxZYlVrNlBVTmtuNTJ1cFpfNTVEVGo2cXlFMm4xNmFkR012VnZkcFdVQVBOV3dxN1FjeFAwVzFJbThTUDFJOUtmLUZvZGNmLVVnV1FjM2l0MmktYmtEaDBCNF9RZi1mM2lmdENiUk95MUFVbWhBc1pzNlJtZFlVMmhqeExFVlZSMy1CWmR6c3MzRi1vZVU1S2hpTnpUZmE4a2VJbUVJanR0QVBCYTJLV2hEbnJheDBaWEY2NkJ1VQ?oc=5",
     "reddit:https://www.reddit.com/r/rust/comments/1xybhd0/rustup_component_list_uninstall_can_reclaim_a/",
     "reddit:https://www.reddit.com/r/csharp/comments/1xyltfg/i_benchmarked_my_c_binance_client_against_the_two/",
@@ -500,6 +495,11 @@
     "news:https://www.theverge.com/report/1055225/openai-chatgpt-water-electricity-disclosures",
     "news:https://news.google.com/rss/articles/CBMi1AFBVV95cUxQek1Bd2VIQXRWTVh4Um1VcHpabktDQjlrLVE4WnJMYWhEYkxNQ1FtcTlkdlVUZ0JHRGVJTVFVLW15YjFtUlZ3VjdFMjM1WW01THhkYWVpY3htejdnN0dwZVRfRkwweEx3RFF0bGlOb1JmdXFQQ3JGWHA2cno2OEZYX2FTMDRrbURTT1NNcDA1TlR0TGVRZmN6aUlIenMtMUQ4WWFZZFhXdFRwa0RnMTVsTnZlQmxNbmtJNVdDRER4T1lsX256X3NDcmFvWFdTQ2pvNU1reg?oc=5",
     "news:https://thehackernews.com/2026/12/china-linked-hackers-use-nepal-tibet.html",
-    "news:https://news.google.com/rss/articles/CBMif0FVX3lxTFBpSlh0eklxY0lhTjFUdkp6R0pqSU9aeXFXZjRZR19abnRiblRBZ3ZPLUwxYUZEUkdBdV9ORl92WE1jYkpnNW9VcmZfRHV1WXVHek83MFNtMWU0cTdUaHpIT1BmSGNId2ZlR28zcS1yVTZJZzRpUXFTQ0dPUTNOMlU?oc=5"
+    "news:https://news.google.com/rss/articles/CBMif0FVX3lxTFBpSlh0eklxY0lhTjFUdkp6R0pqSU9aeXFXZjRZR19abnRiblRBZ3ZPLUwxYUZEUkdBdV9ORl92WE1jYkpnNW9VcmZfRHV1WXVHek83MFNtMWU0cTdUaHpIT1BmSGNId2ZlR28zcS1yVTZJZzRpUXFTQ0dPUTNOMlU?oc=5",
+    "nse:2026-12-14:COOP:-5.01",
+    "nse:2026-12-14:SBIC:4.56",
+    "nse:2026-12-14:EGAD:-11.82",
+    "global:2026-12-14:META:5.85",
+    "news:https://techcrunch.com/2026/12/13/claude-users-biggest-request-is-ai-safety/"
   ]
 }
