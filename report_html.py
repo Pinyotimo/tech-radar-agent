@@ -588,12 +588,52 @@ def s_exec(ctx, P):
     wk = [ev for ev in P["events"] if ev["days"] <= 7]
     tiles.append(("Events this week", str(len(wk)), f"{sum(1 for ev in P['events'] if ev['register_now'])} need registration now", "flat", "calendar-days"))
     tl = "".join(f'<div class="tile {t}"><div class="tile-l">{icon(ic)}{e(lbl)}</div><div class="tile-v">{e(v)}</div>'
-                 f'<div class="tile-s">{e(s)}</div></div>' for lbl, v, s, t, ic in tiles)
+                     f'<div class="tile-s">{e(s)}</div></div>' for lbl, v, s, t, ic in tiles)
+    # Overview snapshot: five real values, each linking to the section that explains it.
+    nse_px = [r for r in (ctx.get("nse") or []) if r.get("pct") is not None]
+    best = max(nse_px, key=lambda r: r["pct"]) if nse_px else None
+    worst = min(nse_px, key=lambda r: r["pct"]) if nse_px else None
+    gl = ctx.get("glob") or []
+    gavg = (sum(r["pct"] for r in gl) / len(gl)) if gl else None
+    avg = (ctx.get("mmf") or {}).get("market_avg")
+    future = [ev for ev in P["events"] if ev["dt"] >= now]
+    nxt = min(future, key=lambda x: x["dt"]) if future else (min(P["events"], key=lambda x: x["dt"]) if P["events"] else None)
+
+    def snap(label, value, note, href, ic, cls=""):
+        return (f'<a class="snap" href="#{href}"><span class="snap-k">{icon(ic)}{e(label)}</span>'
+                f'<b class="snap-v mono {cls}">{e(value)}</b>'
+                f'<span class="snap-s">{e(note)}</span></a>')
+
+    best_v = fmt_pct(best["pct"]) if best else "n/a"
+    worst_v = fmt_pct(worst["pct"]) if worst else "n/a"
+    gavg_v = fmt_pct(gavg) if gavg is not None else "n/a"
+    avg_v = f"{avg:.2f}%" if avg is not None else "n/a"
+    nxt_v = nxt["dt"].strftime("%a %d %b") if nxt else "None scheduled"
+    nxt_note = (f"{e(trunc(nxt['name'], 42))} · {until(nxt['dt'], now)}" if nxt
+                else "Luma returned no upcoming event")
+    snap_html = "".join([
+        snap("NSE best", best_v, f"{best['sym']} · watchlist" if best else "No NSE close yet", "nse",
+             "trending-up", "up" if best and best["pct"] > 0 else ("down" if best and best["pct"] < 0 else "")),
+        snap("NSE weakest", worst_v, f"{worst['sym']} · watchlist" if worst else "No NSE close yet", "nse",
+             "trending-down", "down" if worst and worst["pct"] < 0 else ("up" if worst and worst["pct"] > 0 else "")),
+        snap("Global avg (1D)", gavg_v, f"{len(gl)} tech stocks" if gl else "No market data", "stocks",
+             "cpu", "up" if gavg is not None and gavg > 0 else ("down" if gavg is not None and gavg < 0 else "")),
+        snap("MMF average", avg_v, "Published yield · watched funds" if avg is not None else "No MMF data",
+             "mmf", "piggy-bank"),
+        snap("Next event", nxt_v, nxt_note, "events", "calendar-clock"),
+    ])
+    jump = ('<nav class="jump" aria-label="Jump to"><span>Jump to</span>'
+            + "".join(f'<a href="#{sid}">{e(t)}</a>' for sid, t in (
+                ("news", "Technology News"), ("aidev", "Developer Intelligence"), ("events", "Nairobi Events"),
+                ("stocks", "Global Stocks"), ("mmf", "MMFs & Investments"), ("reddit", "Reddit & Community")))
+            + '</nav>')
     gen = now.strftime("%H:%M EAT, %d %b %Y")
     body = (f'<div class="hero"><div class="hero-l"><div class="hero-k">{icon("radar")}Executive briefing · {e(ctx["now"].strftime("%A"))}</div>'
             f'<ol class="brief">{bl}</ol>'
             f'<div class="hero-foot">{badge("ai")}<span>Synthesised by {e(ctx.get("llm_name"))} from the data in this report. Generated {e(gen)}.</span></div></div>'
             f'<div class="tiles">{tl}</div></div>'
+            f'<div class="snapshot" aria-label="Market snapshot">{snap_html}</div>'
+            f'{jump}'
             f'<div class="legend"><b>Indicators</b>{"".join(badge(k) for k in ("breaking", "high", "closing", "upcoming", "verify", "ai", "community"))}'
             f'<span class="badge b-up">{icon("trending-up")}Positive</span><span class="badge b-down">{icon("trending-down")}Negative</span></div>')
     return section(1, "brief", "sparkles", "Today's Executive Briefing",
@@ -1003,20 +1043,80 @@ def s_ops(ctx, P):
                    "Leads to look into, not recommendations.", body, "var(--purple)")
 
 
-def s_status(ctx):
-    rows = "".join(
-        f'<li class="{"ok" if s["ok"] else "bad" if s["ok"] is False else "off"}">'
-        f'{icon("circle-check" if s["ok"] else "circle-x" if s["ok"] is False else "plug-zap")}'
-        f'<b>{e(s["name"])}</b><span>{e(s["detail"])}</span></li>' for s in ctx.get("status") or [])
-    return (f'<section class="status" id="sources"><h2>{icon("server")}Data sources this run</h2>'
-            f'<ul>{rows}</ul></section>')
+def _slug(s):
+    return re.sub(r"[^a-z0-9]+", "-", str(s or "source").lower()).strip("-") or "source"
 
 
-NAV = [("brief", "sparkles", "Briefing"), ("news", "newspaper", "Top news"), ("aidev", "cpu", "AI & dev"),
-       ("events", "map-pinned", "Nairobi events"), ("hacks", "trophy", "Hackathons"), ("global", "globe", "Global events"),
-       ("stocks", "candlestick-chart", "Stocks"), ("nse", "landmark", "NSE"), ("dividends", "calendar-range", "Dividends"),
-       ("mmf", "piggy-bank", "MMFs"), ("reddit", "messages-square", "Community"), ("ops", "lightbulb", "Opportunities"),
-       ("sources", "server", "Sources")]
+def s_settings(ctx, P):
+    now = ctx["now"]
+    kws = ctx.get("keywords") or ()
+    if isinstance(kws, str):
+        kws = [kws]
+    kws = [str(k) for k in kws]
+    thr = ctx.get("move_threshold")
+    thr_txt = f"{thr:g}%" if isinstance(thr, (int, float)) else "n/a"
+    feeds = ctx.get("feed_sources") or []
+    desks = ctx.get("news") or {}
+    rows = ""
+    for s in ctx.get("status") or []:
+        ok = s.get("ok")
+        cls = "ok" if ok else "bad" if ok is False else "off"
+        ic = "circle-check" if ok else "circle-x" if ok is False else "plug-zap"
+        slug = _slug(s.get("name"))
+        rows += (f'<li id="src-{slug}" class="{cls}" data-source="{slug}">'
+                 f'{icon(ic)}<b>{e(s.get("name"))}</b><span>{e(s.get("detail"))}</span></li>')
+    body = ('<div class="settings-grid">'
+            f'<div class="card"><h3>{icon("bell-ring")}Alert rules</h3>'
+            f'<div class="kw-chips">{"".join(badge("kw", k) for k in kws) or empty("No alert keywords are configured.")}</div>'
+            f'<p class="note">Move threshold: <b class="mono">{e(thr_txt)}</b> — NSE and global movers at or '
+            f'beyond this move are listed under Opportunities.</p></div>'
+            f'<div class="card"><h3>{icon("clock")}This run</h3><ul class="facts">'
+            f'<li>{icon("calendar-clock")}<span>Generated <b class="mono">{e(now.strftime("%Y-%m-%d %H:%M:%S EAT"))}</b></span></li>'
+            f'<li>{icon("cpu")}<span>Model: <b>{e(ctx.get("llm_name") or "unavailable")}</b></span></li>'
+            f'<li>{icon("newspaper")}<span>{len(P["items"])} stories from {len(desks)} desks · '
+            f'{len(feeds)} feed sources</span></li>'
+            f'<li>{icon("map-pinned")}<span>{len(P["events"])} upcoming events · {len(P["ops"])} opportunities</span></li>'
+            '</ul></div>'
+            '</div>'
+            '<div class="card" id="sources"><h3>' + icon("server") + 'Data sources this run</h3>'
+            f'<ul class="status-list">{rows}</ul>'
+            '<p class="note">Status is read at generation time: ok = data returned, bad = source failed, '
+            'off = not connected.</p></div>'
+            '<div class="card"><h3>' + icon("book-open") + 'How to read this report</h3><ul class="facts">'
+            f'<li>{badge("verified")}<span><b>Market data.</b> Prices, closes and yields from the named sources, '
+            'end-of-day or delayed; stale rows are marked.</span></li>'
+            f'<li>{badge("ai")}<span><b>AI analysis.</b> Model-written summaries and interpretation, not facts. '
+            'If the model was unavailable, data is shown without commentary.</span></li>'
+            f'<li>{badge("community")}<span><b>Community opinion.</b> Reddit posts are opinions, not verified '
+            'facts or advice.</span></li>'
+            '<li>' + icon("lightbulb") + '<span><b>Opportunities</b> are leads from this report\'s own rules, '
+            'not recommendations.</span></li>'
+            '</ul></div>'
+            '<div class="settings-actions">'
+            '<button class="btn" type="button" data-theme-toggle>Switch theme</button>'
+            '<a class="btn ghost" href="#brief">Back to briefing</a>'
+            '</div>')
+    return section(13, "settings", "settings", "Settings",
+                   "Alert rules, run metadata, data-source health and how to read this report.",
+                   body, "var(--blue)")
+
+
+NAV_PRIMARY = [("brief", "sparkles", "Overview"), ("news", "newspaper", "Technology News"),
+               ("aidev", "cpu", "Developer Intelligence"), ("events", "map-pinned", "Nairobi Events"),
+               ("nse", "landmark", "NSE Markets"), ("stocks", "candlestick-chart", "Global Stocks"),
+               ("mmf", "piggy-bank", "MMFs & Investments"), ("reddit", "messages-square", "Reddit & Community"),
+               ("ops", "lightbulb", "Opportunities"), ("settings", "settings", "Settings")]
+
+NAV_MORE = [("hacks", "trophy", "Hackathons"), ("global", "globe", "Global Technology Events"),
+            ("dividends", "calendar-range", "Dividend & Book Closure")]
+
+
+def nav_html():
+    def group(items, label):
+        links = "".join(f'<a href="#{sid}" data-nav="{sid}">{icon(ic)}<span>{e(t)}</span></a>'
+                        for sid, ic, t in items)
+        return f'<div class="side-group"><div class="side-label">{e(label)}</div>{links}</div>'
+    return group(NAV_PRIMARY, "Primary") + group(NAV_MORE, "More")
 
 
 def ticker_tape(ctx):
@@ -1048,17 +1148,18 @@ def render_dashboard(ctx):
     P = prepare(ctx)
     now = ctx["now"]
     secs = [s_exec(ctx, P), s_top_news(ctx, P), s_ai_dev(ctx, P), s_events(ctx, P), s_hacks(ctx, P),
-            s_global_events(ctx, P), s_stocks(ctx, P), s_nse(ctx, P), s_dividends(ctx, P), s_mmf(ctx, P),
-            s_reddit(ctx, P), s_ops(ctx, P), s_status(ctx)]
-    nav = "".join(f'<a href="#{sid}" data-nav="{sid}">{icon(ic)}<span>{e(t)}</span></a>' for sid, ic, t in NAV)
+                s_global_events(ctx, P), s_stocks(ctx, P), s_nse(ctx, P), s_dividends(ctx, P), s_mmf(ctx, P),
+                s_reddit(ctx, P), s_ops(ctx, P), s_settings(ctx, P)]
+    nav = nav_html()
     return f"""<!doctype html>
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TechWatch Terminal · {e(now.strftime('%d %b %Y'))}</title>
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#142238">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script>(function(){{var t=localStorage.getItem('tw-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}})();</script>
 <style>{CSS}</style>
 </head>
@@ -1162,14 +1263,16 @@ Attached: the <b>interactive dashboard</b> (open the .html in a browser) and the
 
 # ------------------------------------------------------------------ CSS / JS
 CSS = r"""
-:root{--navy:#101827;--midnight:#172554;--blue:#3B82F6;--teal:#14B8A6;--purple:#8B5CF6;--emerald:#16A34A;--red:#EF4444;
---amber:#F59E0B;--pink:#EC4899;--orange:#F97316;
---bg:#F8FAFC;--surface:#FFFFFF;--surface-2:#F1F5F9;--border:#E2E8F0;--ink:#0F172A;--ink-2:#334155;--muted:#64748B;
---up:#16A34A;--up-ink:#15803D;--down:#EF4444;--down-ink:#DC2626;--flat:#94A3B8;
---c0:#2563EB;--c1:#0D9488;--c2:#7C3AED;--c3:#D97706;--c4:#DB2777;--c5:#0F766E;
+:root{--navy:#142238;--midnight:#1B2B4A;--blue:#2563EB;--teal:#0F9D8A;--green:#16A36A;--emerald:#16A36A;--purple:#8B5CF6;--red:#E05252;
+--amber:#F59E0B;--pink:#DB2777;--orange:#F97316;
+--bg:#F7F9FC;--surface:#FFFFFF;--surface-2:#EEF2F9;--border:#DCE4EF;--ink:#0F172A;--ink-2:#334155;--muted:#64748B;
+--up:#16A36A;--up-ink:#15803D;--down:#E05252;--down-ink:#B42318;--flat:#94A3B8;
+--c0:#2563EB;--c1:#0F9D8A;--c2:#7C3AED;--c3:#D97706;--c4:#DB2777;--c5:#0F766E;
 --shadow:0 1px 2px rgba(15,23,42,.04),0 4px 16px rgba(15,23,42,.06);--shadow-h:0 2px 4px rgba(15,23,42,.06),0 12px 28px rgba(15,23,42,.1);
---r:14px;--font:Inter,ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
-[data-theme=dark]{--bg:#0B1120;--surface:#101827;--surface-2:#162033;--border:#1F2A40;--ink:#E5E9F0;--ink-2:#CBD5E1;--muted:#94A3B8;
+--r:14px;--font:Inter,ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;--font-display:"Manrope",Inter,ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+[data-theme=dark]{--navy:#0F1A2B;--midnight:#172554;--blue:#60A5FA;--teal:#2DD4BF;--green:#4ADE80;--emerald:#4ADE80;--purple:#A78BFA;--red:#F87171;
+--amber:#FBBF24;--pink:#F472B6;--orange:#FB923C;
+--bg:#0B1120;--surface:#101827;--surface-2:#162033;--border:#1F2A40;--ink:#E5E9F0;--ink-2:#CBD5E1;--muted:#94A3B8;
 --up:#22C55E;--up-ink:#4ADE80;--down:#F87171;--down-ink:#F87171;--flat:#64748B;
 --c0:#3B82F6;--c1:#0D9488;--c2:#8B5CF6;--c3:#D97706;--c4:#EC4899;--c5:#14B8A6;
 --shadow:0 1px 2px rgba(0,0,0,.3);--shadow-h:0 10px 30px rgba(0,0,0,.45)}
@@ -1201,12 +1304,16 @@ box-shadow:0 0 0 3px rgba(34,197,94,.25);animation:pulse 2s infinite}
 .side a{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;text-decoration:none;color:var(--muted);font-weight:500;font-size:14px}
 .side a:hover{background:var(--surface-2);color:var(--ink)}.side a.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
 .side a.on .ic{color:var(--blue)}
+.side-label{padding:14px 12px 6px;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.side-group + .side-group{margin-top:6px;padding-top:6px;border-top:1px solid var(--border)}
 main{min-width:0}
 .sec{margin-bottom:44px}.sec-h{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border)}
 .sec-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);flex:none}
 .sec-ic .ic{width:22px;height:22px}
 .sec-num{font:600 11px var(--mono);color:var(--accent);letter-spacing:.1em}
 .sec h2{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.02em;font-weight:800}
+h1,h2,h3,.brand b,.news h3,.event h3,.op h3,.fund-card-h b,.pane-h,.sub-h{font-family:var(--font-display)}
+.mono,.kpi b,.px,.chg,.tile-v,.num,th.num,table .num,.snap-v,.breadth-l b{font-variant-numeric:tabular-nums}
 .sec-sub{margin:4px 0 0;color:var(--muted);font-size:14px}
 .sub-h{display:flex;align-items:center;gap:8px;font-size:15px;margin:26px 0 12px;color:var(--ink-2)}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
@@ -1407,22 +1514,41 @@ box-shadow:var(--shadow);transition:transform .18s,box-shadow .18s,border-color 
 .op h3{margin:3px 0 4px;font-size:15px;line-height:1.35}.op p{margin:0;font-size:13px;color:var(--muted)}
 .op-s{display:inline-flex;gap:5px;align-items:center;font-size:12px;color:var(--muted);margin-top:6px}.op-s .ic{width:12px;height:12px}
 .prov{display:flex;gap:7px;align-items:flex-start;font-size:12px;color:var(--muted);margin:12px 0 0}.prov .ic{width:13px;height:13px;margin-top:2px}
-.status{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow)}
-.status h2{display:flex;gap:8px;align-items:center;font-size:17px;margin:0 0 10px}
-.status ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:6px 22px}
-.status li{display:grid;grid-template-columns:18px auto;gap:2px 8px;padding:6px 0;font-size:13.5px}
-.status li span{grid-column:2;color:var(--muted);font-size:12.5px}
-.status .ok .ic{color:var(--up)}.status .bad .ic{color:var(--down)}.status .off .ic{color:var(--muted)}
+.snapshot{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:16px}
+.snap{display:flex;flex-direction:column;gap:2px;min-width:0;background:var(--surface);border:1px solid var(--border);
+border-radius:12px;padding:10px 12px;text-decoration:none;box-shadow:var(--shadow);transition:border-color .15s,transform .15s}
+.snap:hover{border-color:var(--blue);transform:translateY(-1px)}
+.snap-k{display:flex;gap:6px;align-items:center;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snap-k .ic{width:14px;height:14px;color:var(--blue);flex:none}
+.snap-v{font:700 17px var(--mono);color:var(--ink);white-space:nowrap}
+.snap-s{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jump{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:12px 0 0;font-size:13px;color:var(--muted)}
+.jump>span{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.jump a{color:var(--blue);font-weight:600;text-decoration:none}.jump a:hover{text-decoration:underline}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.settings-grid .card{margin:0}
+.kw-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.card#sources{margin-top:16px}
+.status-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:0 22px}
+.status-list li{display:grid;grid-template-columns:18px auto;gap:2px 8px;padding:6px 0;font-size:13.5px;border-top:1px solid var(--border)}
+.status-list li:first-child{border-top:0}
+.status-list li span{grid-column:2;color:var(--muted);font-size:12.5px}
+.status-list .ok .ic{color:var(--up)}.status-list .bad .ic{color:var(--down)}.status-list .off .ic{color:var(--muted)}
+.settings-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--ink-2)}
+.btn.ghost:hover{background:var(--surface-2);color:var(--ink)}
 .foot{margin-top:30px;font-size:12px;color:var(--muted);text-align:center}
 #tip{position:fixed;z-index:50;pointer-events:none;background:var(--navy);color:#E2E8F0;font:12px/1.5 var(--mono);padding:8px 10px;border-radius:8px;
 box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:280px;border:1px solid #334155}
-@media (max-width:1100px){.news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1100px){.news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,1fr)}.snapshot{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.settings-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:960px){.shell{grid-template-columns:minmax(0,1fr);padding:14px 14px 50px;gap:12px}
 .side{position:sticky;top:93px;z-index:20;flex-direction:row;overflow-x:auto;background:var(--bg);padding:6px 0;margin:0 -14px;padding-left:14px}
-.side a{flex:none;font-size:13px;padding:7px 11px}.two{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:1fr 1fr}
+.side a{flex:none;font-size:13px;padding:7px 11px}.side-group{flex:none;display:flex;align-items:center;gap:2px}.side-group + .side-group{border-top:0;margin:0;padding:0}.side-label{padding:0 8px 0 0;font-size:9.5px;letter-spacing:.1em}.two{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:1fr 1fr}
 .top-mid .wx{display:none}}
-@media (max-width:640px){.news-grid{grid-template-columns:minmax(0,1fr)}.ev-grid,.desk-grid,.rd-grid,.ops,.status ul{grid-template-columns:minmax(0,1fr)}.news.featured{grid-column:auto}.news.featured h3{font-size:19px}
+@media (max-width:640px){.news-grid{grid-template-columns:minmax(0,1fr)}.ev-grid,.desk-grid,.rd-grid,.ops,.status-list{grid-template-columns:minmax(0,1fr)}.snapshot{grid-template-columns:repeat(2,minmax(0,1fr))}.news.featured{grid-column:auto}.news.featured h3{font-size:19px}
 .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:18px}.sec h2{font-size:20px}.brand span{display:none}.top{padding:10px 14px}.tile-v{font-size:18px}}
+.mono,.kpi b,.px,.chg,.tile-v,.num,th.num,table .num,.snap-v,.breadth-l b{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 @media print{.top,.tape,.side,.chips,.theme,.tg{display:none}.shell{display:block}.news,.event,.card{break-inside:avoid;box-shadow:none}}
 """
@@ -1431,7 +1557,18 @@ JS = r"""
 (function(){
   if(window.lucide) lucide.createIcons();
   var root=document.documentElement;
-  document.getElementById('theme').onclick=function(){var t=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=t;localStorage.setItem('tw-theme',t);};
+  function applyTheme(t){
+    root.dataset.theme=t;
+    localStorage.setItem('tw-theme',t);
+    var mini=document.querySelector('[data-theme-toggle]');
+    if(mini) mini.textContent = t==='dark' ? 'Switch to light theme' : 'Switch to dark theme';
+  }
+  function toggleTheme(){applyTheme(root.dataset.theme==='dark'?'light':'dark');}
+  var themeBtn=document.getElementById('theme');
+  if(themeBtn) themeBtn.onclick=toggleTheme;
+  var miniTheme=document.querySelector('[data-theme-toggle]');
+  if(miniTheme) miniTheme.onclick=toggleTheme;
+  applyTheme(root.dataset.theme);
   // tooltips + crosshair
   var tip=document.getElementById('tip');
   document.addEventListener('mouseover',function(ev){
@@ -1461,11 +1598,17 @@ JS = r"""
       bar.querySelectorAll('.chip').forEach(function(x){x.classList.toggle('on',x===c);});
       grid.querySelectorAll('.event').forEach(function(ev){ev.hidden=ev.dataset.kinds.split(' ').indexOf(c.dataset.filter)<0;});};});
   });
-  // active nav
-  var links={};document.querySelectorAll('.side a').forEach(function(a){links[a.dataset.nav]=a;});
-  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){
-    if(en.isIntersecting){Object.values(links).forEach(function(a){a.classList.remove('on');});var a=links[en.target.id];if(a){a.classList.add('on');}}});},
-    {rootMargin:'-30% 0px -60% 0px'});
-    document.querySelectorAll('main section[id]').forEach(function(s){io.observe(s);});}
+  // active nav: section whose top sits just below the sticky header
+    var links={};document.querySelectorAll('.side a').forEach(function(a){links[a.dataset.nav]=a;});
+    function updateActive(){
+      var current=null;
+      document.querySelectorAll('main section[id]').forEach(function(s){
+        if(s.getBoundingClientRect().top <= 140) current=s.id;
+      });
+      Object.keys(links).forEach(function(k){links[k].classList.toggle('on',k===current);});
+    }
+    window.addEventListener('scroll',updateActive,{passive:true});
+    window.addEventListener('resize',updateActive);
+    updateActive();
 })();
 """
