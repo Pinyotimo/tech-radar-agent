@@ -1,17 +1,6 @@
 {
-  "last_run": "2026-12-16T10:52:18.970124+03:00",
+  "last_run": "2026-12-16T21:38:43.914983+03:00",
   "seen": [
-    "news:https://news.google.com/rss/articles/CBMif0FVX3lxTFBwN1l3Z19NakRmZEppSGtKMU90LWpTenZRZXQ4cEdjbTE5XzNTSXhHMzNsYi1ZaGR5OFdJVFVzaFdRSmdzTFF6c21kTlJJbzR4X0pHWS1DcVJsRUlINTd5ZlpHMWoyeUxNazlVNmJfZTl5S0dMSmJWeEppMnNkSXM?oc=5",
-    "news:https://capitalfm.africa/whole-grain-push-targets-kenyas-sh20bn-school-feeding-market/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
-    "news:https://capitalfm.africa/lack-of-credit-equipment-limits-womens-gains-in-agriculture/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
-    "global:2026-11-20:NVDA:-7.10",
-    "global:2026-11-20:META:-3.79",
-    "news:https://thehackernews.com/2026/11/the-path-to-ai-autonomy-in-soc.html",
-    "news:https://www.theverge.com/ai-artificial-intelligence/1010051/anthropic-riemann-hypothesis-millennium-prize-problem",
-    "news:https://techcrunch.com/2026/11/20/bending-spoons-buys-mailchimp-for-3-68-billion/",
-    "news:https://techcrunch.com/2026/11/20/6-ai-powered-gadgets-that-could-make-your-home-office-smarter/",
-    "notification:27219512631",
-    "global:2026-11-21:NVDA:-14.01",
     "global:2026-11-21:AMZN:-4.10",
     "global:2026-11-21:META:-5.93",
     "news:https://www.bleepingcomputer.com/news/security/hackers-use-autonomous-ai-tool-cairn-to-find-zero-day-take-over-server/",
@@ -500,6 +489,17 @@
     "news:https://techcrunch.com/2026/12/15/three-former-sequoia-investors-raise-335m-to-make-20-bets-on-indian-founders/",
     "news:https://techcrunch.com/2026/12/15/allstate-finally-admits-massive-tech-outage-was-caused-by-ai-driven-cyberattacks/",
     "news:https://www.theverge.com/tech/1056950/nyt-google-ai-licensing-deal",
-    "news:https://capitalfm.africa/estonia-eyes-kenyas-tech-talent-in-push-for-ai-investment-and-innovation/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business"
+    "news:https://capitalfm.africa/estonia-eyes-kenyas-tech-talent-in-push-for-ai-investment-and-innovation/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
+    "push:30356616961",
+    "nse:2026-12-16:EABL:-3.51",
+    "news:https://www.finextra.com/newsarticle/48908/ramp-raises-3bn-at-78bn-valuation?utm_medium=rssfinextra&utm_source=finextrafeed",
+    "news:https://www.finextra.com/newsarticle/48905/brits-flock-to-withdraw-cash-as-burnham-warns-of-ai-led-attack-on-banks?utm_medium=rssfinextra&utm_source=finextrafeed",
+    "news:https://www.theverge.com/ai-artificial-intelligence/1057612/meta-ray-ban-ai-glasses-muse",
+    "news:https://www.theverge.com/policy/1057620/google-search-ai-schools-ftc",
+    "news:https://techcrunch.com/2026/12/16/google-will-let-schools-switch-off-ai-in-search-after-1b-ftc-settlement/",
+    "news:https://techcrunch.com/2026/12/16/ramps-valuation-nearly-doubles-in-six-months-with-3b-raise/",
+    "news:https://capitalfm.africa/how-to-manage-festive-spending-without-draining-your-savings/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
+    "news:https://capitalfm.africa/ketraco-restores-rabai-galu-power-line-after-25-hour-outage/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
+    "news:https://capitalfm.africa/bio-food-products-ltd-names-waithera-nganga-group-corporate-affairs-and-regulatory-director/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business"
   ]
 }
