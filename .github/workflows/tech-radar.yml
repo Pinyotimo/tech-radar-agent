@@ -24,6 +24,7 @@ jobs:
       - run: python agent.py
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          MANSA_API_KEY: ${{ secrets.MANSA_API_KEY }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           GH_PAT: ${{ secrets.GH_PAT }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

@@ -5,7 +5,7 @@ import csv
 import json
 import time
 import smtplib
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
@@ -449,18 +449,70 @@ def _nse_afx():
     return out
 
 
-NSE_SOURCE_NAMES = {"_nse_stockanalysis": "stockanalysis.com", "_nse_afx": "afx.kwayisi.org"}
+_TV_PERF = {}   # sym -> {"week", "month", "as_of", "name", "price"} filled by _nse_tradingview
+
+
+def _nse_tradingview():
+    """TradingView public scanner (reachable from GitHub runners, unlike afx).
+    Gives last close, 1d %, volume, plus 1-week / 1-month performance for every NSE counter."""
+    r = requests.post("https://scanner.tradingview.com/kenya/scan", timeout=15, json={
+        "filter": [], "range": [0, 200],
+        "columns": ["name", "description", "close", "change", "volume", "Perf.W", "Perf.1M", "time"]},
+        headers={"User-Agent": "Mozilla/5.0 (compatible; TechRadarAgent/2.0)"})
+    r.raise_for_status()
+    out, perf = {}, {}
+    for row in r.json().get("data", []):
+        name, desc, close, chg, vol, pw, pm, ts = row["d"]
+        sym = row["s"].split(":")[-1]
+        if not close or close <= 0 or not TICKER_RE.fullmatch(sym):
+            continue
+        out[sym] = (float(close), chg, desc, vol)
+        as_of = datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d") if ts else None
+        perf[sym] = {"week": pw, "month": pm, "as_of": as_of, "name": desc, "price": float(close)}
+    _TV_PERF.clear()
+    _TV_PERF.update(perf)
+    return out
+
+
+def _nse_mansa():
+    """Mansa Markets API (free tier: 100 req/day, so one call per run; needs MANSA_API_KEY)."""
+    key = os.environ.get("MANSA_API_KEY")
+    if not key:
+        raise RuntimeError("MANSA_API_KEY not set")
+    r = requests.get("https://mansaapi.com/api/v1/markets/exchanges/NSE/stocks", timeout=20,
+                     params={"limit": 500},
+                     headers={"X-API-Key": key, "User-Agent": "Mozilla/5.0 (compatible; TechRadarAgent/2.0)"})
+    r.raise_for_status()
+    out = {}
+    for s in r.json().get("data", []):
+        sym, price = s.get("ticker"), s.get("price")
+        if sym and price and price > 0 and TICKER_RE.fullmatch(sym):
+            out[sym] = (float(price), s.get("change_pct"), s.get("name") or "", s.get("volume"))
+    return out
+
+
+NSE_SOURCE_NAMES = {"_nse_mansa": "Mansa Markets (mansaapi.com)", "_nse_tradingview": "tradingview.com",
+                    "_nse_stockanalysis": "stockanalysis.com", "_nse_afx": "afx.kwayisi.org"}
 
 
 def get_nse_table():
     """{ticker: (last_close, pct_change|None, company_name, volume|None)} from the first source that works."""
-    for fn in (_nse_stockanalysis, _nse_afx):
+    for fn in (_nse_mansa, _nse_tradingview, _nse_stockanalysis, _nse_afx):
+        if fn is _nse_mansa and not os.environ.get("MANSA_API_KEY"):
+            continue
         try:
             out = fn()
             watch_hits = sum(1 for sym in NSE_WATCHLIST.values() if out.get(sym, (None,))[0] is not None)
             if len(out) >= 10 and watch_hits:
                 print(f"  NSE source {fn.__name__}: {len(out)} tickers, {watch_hits} watchlist matches")
                 get_nse_table.source = NSE_SOURCE_NAMES[fn.__name__]
+                if fn is _nse_mansa and watch_hits < len(NSE_WATCHLIST):
+                    try:    # Mansa may lack new listings (e.g. QMRT); fill gaps from TradingView
+                        for sym, row in _nse_tradingview().items():
+                            if sym not in out and sym in NSE_WATCHLIST.values():
+                                out[sym] = row
+                    except Exception as e:
+                        print(f"  ! tradingview gap-fill: {e}")
                 return out
             print(f"  ! {fn.__name__}: unusable table ({len(out)} tickers, {watch_hits} watchlist matches)")
         except Exception as e:
@@ -1196,6 +1248,20 @@ def collect_weekly_movers(nse_table):
         except (OSError, ValueError):
             prev = None
     tickers = [k for k, v in (nse_table or {}).items() if v and v[0] is not None]
+    if not _TV_PERF:    # Mansa won the price table; TradingView still supplies 1w/1m performance
+        try:
+            _nse_tradingview()
+        except Exception as e:
+            print(f"  ! tradingview weekly perf: {e}")
+    tv = [dict(sym=s, **p) for s, p in _TV_PERF.items() if p.get("week") is not None]
+    if len(tv) >= 10:
+        out = [{"sym": p["sym"], "name": p["name"], "price": p["price"], "as_of": p["as_of"],
+                "week": p["week"], "month": p.get("month")} for p in tv]
+        out.sort(key=lambda x: -x["week"])
+        cache = {"date": today, "as_of": max((x["as_of"] for x in out if x["as_of"]), default=None),
+                 "movers": out, "count": len(out), "stale": False, "source": "tradingview.com"}
+        NSE_WEEKLY_CACHE.write_text(json.dumps(cache, indent=2), encoding="utf-8")
+        return cache
     if not _afx_up():
         if prev:
             print(f"  ... afx unreachable; using {prev.get('date')} weekly cache")
