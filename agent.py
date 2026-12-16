@@ -20,6 +20,8 @@ import requests
 import feedparser
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.dates as mdates
+import matplotlib.ticker
 import matplotlib.pyplot as plt
 from openai import OpenAI
 from reportlab.lib import colors
@@ -333,6 +335,7 @@ class _RowParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.rows, self._row, self._cell = [], None, None
+        self._skip = []  # open tags whose text is a UI duplicate (mobile copy, info button)
 
     def _end_cell(self):
         if self._cell is not None and self._row is not None:
@@ -346,6 +349,14 @@ class _RowParser(HTMLParser):
         self._row = None
 
     def handle_starttag(self, tag, attrs):
+        if self._skip:
+            if tag == self._skip[-1]:
+                self._skip.append(tag)
+            return
+        cls = dict(attrs).get("class") or ""
+        if tag == "button" or (tag == "span" and re.search(r"(?:^|\s)sm:hidden(?:\s|$)", cls)):
+            self._skip.append(tag)
+            return
         if tag == "tr":
             self._end_row()
             self._row = []
@@ -356,13 +367,17 @@ class _RowParser(HTMLParser):
             self._cell = []
 
     def handle_endtag(self, tag):
+        if self._skip:
+            if tag == self._skip[-1]:
+                self._skip.pop()
+            return
         if tag in ("td", "th"):
             self._end_cell()
         elif tag in ("tr", "table", "tbody", "thead"):
             self._end_row()
 
     def handle_data(self, data):
-        if self._cell is not None:
+        if self._cell is not None and not self._skip:
             self._cell.append(data)
 
 
@@ -1064,7 +1079,7 @@ def _serrari_table(url, min_cols=5):
         cells = [re.sub(r"\s+", " ", c).strip() for c in r]
         if len(cells) < min_cols:
             continue
-        if cells[0].lower() in ("#", "rank", "no.", "no", ""):
+        if cells[0].lstrip("#↑↓↕ ").lower() in ("", "rank", "no.", "no"):
             continue
         out.append(cells)
     return out, html
@@ -1123,7 +1138,7 @@ def collect_mmfs():
         }
     special = {}
     for r in special_rows:
-        fname = re.sub(r"\s*i$", "", r[1]).strip() if len(r) > 1 else ""
+        fname = re.sub(r"(?<=\S)(?:Hot|Rising|New)$", "", r[1]).strip() if len(r) > 1 else ""
         if not fname:
             continue
         special[fname.lower()] = {
@@ -1350,8 +1365,9 @@ def mmf_chart(data):
     avg = data.get("market_avg")
     if avg:
         ax.axhline(avg, color=AMBER, lw=1.4, ls="--")
-        ax.text(-0.45, avg + 0.1, f"avg {avg:.2f}%", color=AMBER,
-                fontsize=7, ha="left", va="bottom")
+        ax.text(0.995, avg, f"market avg {avg:.2f}%", color="#B45309", fontsize=7, ha="right", va="bottom",
+                transform=ax.get_yaxis_transform(),
+                bbox=dict(facecolor="white", edgecolor="none", alpha=0.9, pad=1.0))
     ttl(ax, "Watched funds - published yield vs after-tax")
     ax.margins(y=0.18)
     fig.tight_layout()
@@ -1369,18 +1385,28 @@ def mmf_history_chart(data):
     if not series:
         return None
     fig, ax = plt.subplots(figsize=(8, 3))
+    ends = []
     for idx, (name, pts) in enumerate(series):
         color = PALETTE[idx % len(PALETTE)]
         ax.plot([p[0] for p in pts], [p[1] for p in pts], marker="o", ms=2.6, lw=1.5, color=color)
         short = (name.replace(" Money Market Fund", " MMF").replace(" Multi Asset", "")
                  .replace(" (KES)", " KES"))
-        ax.text(pts[-1][0], pts[-1][1] + 0.04, short, color=color, fontsize=7,
-                ha="right", va="bottom", bbox=dict(facecolor="white", edgecolor="none", alpha=0.8, pad=0.4))
+        ends.append([pts[-1][1], short, color, pts[-1][0]])
+    # Stack end labels so funds with near-identical yields do not print over each other.
+    ys = [p[1] for _, pts in series for p in pts]
+    gap = max((max(ys) - min(ys)) * 0.075, 0.35)
+    ends.sort(key=lambda r: r[0])
+    placed = None
+    for r in ends:
+        y = r[0] + gap * 0.3
+        if placed is not None and y < placed + gap:
+            y = placed + gap
+        placed = y
+        ax.text(r[3], y, r[1], color=r[2], fontsize=7, ha="right", va="bottom",
+                bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=0.4))
     ax.set_ylabel("% p.a.")
-    ticks = ax.get_xticks()
-    if len(ticks) > 6:
-        ax.set_xticks(ticks[::max(1, len(ticks) // 5)])
-    fig.autofmt_xdate(rotation=0, ha="center")
+    ax.xaxis.set_major_locator(mdates.AutoDateLocator(minticks=3, maxticks=6))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
     ttl(ax, "Yield history - stored daily readings")
     ax.margins(y=0.22, x=0.02)
     fig.tight_layout()
@@ -1920,7 +1946,7 @@ def _cover(ctx, prep, brief, page_map):
                 f"{TODAY_PRETTY}  |  {LOCATION['name']}  |  As of {NOW.strftime('%H:%M')} EAT"),
          Spacer(1, 4)]
     if brief:
-        status = Table([[pill("AI BRIEF", B_GREEN),
+        status = Table([[Paragraph(pill("AI BRIEF", B_GREEN), SMALL),
                          Paragraph(f"Generated by {escape(LLM_NAME)} from this run's data. Facts above are "
                                    f"observations; the brief is interpretation, not new data.", SMALL)]],
                         colWidths=[30 * mm, 150 * mm])
@@ -1932,7 +1958,7 @@ def _cover(ctx, prep, brief, page_map):
                                    ("TOPPADDING", (0, 0), (-1, -1), 5),
                                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]))
     else:
-        status = Table([[pill("DATA ONLY", B_AMBER),
+        status = Table([[Paragraph(pill("DATA ONLY", B_AMBER), SMALL),
                          Paragraph("<b>AI analysis unavailable - data only.</b> No AI-generated text is shown; "
                                    "every figure below is collected data from the connected sources.", SMALL)]],
                         colWidths=[30 * mm, 150 * mm])
@@ -2108,8 +2134,17 @@ def banner(title, subtitle):
     return t
 
 
+def _kpi_value(value, base):
+    """Value markup sized to fit a KPI cell; long text (e.g. 'Light drizzle') drops to smaller sans."""
+    text = str(value)
+    if len(text) <= 9:
+        return f'<font name="{SERIF_B}" size="{base}" color="{NAVY}">{escape(text)}</font>'
+    size = 11 if len(text) <= 14 else 9
+    return f'<font name="{SANS_B}" size="{size}" color="{NAVY}">{escape(text)}</font>'
+
+
 def kpi_row(items):
-    cells = [[Paragraph(f'<font name="{SERIF_B}" size="15" color="{NAVY}">{escape(str(v))}</font><br/>'
+    cells = [[Paragraph(f'{_kpi_value(v, 15)}<br/>'
                         f'<font name="{SANS}" size="7" color="{GREY}">{escape(k.upper())}</font>', BODY)
               for k, v in items]]
     t = Table(cells, colWidths=[180 * mm / len(items)] * len(items))
@@ -2129,7 +2164,7 @@ def kpi_tiles(tiles):
     for label, value, delta, tone in tiles:
         col = B_GREEN if tone is True else B_RED if tone is False else B_MUTED
         cells.append(Paragraph(
-            f'<font name="{SERIF_B}" size="14" color="{NAVY}">{escape(str(value))}</font><br/>'
+            f'{_kpi_value(value, 14)}<br/>'
             f'<font name="{SANS}" size="7" color="{B_MUTED}">{escape(str(label).upper())}</font><br/>'
             f'<font name="{SANS}" size="7" color="{col}">{escape(str(delta))}</font>', BODY))
     t = Table([cells], colWidths=[180 * mm / n] * n)
@@ -2403,6 +2438,7 @@ def _global_perf_chart(rows):
     ax.axhline(100, color=GREY, lw=0.9, ls="--")
     ax.set_ylabel("Index (first point = 100)")
     ax.set_xlabel("Trading days (last 30)")
+    ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
     ttl(ax, "Global tech - 30-day normalised performance")
     ax.legend(frameon=False, fontsize=7, ncol=2)
     fig.tight_layout()
