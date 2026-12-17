@@ -1,7 +1,14 @@
 {
   "The Kenyan Wall Street": {
-    "fetched_at": "2026-12-17T12:38:16.153167+03:00",
+    "fetched_at": "2026-12-17T17:28:35.670805+03:00",
     "items": [
+      {
+        "title": "Investing in shares on the Nairobi Securities Exchange could become more expensive following a proposed increase in the Central Depository and Settlement\u2026",
+        "url": "https://t.me/kenyanwallstreet/22071",
+        "source": "The Kenyan Wall Street",
+        "published": "2026-12-17T16:40:30+03:00",
+        "summary": "Corporation (CDSC) transaction levy from 0.08% to 0.12%, a 50% rise under the 2025 capital markets regulations. On a KSh100,000 transaction, the change would increase the levy from KSh80 to KSh120, adding KSh40 to the cost of a trade. If passed on in full, total trading fees would rise from 2.10% to 2.14%, excluding\u2026"
+      },
       {
         "title": "Family Bank has expanded its branch network to 100 following the opening of new outlets in Embakasi and Ngong Town, strengthening its physical presence across\u2026",
         "url": "https://t.me/kenyanwallstreet/22070",
@@ -50,13 +57,6 @@
         "source": "The Kenyan Wall Street",
         "published": "2026-12-14T14:08:19+03:00",
         "summary": "Exchange"
-      },
-      {
-        "title": "The biggest corporate and macro calendar is coming to our website A selected few are being piloted\u2026",
-        "url": "https://t.me/kenyanwallstreet/22063",
-        "source": "The Kenyan Wall Street",
-        "published": "2026-12-14T14:08:05+03:00",
-        "summary": "https://kenyanwallstreet.com/calendar"
       }
     ]
   }
