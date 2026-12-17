@@ -1,14 +1,6 @@
 {
-  "last_run": "2026-12-16T21:38:43.914983+03:00",
+  "last_run": "2026-12-17T03:44:12.816270+03:00",
   "seen": [
-    "global:2026-11-21:AMZN:-4.10",
-    "global:2026-11-21:META:-5.93",
-    "news:https://www.bleepingcomputer.com/news/security/hackers-use-autonomous-ai-tool-cairn-to-find-zero-day-take-over-server/",
-    "news:https://techcrunch.com/2026/11/20/experts-warn-nearly-everyone-in-ai-is-susceptible-to-a-honey-trap-scheme-right-now/",
-    "news:https://www.theverge.com/streaming/1039096/youtube-social-media-addiction-school-districts-settlement",
-    "news:https://techcrunch.com/2026/11/20/daniel-ek-backs-ai-researchers-fusion-power-startup-heres-what-theyre-building/",
-    "news:https://techcrunch.com/2026/11/20/ai-claimed-a-solution-to-the-167-year-old-riemann-hypothesis-and-a-human-did-too/",
-    "news:https://www.theverge.com/policy/1038892/trump-foreign-data-centers-tax",
     "news:https://news.google.com/rss/articles/CBMiigFBVV95cUxQMUdnZjJfSlBiV3Rxa1F5Tm5td1VCMmZCdl9OcE9NYmlZTThSQXBsU0VjdjUyUDV6YndiNjdSMDlOODJrM19jZVl6YlVqb3hsOGM4ZTlVYUU2NnUyeW9nMVd2Tm1QZXdpMmpXMkhxbkRkOUd5aXYxYVFNT0JYVTlQTW90LXBhMzVIRGc?oc=5",
     "news:https://news.google.com/rss/articles/CBMingFBVV95cUxObUVTZFRQeVpUWC1ncmFBOGlnMGstanJFWm9ZeDZDYmc2WmZ1Zno4X0hrdXAwM3RYT2FmZFVxWFdWYnZuc2VzSGtBRGVwY2JFZkZYeW5odG1iVjY5MFY0cE9SdGNiV2Q0NmgyanR4aDAzWFEwdlhhLWoxdTdxZ3ZlbkRBSVR3bTNEdGpOelQ2YVB0ZGdLSW1kWXVXLUtEdw?oc=5",
     "news:https://thehackernews.com/2026/11/attackers-ai-agents-found-zero-day-in.html",
@@ -500,6 +492,14 @@
     "news:https://techcrunch.com/2026/12/16/ramps-valuation-nearly-doubles-in-six-months-with-3b-raise/",
     "news:https://capitalfm.africa/how-to-manage-festive-spending-without-draining-your-savings/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
     "news:https://capitalfm.africa/ketraco-restores-rabai-galu-power-line-after-25-hour-outage/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
-    "news:https://capitalfm.africa/bio-food-products-ltd-names-waithera-nganga-group-corporate-affairs-and-regulatory-director/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business"
+    "news:https://capitalfm.africa/bio-food-products-ltd-names-waithera-nganga-group-corporate-affairs-and-regulatory-director/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
+    "nse:2026-12-17:EABL:-3.51",
+    "global:2026-12-17:NVDA:3.41",
+    "global:2026-12-17:META:3.07",
+    "news:https://www.bleepingcomputer.com/news/security/hostelworld-data-breach-exposes-guest-bookings-contact-details/",
+    "news:https://thehackernews.com/2026/12/new-linux-dirty-wrap-exploit-lets.html",
+    "news:https://www.finextra.com/newsarticle/48909/coinflow-raises-42m?utm_medium=rssfinextra&utm_source=finextrafeed",
+    "news:https://techcrunch.com/2026/12/16/former-ai-researchers-allege-openai-and-anthropic-bent-safety-standards-to-stay-competitive/",
+    "news:https://www.theverge.com/tech/1057759/apple-vision-pro-low-supply"
   ]
 }

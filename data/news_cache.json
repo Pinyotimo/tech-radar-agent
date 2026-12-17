@@ -1,6 +1,6 @@
 {
   "The Kenyan Wall Street": {
-    "fetched_at": "2026-12-17T03:02:13.351659+03:00",
+    "fetched_at": "2026-12-17T03:44:12.816270+03:00",
     "items": [
       {
         "title": "Family Bank has expanded its branch network to 100 following the opening of new outlets in Embakasi and Ngong Town, strengthening its physical presence across\u2026",
@@ -57,6 +57,20 @@
         "source": "The Kenyan Wall Street",
         "published": "2026-12-14T14:08:05+03:00",
         "summary": "https://kenyanwallstreet.com/calendar"
+      },
+      {
+        "title": "The Central Bank of Kenya (CBK) has introduced stricter customer and merchant onboarding rules for licensed payment service providers, requiring stronger\u2026",
+        "url": "https://t.me/kenyanwallstreet/22060",
+        "source": "The Kenyan Wall Street",
+        "published": "2026-12-14T14:01:56+03:00",
+        "summary": "identity checks and human oversight in account approvals. Providers cannot establish customer or merchant relationships solely through AI-generated decisions. The December 2026 directive also requires at least two independent verification factors, such as a PIN and registered mobile device, and introduces stronger\u2026"
+      },
+      {
+        "title": "Kenya could stop the sale of new petrol-powered motorcycles by 2035 and new tuk-tuks by 2037 under proposals by the Energy and Petroleum Regulatory Authority\u2026",
+        "url": "https://t.me/kenyanwallstreet/22059",
+        "source": "The Kenyan Wall Street",
+        "published": "2026-12-14T12:33:15+03:00",
+        "summary": "(EPRA) and the United Nations Environment Programme (UNEP) to accelerate electric mobility. A joint study recommends mandatory electric motorcycle sales targets for suppliers from as early as 2029. The proposed transition could save Kenya KSh258 billion in petrol imports between 2026 and 2035, as motorcycles account\u2026"
       }
     ]
   }
