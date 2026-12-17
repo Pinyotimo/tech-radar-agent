@@ -1,22 +1,14 @@
 {
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "as_of": "2026-12-16",
   "movers": [
     {
       "sym": "AMAC",
       "name": "Africa Mega Agricorp PLC",
-      "price": 313.0,
+      "price": 315.0,
       "as_of": "2026-12-16",
-      "week": 16.900093370681606,
-      "month": -2.1875
-    },
-    {
-      "sym": "HFCB",
-      "name": "HFCB Group Plc",
-      "price": 13.15,
-      "as_of": "2026-12-16",
-      "week": 5.622489959839367,
-      "month": 4.365079365079371
+      "week": 17.647058823529413,
+      "month": -1.5625
     },
     {
       "sym": "KUKZ",
@@ -27,12 +19,20 @@
       "month": -0.228310502283105
     },
     {
-      "sym": "PORT",
-      "name": "East African Portland Cement Co. Ltd.",
-      "price": 103.0,
+      "sym": "HFCB",
+      "name": "HFCB Group Plc",
+      "price": 13.0,
       "as_of": "2026-12-16",
-      "week": 3,
-      "month": -10.434782608695652
+      "week": 4.41767068273093,
+      "month": 3.1746031746031775
+    },
+    {
+      "sym": "FTGH",
+      "name": "Flame Tree Group Holdings Ltd",
+      "price": 2.14,
+      "as_of": "2026-12-16",
+      "week": 3.381642512077309,
+      "month": 1.9047619047619064
     },
     {
       "sym": "CRWN",
@@ -43,14 +43,6 @@
       "month": -0.411522633744856
     },
     {
-      "sym": "EABL",
-      "name": "East African Breweries Plc",
-      "price": 284.75,
-      "as_of": "2026-12-16",
-      "week": 2.4280575539568345,
-      "month": 4.304029304029304
-    },
-    {
       "sym": "SKL",
       "name": "Shri Krishana Overseas Ltd",
       "price": 12.9,
@@ -59,12 +51,12 @@
       "month": -12.837837837837839
     },
     {
-      "sym": "BRIT",
-      "name": "Britam Holdings PLC",
-      "price": 18.3,
+      "sym": "NMG",
+      "name": "Nation Media Group Limited",
+      "price": 13.5,
       "as_of": "2026-12-16",
-      "week": 2.234636871508392,
-      "month": 1.9498607242339914
+      "week": 2.2727272727272783,
+      "month": -6.896551724137931
     },
     {
       "sym": "HAFR",
@@ -75,6 +67,22 @@
       "month": -2.9126213592233037
     },
     {
+      "sym": "UMME",
+      "name": "Umeme Ltd.",
+      "price": 6.1,
+      "as_of": "2026-12-16",
+      "week": 2.006688963210689,
+      "month": -4.088050314465419
+    },
+    {
+      "sym": "WTK",
+      "name": "Williamson Tea Kenya PLC",
+      "price": 158.0,
+      "as_of": "2026-12-16",
+      "week": 1.935483870967742,
+      "month": -1.25
+    },
+    {
       "sym": "EGAD",
       "name": "Eaagads Ltd",
       "price": 26.5,
@@ -83,92 +91,52 @@
       "month": -5.357142857142857
     },
     {
-      "sym": "BAT",
-      "name": "British American Tobacco Kenya PLC",
-      "price": 485.0,
+      "sym": "BRIT",
+      "name": "Britam Holdings PLC",
+      "price": 18.2,
       "as_of": "2026-12-16",
-      "week": 1.8907563025210083,
-      "month": -11.818181818181818
-    },
-    {
-      "sym": "NMG",
-      "name": "Nation Media Group Limited",
-      "price": 13.4,
-      "as_of": "2026-12-16",
-      "week": 1.5151515151515234,
-      "month": -7.586206896551722
-    },
-    {
-      "sym": "NSE",
-      "name": "Nairobi Securities Exchange PLC",
-      "price": 34.3,
-      "as_of": "2026-12-16",
-      "week": 0.8823529411764622,
-      "month": 1.0309278350515296
-    },
-    {
-      "sym": "LKL",
-      "name": "Longhorn Publishers Limited",
-      "price": 2.52,
-      "as_of": "2026-12-16",
-      "week": 0.8000000000000007,
-      "month": 4.132231404958682
-    },
-    {
-      "sym": "UMME",
-      "name": "Umeme Ltd.",
-      "price": 6.0,
-      "as_of": "2026-12-16",
-      "week": 0.3344481605351099,
-      "month": -5.66037735849057
-    },
-    {
-      "sym": "LBTY",
-      "name": "Liberty Kenya Holdings Ltd.",
-      "price": 9.5,
-      "as_of": "2026-12-16",
-      "week": 0.21097046413501658,
-      "month": -1.656314699792962
+      "week": 1.675977653631289,
+      "month": 1.392757660167131
     },
     {
       "sym": "KPC",
       "name": "Kenya Pipeline Company PLC",
-      "price": 10.0,
+      "price": 10.1,
+      "as_of": "2026-12-16",
+      "week": 0.9999999999999964,
+      "month": -4.716981132075472
+    },
+    {
+      "sym": "BAT",
+      "name": "British American Tobacco Kenya PLC",
+      "price": 479.0,
+      "as_of": "2026-12-16",
+      "week": 0.6302521008403361,
+      "month": -12.909090909090908
+    },
+    {
+      "sym": "KQ",
+      "name": "Kenya Airways PLC",
+      "price": 5.0,
       "as_of": "2026-12-16",
       "week": 0,
       "month": -5.660377358490563
     },
     {
-      "sym": "WTK",
-      "name": "Williamson Tea Kenya PLC",
-      "price": 155.0,
+      "sym": "LIMT",
+      "name": "Limuru Tea Plc",
+      "price": 560.0,
       "as_of": "2026-12-16",
       "week": 0,
-      "month": -3.125
+      "month": 3.7037037037037037
     },
     {
-      "sym": "KCB",
-      "name": "KCB Group PLC",
-      "price": 88.0,
+      "sym": "KNRE",
+      "name": "Kenya Re-Insurance Corporation Ltd.",
+      "price": 4.0,
       "as_of": "2026-12-16",
       "week": 0,
-      "month": -1.1235955056179776
-    },
-    {
-      "sym": "SLAM",
-      "name": "Sanlam Allianz Holdings (Kenya) PLC",
-      "price": 9.66,
-      "as_of": "2026-12-16",
-      "week": 0,
-      "month": -3.012048192771091
-    },
-    {
-      "sym": "KURV",
-      "name": "Kurwitu Ventures Ltd",
-      "price": 1230.0,
-      "as_of": "2026-12-15",
-      "week": 0,
-      "month": -6.818181818181818
+      "month": -2.6763990267639977
     },
     {
       "sym": "CARB",
@@ -179,28 +147,28 @@
       "month": -19.047619047619047
     },
     {
-      "sym": "SMER",
-      "name": "Sameer Africa PLC",
-      "price": 15.0,
-      "as_of": "2026-12-16",
+      "sym": "KURV",
+      "name": "Kurwitu Ventures Ltd",
+      "price": 1230.0,
+      "as_of": "2026-12-15",
       "week": 0,
-      "month": -3.846153846153844
+      "month": -6.818181818181818
     },
     {
-      "sym": "OCH",
-      "name": "Olympia Capital Holdings Limited",
-      "price": 9.2,
+      "sym": "KEGN",
+      "name": "Kenya Electricity Generating Company PLC",
+      "price": 9.5,
       "as_of": "2026-12-16",
-      "week": -0.216919739696327,
-      "month": -26.984126984126988
+      "week": -0.41928721174003303,
+      "month": -2.4640657084188935
     },
     {
-      "sym": "KNRE",
-      "name": "Kenya Re-Insurance Corporation Ltd.",
-      "price": 3.98,
+      "sym": "NSE",
+      "name": "Nairobi Securities Exchange PLC",
+      "price": 33.8,
       "as_of": "2026-12-16",
-      "week": -0.5000000000000004,
-      "month": -3.1630170316301784
+      "week": -0.5882352941176554,
+      "month": -0.441826215022108
     },
     {
       "sym": "SBIC",
@@ -211,60 +179,36 @@
       "month": -0.37037037037037035
     },
     {
-      "sym": "EQTY",
-      "name": "Equity Group Holdings Limited",
-      "price": 94.75,
+      "sym": "PORT",
+      "name": "East African Portland Cement Co. Ltd.",
+      "price": 99.0,
       "as_of": "2026-12-16",
-      "week": -0.7853403141361257,
-      "month": -5.486284289276808
+      "week": -1,
+      "month": -13.91304347826087
     },
     {
-      "sym": "BKG",
-      "name": "BK Group Plc",
-      "price": 61.0,
+      "sym": "EABL",
+      "name": "East African Breweries Plc",
+      "price": 275.0,
       "as_of": "2026-12-16",
-      "week": -0.8130081300813008,
-      "month": -1.6129032258064515
+      "week": -1.079136690647482,
+      "month": 0.7326007326007326
     },
     {
       "sym": "DTK",
       "name": "Diamond Trust Bank Kenya Ltd.",
-      "price": 179.5,
+      "price": 179.0,
       "as_of": "2026-12-16",
-      "week": -0.8287292817679558,
-      "month": -4.5212765957446805
+      "week": -1.1049723756906078,
+      "month": -4.787234042553192
     },
     {
-      "sym": "SCBK",
-      "name": "Standard Chartered Bank Kenya Ltd",
-      "price": 327.0,
+      "sym": "GLD",
+      "name": "NEW GOLD ISSUER LTD.",
+      "price": 4450.0,
       "as_of": "2026-12-16",
-      "week": -0.8339651250947687,
-      "month": 5.483870967741935
-    },
-    {
-      "sym": "NCBA",
-      "name": "NCBA Group PLC",
-      "price": 89.0,
-      "as_of": "2026-12-16",
-      "week": -0.8356545961002786,
-      "month": 0.28169014084507044
-    },
-    {
-      "sym": "KEGN",
-      "name": "Kenya Electricity Generating Company PLC",
-      "price": 9.46,
-      "as_of": "2026-12-16",
-      "week": -0.8385744234800661,
-      "month": -2.8747433264886997
-    },
-    {
-      "sym": "COOP",
-      "name": "Co-operative Bank of Kenya Ltd.",
-      "price": 36.5,
-      "as_of": "2026-12-16",
-      "week": -1.0840108401083972,
-      "month": -6.1696658097686345
+      "week": -1.1111111111111112,
+      "month": -7.291666666666667
     },
     {
       "sym": "BOC",
@@ -283,36 +227,36 @@
       "month": -4.8200122025625385
     },
     {
-      "sym": "SCAN",
-      "name": "WPP Scangroup Plc",
-      "price": 1.87,
+      "sym": "COOP",
+      "name": "Co-operative Bank of Kenya Ltd.",
+      "price": 36.4,
       "as_of": "2026-12-16",
-      "week": -1.5789473684210424,
-      "month": -5.555555555555549
+      "week": -1.3550135501355014,
+      "month": -6.426735218508997
     },
     {
-      "sym": "KQ",
-      "name": "Kenya Airways PLC",
-      "price": 4.92,
+      "sym": "SCBK",
+      "name": "Standard Chartered Bank Kenya Ltd",
+      "price": 324.75,
+      "as_of": "2026-12-16",
+      "week": -1.5163002274450341,
+      "month": 4.758064516129032
+    },
+    {
+      "sym": "LKL",
+      "name": "Longhorn Publishers Limited",
+      "price": 2.46,
       "as_of": "2026-12-16",
       "week": -1.6000000000000014,
-      "month": -7.1698113207547145
-    },
-    {
-      "sym": "UCHM",
-      "name": "Uchumi Supermarkets PLC",
-      "price": 1.2,
-      "as_of": "2026-12-16",
-      "week": -1.6393442622950836,
-      "month": -9.77443609022557
+      "month": 1.6528925619834727
     },
     {
       "sym": "TOTL",
       "name": "TotalEnergies Marketing Kenya Plc",
-      "price": 44.25,
+      "price": 44.2,
       "as_of": "2026-12-16",
-      "week": -1.6666666666666667,
-      "month": -3.8043478260869565
+      "week": -1.7777777777777715,
+      "month": -3.9130434782608634
     },
     {
       "sym": "CIC",
@@ -323,12 +267,52 @@
       "month": -3.913043478260864
     },
     {
-      "sym": "ABSA",
-      "name": "Absa Bank Kenya Plc",
-      "price": 30.3,
+      "sym": "SASN",
+      "name": "Sasini PLC",
+      "price": 22.0,
       "as_of": "2026-12-16",
-      "week": -2.1001615508885254,
-      "month": -6.769230769230767
+      "week": -1.7857142857142796,
+      "month": -7.563025210084036
+    },
+    {
+      "sym": "KPLC",
+      "name": "Kenya Power & Lighting Company Plc",
+      "price": 20.4,
+      "as_of": "2026-12-16",
+      "week": -1.9230769230769333,
+      "month": -7.27272727272728
+    },
+    {
+      "sym": "NCBA",
+      "name": "NCBA Group PLC",
+      "price": 88.0,
+      "as_of": "2026-12-16",
+      "week": -1.9498607242339834,
+      "month": -0.8450704225352113
+    },
+    {
+      "sym": "SMER",
+      "name": "Sameer Africa PLC",
+      "price": 14.7,
+      "as_of": "2026-12-16",
+      "week": -2.000000000000005,
+      "month": -5.769230769230771
+    },
+    {
+      "sym": "EQTY",
+      "name": "Equity Group Holdings Limited",
+      "price": 93.5,
+      "as_of": "2026-12-16",
+      "week": -2.094240837696335,
+      "month": -6.733167082294265
+    },
+    {
+      "sym": "KCB",
+      "name": "KCB Group PLC",
+      "price": 86.0,
+      "as_of": "2026-12-16",
+      "week": -2.272727272727273,
+      "month": -3.3707865168539324
     },
     {
       "sym": "TRFC",
@@ -336,47 +320,47 @@
       "price": 1.25,
       "as_of": "2026-12-14",
       "week": -2.343750000000002,
-      "month": -3.1007751937984525
+      "month": -4.580152671755729
     },
     {
-      "sym": "KPLC",
-      "name": "Kenya Power & Lighting Company Plc",
-      "price": 20.3,
+      "sym": "OCH",
+      "name": "Olympia Capital Holdings Limited",
+      "price": 9.0,
       "as_of": "2026-12-16",
-      "week": -2.4038461538461537,
-      "month": -7.727272727272725
+      "week": -2.386117136659443,
+      "month": -28.57142857142857
     },
     {
-      "sym": "FTGH",
-      "name": "Flame Tree Group Holdings Ltd",
-      "price": 2.02,
+      "sym": "BKG",
+      "name": "BK Group Plc",
+      "price": 60.0,
       "as_of": "2026-12-16",
-      "week": -2.4154589371980593,
-      "month": -3.809523809523813
+      "week": -2.4390243902439024,
+      "month": -3.225806451612903
     },
     {
-      "sym": "XPRS",
-      "name": "Express Kenya Ltd",
-      "price": 7.6,
+      "sym": "IMH",
+      "name": "I&M Group Plc",
+      "price": 76.75,
       "as_of": "2026-12-16",
-      "week": -2.5641025641025665,
-      "month": 0
+      "week": -2.848101265822785,
+      "month": -8.630952380952381
+    },
+    {
+      "sym": "LBTY",
+      "name": "Liberty Kenya Holdings Ltd.",
+      "price": 9.2,
+      "as_of": "2026-12-16",
+      "week": -2.9535864978903072,
+      "month": -4.761904761904771
     },
     {
       "sym": "SCOM",
       "name": "Safaricom PLC",
-      "price": 32.7,
+      "price": 32.65,
       "as_of": "2026-12-16",
-      "week": -2.823179791976213,
-      "month": -5.89928057553956
-    },
-    {
-      "sym": "GLD",
-      "name": "NEW GOLD ISSUER LTD.",
-      "price": 4465.0,
-      "as_of": "2026-12-15",
-      "week": -2.8291621327529923,
-      "month": -8.877551020408163
+      "week": -2.971768202080238,
+      "month": -6.0431654676259035
     },
     {
       "sym": "NBV",
@@ -387,20 +371,12 @@
       "month": -7.913669064748193
     },
     {
-      "sym": "CTUM",
-      "name": "Centum Investment Company PLC",
-      "price": 17.3,
+      "sym": "ABSA",
+      "name": "Absa Bank Kenya Plc",
+      "price": 30.0,
       "as_of": "2026-12-16",
-      "week": -3.0812324929972026,
-      "month": 1.7647058823529453
-    },
-    {
-      "sym": "CGEN",
-      "name": "Car & General (Kenya) PLC",
-      "price": 250.0,
-      "as_of": "2026-12-16",
-      "week": -3.10077519379845,
-      "month": -5.482041587901701
+      "week": -3.0694668820678492,
+      "month": -7.6923076923076925
     },
     {
       "sym": "SGL",
@@ -419,12 +395,28 @@
       "month": -4.296296296296297
     },
     {
-      "sym": "QMRT",
-      "name": "Quick Mart PLC",
-      "price": 7.42,
+      "sym": "UCHM",
+      "name": "Uchumi Supermarkets PLC",
+      "price": 1.18,
       "as_of": "2026-12-16",
-      "week": -3.6363636363636394,
-      "month": -9.512195121951214
+      "week": -3.278688524590167,
+      "month": -11.278195488721815
+    },
+    {
+      "sym": "CTUM",
+      "name": "Centum Investment Company PLC",
+      "price": 17.25,
+      "as_of": "2026-12-16",
+      "week": -3.3613445378151336,
+      "month": 1.4705882352941178
+    },
+    {
+      "sym": "SCAN",
+      "name": "WPP Scangroup Plc",
+      "price": 1.83,
+      "as_of": "2026-12-16",
+      "week": -3.6842105263157814,
+      "month": -7.575757575757572
     },
     {
       "sym": "FMLY",
@@ -435,20 +427,36 @@
       "month": -1.642335766423355
     },
     {
-      "sym": "IMH",
-      "name": "I&M Group Plc",
-      "price": 76.0,
+      "sym": "CGEN",
+      "name": "Car & General (Kenya) PLC",
+      "price": 248.0,
       "as_of": "2026-12-16",
-      "week": -3.7974683544303796,
-      "month": -9.523809523809524
+      "week": -3.875968992248062,
+      "month": -6.238185255198488
+    },
+    {
+      "sym": "QMRT",
+      "name": "Quick Mart PLC",
+      "price": 7.4,
+      "as_of": "2026-12-16",
+      "week": -3.896103896103894,
+      "month": -9.756097560975597
+    },
+    {
+      "sym": "UNGA",
+      "name": "Unga Group PLC",
+      "price": 34.5,
+      "as_of": "2026-12-16",
+      "week": -4.166666666666667,
+      "month": -2.4045261669024085
     },
     {
       "sym": "SMWF",
       "name": "Satrix MSCI World ETF",
-      "price": 902.0,
+      "price": 900.0,
       "as_of": "2026-12-16",
-      "week": -4.042553191489362,
-      "month": -6.041666666666667
+      "week": -4.25531914893617,
+      "month": -6.25
     },
     {
       "sym": "TPSE",
@@ -459,36 +467,28 @@
       "month": -0.8875739644970331
     },
     {
+      "sym": "SLAM",
+      "name": "Sanlam Allianz Holdings (Kenya) PLC",
+      "price": 9.04,
+      "as_of": "2026-12-16",
+      "week": -6.418219461697733,
+      "month": -9.236947791164676
+    },
+    {
       "sym": "EVRD",
       "name": "Eveready East Africa PLC",
-      "price": 0.93,
+      "price": 0.92,
       "as_of": "2026-12-16",
-      "week": -6.060606060606055,
-      "month": -5.102040816326523
+      "week": -7.070707070707066,
+      "month": -6.122448979591831
     },
     {
-      "sym": "SASN",
-      "name": "Sasini PLC",
-      "price": 21.0,
+      "sym": "XPRS",
+      "name": "Express Kenya Ltd",
+      "price": 7.2,
       "as_of": "2026-12-16",
-      "week": -6.249999999999994,
-      "month": -11.764705882352944
-    },
-    {
-      "sym": "LIMT",
-      "name": "Limuru Tea Plc",
-      "price": 531.0,
-      "as_of": "2026-12-15",
-      "week": -6.842105263157895,
-      "month": -3.278688524590164
-    },
-    {
-      "sym": "UNGA",
-      "name": "Unga Group PLC",
-      "price": 32.5,
-      "as_of": "2026-12-16",
-      "week": -9.722222222222221,
-      "month": -8.062234794908065
+      "week": -7.692307692307688,
+      "month": -5.2631578947368345
     },
     {
       "sym": "WSAB",
