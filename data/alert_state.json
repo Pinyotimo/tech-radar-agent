@@ -1,13 +1,6 @@
 {
-  "last_run": "2026-12-17T03:44:12.816270+03:00",
+  "last_run": "2026-12-18T17:40:23.367481+03:00",
   "seen": [
-    "news:https://news.google.com/rss/articles/CBMiigFBVV95cUxQMUdnZjJfSlBiV3Rxa1F5Tm5td1VCMmZCdl9OcE9NYmlZTThSQXBsU0VjdjUyUDV6YndiNjdSMDlOODJrM19jZVl6YlVqb3hsOGM4ZTlVYUU2NnUyeW9nMVd2Tm1QZXdpMmpXMkhxbkRkOUd5aXYxYVFNT0JYVTlQTW90LXBhMzVIRGc?oc=5",
-    "news:https://news.google.com/rss/articles/CBMingFBVV95cUxObUVTZFRQeVpUWC1ncmFBOGlnMGstanJFWm9ZeDZDYmc2WmZ1Zno4X0hrdXAwM3RYT2FmZFVxWFdWYnZuc2VzSGtBRGVwY2JFZkZYeW5odG1iVjY5MFY0cE9SdGNiV2Q0NmgyanR4aDAzWFEwdlhhLWoxdTdxZ3ZlbkRBSVR3bTNEdGpOelQ2YVB0ZGdLSW1kWXVXLUtEdw?oc=5",
-    "news:https://thehackernews.com/2026/11/attackers-ai-agents-found-zero-day-in.html",
-    "news:https://thehackernews.com/2026/11/signal-blocks-ai-agents-from-reading.html",
-    "news:https://capitalfm.africa/nairobi-hospital-appoints-kamande-acting-ceo-after-felix-osanos-resignation/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
-    "news:https://www.bleepingcomputer.com/news/security/badbox-30-botnet-returns-with-record-breaking-40-billion-daily-ad-requests/",
-    "news:https://www.bleepingcomputer.com/news/security/fbi-reportedly-hacked-again-this-time-targeting-nationwide-police-database/",
     "news:https://techcrunch.com/2026/11/21/all-the-ai-agents-that-can-live-in-your-text-messages/",
     "news:https://techcrunch.com/2026/11/21/is-selling-an-ai-version-of-your-face-to-this-microdrama-startup-the-future-of-hollywood/",
     "global:2026-11-22:NVDA:-14.01",
@@ -500,6 +493,13 @@
     "news:https://thehackernews.com/2026/12/new-linux-dirty-wrap-exploit-lets.html",
     "news:https://www.finextra.com/newsarticle/48909/coinflow-raises-42m?utm_medium=rssfinextra&utm_source=finextrafeed",
     "news:https://techcrunch.com/2026/12/16/former-ai-researchers-allege-openai-and-anthropic-bent-safety-standards-to-stay-competitive/",
-    "news:https://www.theverge.com/tech/1057759/apple-vision-pro-low-supply"
+    "news:https://www.theverge.com/tech/1057759/apple-vision-pro-low-supply",
+    "nse:2026-12-18:BKG:3.33",
+    "nse:2026-12-18:EGAD:-8.45",
+    "news:https://thehackernews.com/2026/12/critical-litellm-proxy-flaws-enable.html",
+    "news:https://thehackernews.com/2026/12/how-to-prove-your-ai-guardrails-stop.html",
+    "news:https://www.finextra.com/newsarticle/48915/airwallex-chooses-manchester-for-uk-regional-hub?utm_medium=rssfinextra&utm_source=finextrafeed",
+    "news:https://techcrunch.com/2026/12/17/thinking-machines-launches-its-real-time-ai-model-in-limited-preview-about-seven-months-after-first-showing-it/",
+    "news:https://t.me/kenyanwallstreet/22071"
   ]
 }
