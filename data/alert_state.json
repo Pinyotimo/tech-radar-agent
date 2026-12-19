@@ -1,13 +1,6 @@
 {
-  "last_run": "2026-12-19T02:00:00.102502+03:00",
+  "last_run": "2026-12-19T04:58:46.258865+03:00",
   "seen": [
-    "news:https://news.google.com/rss/articles/CBMioAFBVV95cUxORk03VUFmN201Mnd2MGNsbHdodWJSMkQxNGdpQkc5UEFBTTJlRUt2V3hzaFZCUXRSenBiWndUVEhyZ25qdzVJSUp1MkR0V3FtU1RMcThXTnhKYjNUdFRyVktZbFRhc19xQVRzM3RxcmJxbm9fcFk1YVhfX3E5cGtGMk1iS2FxdGRWWUZ0M1lhUVI3RnQ3Mm1wSU5GUHBRc3Z5?oc=5",
-    "news:https://www.bleepingcomputer.com/news/security/signal-to-block-siri-gemini-ai-from-capturing-chats-on-ios-android/",
-    "global:2026-11-23:NVDA:-14.01",
-    "global:2026-11-23:AMZN:-4.10",
-    "global:2026-11-23:META:-5.93",
-    "news:https://techcrunch.com/2026/11/22/openais-chief-scientist-has-thoughts-on-how-to-limit-ai-development/",
-    "news:https://www.theverge.com/games/1039770/binding-of-isaac-ai-music",
     "news:https://news.google.com/rss/articles/CBMiwgFBVV95cUxOWTRtSDJBVUVKeDBmMWpjMW8yS0h6N2lOajRGdndfQk5IelR0aTRoMmplelppSXZweS0zNkdiQmhHeUQ0eXVkNnoxamF3WWUzQUNORkxWNVJzRkpYS0tPT0xDdHpNWkJWQ1FaZnJlcXNTLUJrSWlBc1o1NEZNZnV3ZS1iYWlkblhSMk9uZTgtU19MVG9OMWljRkdKZGg3WWVUQ1ZGYjNZaWtNd3ZMRWVQdTRZNmNVNmRDR3VvVWhKR3R2UQ?oc=5",
     "news:https://techcrunch.com/2026/11/22/how-notable-capital-gic-and-baillie-gifford-bet-big-on-anthropic-before-its-ipo/",
     "news:https://thehackernews.com/2026/11/ai-assisted-cyberattacks-trigger.html",
@@ -500,6 +493,13 @@
     "nse:2026-12-19:EGAD:-8.45",
     "news:https://techcrunch.com/2026/12/18/eff-calls-on-google-to-let-everyone-turn-off-ai-in-search-launches-an-ai-removing-extension/",
     "news:https://techcrunch.com/2026/12/18/anthropic-wants-to-pace-ai-development-wall-street-is-betting-on-acceleration/",
-    "news:https://news.google.com/rss/articles/CBMingFBVV95cUxQMGxJYWw4SWNUWjhvb3IzemV4Y0hLeEllenhZZ1NWbmhCdDJwaF8zNDhtdkE4dEdlS2ZUNDVMdC1aOFlhWHN1RjlvRlNNYWhZMFFVSWxjREFUV3RUaUs2NzdNWkhiTUVDMFo3N0FCYXdiQ1VZVm5KZVQwb04yMUZHSVpXemtrSUpNMjFhd0RkNG9QR1ZrdHRDR2JTYjduZw?oc=5"
+    "news:https://news.google.com/rss/articles/CBMingFBVV95cUxQMGxJYWw4SWNUWjhvb3IzemV4Y0hLeEllenhZZ1NWbmhCdDJwaF8zNDhtdkE4dEdlS2ZUNDVMdC1aOFlhWHN1RjlvRlNNYWhZMFFVSWxjREFUV3RUaUs2NzdNWkhiTUVDMFo3N0FCYXdiQ1VZVm5KZVQwb04yMUZHSVpXemtrSUpNMjFhd0RkNG9QR1ZrdHRDR2JTYjduZw?oc=5",
+    "global:2026-12-19:NVDA:11.75",
+    "global:2026-12-19:MSFT:4.00",
+    "global:2026-12-19:GOOGL:5.23",
+    "global:2026-12-19:AMZN:3.65",
+    "global:2026-12-19:META:3.82",
+    "news:https://techcrunch.com/2026/12/18/a16z-star-martin-casado-on-why-we-shouldnt-fear-an-ai-security-apocalypse/",
+    "news:https://news.google.com/rss/articles/CBMipgFBVV95cUxObmVLdWo2ZXdMc0IyZ2FuQ1hrdEh5ZFlUQTIzankxYlNhTTRhYzB1b3Fzc0VkYUluQTRaVjFBVUo0VU9mcy1ueHdSSE9UWkdQajE5SW13ZEVnWjFCWWJMM1ZwdFF0cTZXM2Rqb052WWFMb0RHa1V6TkRWTVcxZ2xQOHFMME4tSFk1MmkxajJwXzAyeTdmYVRzMmh1YjlOZHBudUR5cWxB?oc=5"
   ]
 }
