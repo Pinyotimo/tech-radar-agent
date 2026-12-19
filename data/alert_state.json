@@ -1,9 +1,6 @@
 {
-  "last_run": "2026-12-19T16:50:34.010998+03:00",
+  "last_run": "2026-12-19T21:05:07.556269+03:00",
   "seen": [
-    "github:21048553909",
-    "global:2026-11-24:NVDA:31.48",
-    "global:2026-11-24:GOOGL:6.34",
     "global:2026-11-24:AMZN:3.47",
     "global:2026-11-24:META:6.55",
     "news:https://www.bleepingcomputer.com/news/security/openrouter-drops-ai-providers-over-leaked-prompts-and-secrets/",
@@ -500,6 +497,9 @@
     "news:https://techcrunch.com/2026/12/18/cybersecurity-leaders-are-not-alright/",
     "news:https://nairobileo.co.ke/business/article/32140/kenya-railways-announces-return-of-kisumu-safari-train",
     "news:https://nairobileo.co.ke/business/article/32136/equity-announces-6-day-system-maintenance-warns-of-service-interruptions",
-    "news:https://news.google.com/rss/articles/CBMiogFBVV95cUxPajhjb2d3WTVLcDNSckZEeVp5dVhGYllhYkRVQkxlc1Rwc1FHemZrUm5PVzhrbnJ0YXhJeTN1bEhEdjZtSVFubzJYTDZvcGxLaEJJRWwzRThGSG9BQU9uVEVOMjNWaFA0UFdQbkJDRllNLWxndXVfVV90XzU0dEwxdVZfOE9Qd3VyYlFUWFZBdkMtelAtMXpvV0ZwdUZsSzFIOEE?oc=5"
+    "news:https://news.google.com/rss/articles/CBMiogFBVV95cUxPajhjb2d3WTVLcDNSckZEeVp5dVhGYllhYkRVQkxlc1Rwc1FHemZrUm5PVzhrbnJ0YXhJeTN1bEhEdjZtSVFubzJYTDZvcGxLaEJJRWwzRThGSG9BQU9uVEVOMjNWaFA0UFdQbkJDRllNLWxndXVfVV90XzU0dEwxdVZfOE9Qd3VyYlFUWFZBdkMtelAtMXpvV0ZwdUZsSzFIOEE?oc=5",
+    "news:https://www.bleepingcomputer.com/news/security/fake-fixes-in-openai-codex-claude-code-github-issues-push-malware/",
+    "news:https://www.theverge.com/podcast/1059120/ai-backlash-2026-anthropic-openai-jensen-huang-nvidia-year-end-review",
+    "news:https://www.theverge.com/entertainment/1059453/gta-6-ai-epic-games"
   ]
 }
