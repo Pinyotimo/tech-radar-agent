@@ -1,10 +1,6 @@
 {
-  "last_run": "2026-12-19T21:05:07.556269+03:00",
+  "last_run": "2026-12-20T00:34:42.455567+03:00",
   "seen": [
-    "global:2026-11-24:AMZN:3.47",
-    "global:2026-11-24:META:6.55",
-    "news:https://www.bleepingcomputer.com/news/security/openrouter-drops-ai-providers-over-leaked-prompts-and-secrets/",
-    "news:https://thehackernews.com/2026/11/n-able-discloses-critical-mail-assure.html",
     "news:https://www.finextra.com/newsarticle/48797/stablecoin-fx-platform-codex-raises-30m?utm_medium=rssfinextra&utm_source=finextrafeed",
     "news:https://www.finextra.com/newsarticle/48796/cftc-loses-emergency-effort-to-block-new-york-action-against-kalshi?utm_medium=rssfinextra&utm_source=finextrafeed",
     "news:https://techcrunch.com/2026/11/23/anthropic-launches-claude-ship-letting-ai-agents-review-fix-and-approve-code-changes/",
@@ -500,6 +496,10 @@
     "news:https://news.google.com/rss/articles/CBMiogFBVV95cUxPajhjb2d3WTVLcDNSckZEeVp5dVhGYllhYkRVQkxlc1Rwc1FHemZrUm5PVzhrbnJ0YXhJeTN1bEhEdjZtSVFubzJYTDZvcGxLaEJJRWwzRThGSG9BQU9uVEVOMjNWaFA0UFdQbkJDRllNLWxndXVfVV90XzU0dEwxdVZfOE9Qd3VyYlFUWFZBdkMtelAtMXpvV0ZwdUZsSzFIOEE?oc=5",
     "news:https://www.bleepingcomputer.com/news/security/fake-fixes-in-openai-codex-claude-code-github-issues-push-malware/",
     "news:https://www.theverge.com/podcast/1059120/ai-backlash-2026-anthropic-openai-jensen-huang-nvidia-year-end-review",
-    "news:https://www.theverge.com/entertainment/1059453/gta-6-ai-epic-games"
+    "news:https://www.theverge.com/entertainment/1059453/gta-6-ai-epic-games",
+    "nse:2026-12-20:BKG:3.33",
+    "nse:2026-12-20:EGAD:-8.45",
+    "news:https://techcrunch.com/2026/12/19/faa-whistleblower-says-ai-rollout-is-leaving-air-traffic-controllers-confused-and-frustrated/",
+    "news:https://techcrunch.com/2026/12/19/is-anthropic-restricting-ai-research-for-safety-or-to-kneecap-its-competitors/"
   ]
 }
