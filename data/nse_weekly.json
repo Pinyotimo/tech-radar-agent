@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-20",
+  "date": "2026-12-21",
   "as_of": "2026-12-18",
   "movers": [
     {
@@ -147,22 +147,6 @@
       "month": -19.047619047619047
     },
     {
-      "sym": "DTK",
-      "name": "Diamond Trust Bank Kenya Ltd.",
-      "price": 180.0,
-      "as_of": "2026-12-18",
-      "week": 0,
-      "month": -4.25531914893617
-    },
-    {
-      "sym": "NCBA",
-      "name": "NCBA Group PLC",
-      "price": 88.0,
-      "as_of": "2026-12-18",
-      "week": 0,
-      "month": -1.1235955056179776
-    },
-    {
       "sym": "KURV",
       "name": "Kurwitu Ventures Ltd",
       "price": 1230.0,
@@ -171,12 +155,12 @@
       "month": -6.818181818181818
     },
     {
-      "sym": "KNRE",
-      "name": "Kenya Re-Insurance Corporation Ltd.",
-      "price": 4.0,
+      "sym": "DTK",
+      "name": "Diamond Trust Bank Kenya Ltd.",
+      "price": 180.0,
       "as_of": "2026-12-18",
       "week": 0,
-      "month": 0
+      "month": -4.25531914893617
     },
     {
       "sym": "ABSA",
@@ -187,12 +171,28 @@
       "month": -8.952959028831572
     },
     {
+      "sym": "NCBA",
+      "name": "NCBA Group PLC",
+      "price": 88.0,
+      "as_of": "2026-12-18",
+      "week": 0,
+      "month": -1.1235955056179776
+    },
+    {
       "sym": "JUB",
       "name": "Jubilee Holdings Ltd",
       "price": 395.0,
       "as_of": "2026-12-18",
       "week": 0,
       "month": -1.25
+    },
+    {
+      "sym": "KNRE",
+      "name": "Kenya Re-Insurance Corporation Ltd.",
+      "price": 4.0,
+      "as_of": "2026-12-18",
+      "week": 0,
+      "month": 0
     },
     {
       "sym": "KEGN",
