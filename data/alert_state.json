@@ -1,8 +1,6 @@
 {
-  "last_run": "2026-12-21T02:45:52.952062+03:00",
+  "last_run": "2026-12-21T06:55:52.751307+03:00",
   "seen": [
-    "news:https://www.finextra.com/newsarticle/48800/lloyds-publishes-guide-on-scaling-ai-responsibly?utm_medium=rssfinextra&utm_source=finextrafeed",
-    "news:https://www.theverge.com/tech/1041000/kagi-mail-email-google-gmail-alternative",
     "news:https://www.theverge.com/tech/1040872/ladybird-indie-browser-engine-alpha-testing",
     "global:2026-11-24:NVDA:-6.91",
     "news:https://thehackernews.com/2026/11/iran-aligned-volant-manticore-uses-ipfs.html",
@@ -500,6 +498,8 @@
     "news:https://techcrunch.com/2026/12/20/timothee-chalamet-closes-snl-with-a-plea-for-ai-guardrails/",
     "nse:2026-12-21:BKG:3.33",
     "nse:2026-12-21:EGAD:-8.45",
-    "news:https://techcrunch.com/2026/12/20/dune-director-says-theres-no-ai-in-the-film/"
+    "news:https://techcrunch.com/2026/12/20/dune-director-says-theres-no-ai-in-the-film/",
+    "news:https://www.theverge.com/ai-artificial-intelligence/1060034/openai-eim1-ai-safety-incident-goal-drift",
+    "news:https://techcrunch.com/2026/12/20/in-india-astrology-apps-have-overtaken-dating-apps-with-a-boost-from-ai/"
   ]
 }
