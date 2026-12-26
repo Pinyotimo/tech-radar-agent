@@ -45,7 +45,27 @@ def empty_ctx():
         "nse_market": [],
         "feed_sources": [],
         "status": [],
+        "desk": {},
     }
+
+
+def desk_ctx():
+    """Empty context plus a synthetic watchlist so the Investor Desk pages render."""
+    from test_market_intel import make_series
+    import market_intel
+    ctx = empty_ctx()
+    nse = []
+    for i, (name, sym) in enumerate([("Alpha", "AAA"), ("Beta", "BBB")]):
+        series = make_series(60, start=50 + i * 20, step=0.003 * (1 - 2 * i))
+        nse.append({"name": name, "sym": sym, "price": series[-1][1], "pct": 0.5, "volume": None,
+                    "pct30": 1.0, "fresh": True, "series": series[-30:], "full_series": series})
+    news = {"NSE & Kenya Markets": [{"title": "Alpha profit rises", "url": "https://example.com/a",
+                                     "source": "Example", "published": "2026-12-15T09:00:00+03:00",
+                                     "summary": ""}]}
+    agent.NSE_ALIASES = {"AAA": ["alpha"], "BBB": ["beta"]}
+    ctx.update(nse=nse, news=news, nse_market=[{"sym": "AAA", "pct": 0.5}, {"sym": "BBB", "pct": -0.2}])
+    ctx["desk"] = agent.build_investor_desk(nse, news, ctx["nse_market"], {}, {"data": {}})
+    return ctx
 
 
 class RenderSmokeTests(unittest.TestCase):
@@ -83,6 +103,25 @@ class RenderSmokeTests(unittest.TestCase):
                 text = page.get_text().strip()
                 self.assertGreater(len(text), 100, f"page {i} looks blank")
             doc.close()
+
+
+    def test_pdf_investor_desk(self):
+        ctx = desk_ctx()
+        self.assertTrue(all(c["signal"] for c in ctx["desk"]["counters"]))
+        self.assertEqual(ctx["desk"]["counters"][0]["news"][0]["tickers"], ["AAA"])
+        prep = report_html.prepare(ctx)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "desk.pdf"
+            agent.build_pdf(path, None, ctx["nse"], [], None, ctx["news"], {}, "", {}, ctx, prep)
+            if pymupdf is None:
+                self.assertGreater(path.stat().st_size, 5000)
+                return
+            doc = pymupdf.open(path)
+            text = "".join(page.get_text() for page in doc)
+            doc.close()
+            for needle in ("Investor Desk", "Watchlist at a glance", "not investment advice", "AAA", "5-day"):
+                self.assertIn(needle, text)
+            self.assertNotIn("None", text.replace("Nonetheless", ""))
 
 
 if __name__ == "__main__":

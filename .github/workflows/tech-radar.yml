@@ -6,6 +6,11 @@ on:
     - cron: "17 18 * * *"   # 21:17 Nairobi
     - cron: "*/30 * * * *"  # event alerts
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview: build the PDF without emailing it or committing data (holdings and private GitHub activity left out)"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -24,17 +29,30 @@ jobs:
       - run: python agent.py
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
           MANSA_API_KEY: ${{ secrets.MANSA_API_KEY }}
-          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-          GH_PAT: ${{ secrets.GH_PAT }}
+          GMAIL_APP_PASSWORD: ${{ !inputs.dry_run && secrets.GMAIL_APP_PASSWORD || '' }}
+          GH_PAT: ${{ !inputs.dry_run && secrets.GH_PAT || '' }}
+          PORTFOLIO_JSON: ${{ !inputs.dry_run && secrets.PORTFOLIO_JSON || '' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      # Preview runs only: the repo is public, so normal runs never publish the report.
+      - name: Upload preview
+        if: ${{ inputs.dry_run }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: techwatch-preview
+          path: |
+            output/*.pdf
+            output/techwatch-*.html
+          retention-days: 3
       - name: Persist data
+        if: ${{ !inputs.dry_run }}
         run: |
           git config user.name "tech-radar-bot"
           git config user.email "bot@users.noreply.github.com"
           git add data/
-          git diff --cached --quiet || (git commit -m "chore: update data" && git pull --rebase && git push)
+          git diff --cached --quiet || (git commit -m "chore: update data" && git pull --rebase --autostash && git push)
   alerts:
     if: github.event_name == 'schedule' && (github.event.schedule == '*/30 * * * *')
     runs-on: ubuntu-latest
@@ -58,4 +76,4 @@ jobs:
           git config user.name "tech-radar-bot"
           git config user.email "bot@users.noreply.github.com"
           git add data/alert_state.json data/reddit_cache.json data/news_cache.json
-          git diff --cached --quiet || (git commit -m "chore: update alert state" && git pull --rebase && git push)
+          git diff --cached --quiet || (git commit -m "chore: update alert state" && git pull --rebase --autostash && git push)
