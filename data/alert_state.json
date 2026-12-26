@@ -1,17 +1,6 @@
 {
-  "last_run": "2026-12-26T18:31:08.718050+03:00",
+  "last_run": "2026-12-26T22:55:33.599642+03:00",
   "seen": [
-    "global:2026-11-27:NVDA:-3.91",
-    "global:2026-11-27:AMZN:-3.12",
-    "global:2026-11-27:META:3.40",
-    "news:https://www.bleepingcomputer.com/news/artificial-intelligence/openai-warns-gpt-62-astra-will-hit-usage-limits-40-percent-faster-because-it-fixed-a-bug/",
-    "news:https://thehackernews.com/2026/11/threatsday-250-rogue-extensions-10m.html",
-    "news:https://www.bleepingcomputer.com/news/apple/fake-paid-expert-interviews-impersonate-brands-to-steal-google-logins/",
-    "news:https://www.bleepingcomputer.com/news/security/remus-malware-steals-gmail-messages-via-fake-google-sheets-extension/",
-    "news:https://www.finextra.com/newsarticle/48822/bofe-says-firms-need-to-invest-to-keep-pace-with-ai-threat?utm_medium=rssfinextra&utm_source=finextrafeed",
-    "news:https://www.finextra.com/newsarticle/48821/ny-attorney-general-wins-14bn-judgement-against-crypto-scammers?utm_medium=rssfinextra&utm_source=finextrafeed",
-    "news:https://news.google.com/rss/articles/CBMiwwFBVV95cUxQM2NFLWdpMkRnSThpdEJnM2R3Rm1KeHU3Sk1zTG41T09saEN1b05TZDNvUzZSUkdmY2lxTlJTaDFsODRLYi1JSE9KRzdTTm9KdkMwb0F6bndkRDR3MEc5QmxYV25YcGZEckVzV3NIT0w4LTdBcTZ2WVhuYmdNNVFMVHhiZGl2a0JvUGVkVDlqVFJoTUI1bW1LdVdjeXlTLWNIbm5GTE1TWUthUWtjdV9iYlU3b0hUanpUdjZnT283d0h1U3c?oc=5",
-    "news:https://www.finextra.com/newsarticle/48824/shuttle-secures-fca-authorisation-to-help-startups-raise-capital-across-borders?utm_medium=rssfinextra&utm_source=finextrafeed",
     "news:https://news.google.com/rss/articles/CBMiqAFBVV95cUxPbHFLbktNYWptQzFuM1NVaFVxVmtIOWp1Mkk0UzV0Q1R3TWZqd01kMWpwWnl3em0wM2hkUlViQ21JRXIwTTBDSHZUUTJlLTZpWkJJME01Q1p4ejVrNFdvekFRQXZ4R3ZfOThXc2stTzlrWTlXMjI4bm1Cd3E2T2djVUJFSUhYR2dONjU0YTRiWjh2Sk8zUFhTNEtvMXFfWWhBOXVITHJiRXg?oc=5",
     "news:https://thehackernews.com/2026/11/how-to-keep-your-security-picture.html",
     "news:https://thehackernews.com/2026/11/switzerland-confirms-ai-assisted.html",
@@ -500,6 +489,17 @@
     "news:https://devops.com/best-of-2026-atlassian-extends-ai-reach-of-jira-into-agentic-engineering-workflows",
     "news:https://devops.com/best-of-2026-ibm-bob-takes-ai-coding-assistants-to-the-next-level",
     "news:https://techcrunch.com/2026/12/25/2026-was-the-year-ai-pace-quitting-became-a-thing/",
-    "news:https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/"
+    "news:https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/",
+    "github:24971064567",
+    "github:24970729708",
+    "github:24970346167",
+    "github:24970210415",
+    "github:24966571861",
+    "github:24966438532",
+    "github:24965315965",
+    "github:24965256582",
+    "news:https://www.bleepingcomputer.com/news/security/orlando-health-confirms-ai-powered-artex-cyberattack/",
+    "news:https://techcrunch.com/2026/12/26/study-finds-ai-chatbots-abandon-safe-medical-advice-when-users-push-back/",
+    "news:https://news.google.com/rss/articles/CBMiiwFBVV95cUxNQm9HSGJ5aW5TeXR4WnRrNUhZQzdUVVVEOWZZNFlMNUVlenhiek1RdzZCZ1AwMExxSmRFN09WUFZ1cDNvVWVBTjhDajN3ckE4bDFUTUlDYl9DaTduQnlXSVBpSmpaVnRTM2w5ZnMyckFnNTZLUnFUbzlCWTNNOHpLSGRzWktDTHM5Qk5Z?oc=5"
   ]
 }
