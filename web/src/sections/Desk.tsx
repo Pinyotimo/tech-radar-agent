@@ -176,17 +176,17 @@ function Corr({ syms = [], matrix = [] }: { syms?: string[]; matrix?: (number | 
   if (syms.length < 2) return null;
   return (
     <Card title="How the counters move together" icon={<Grid3x3 />}>
-      <ScrollTable card={false}>
-        <table className="font-mono text-xs">
-          <thead><tr><th /> {syms.map((s) => <th key={s} className="px-2 py-1.5 text-muted">{s}</th>)}</tr></thead>
+      <ScrollTable card={false} stack={false}>
+        <table className="w-full font-mono text-[10.5px] sm:text-xs">
+          <thead><tr><th /> {syms.map((s) => <th key={s} className="px-0.5 py-1.5 text-muted sm:px-2">{s}</th>)}</tr></thead>
           <tbody>
             {syms.map((s, r) => (
               <tr key={s}>
-                <th className="px-2 py-1.5 text-left text-muted">{s}</th>
+                <th className="px-0.5 py-1.5 text-left text-muted sm:px-2">{s}</th>
                 {syms.map((t, k) => {
                   const v = matrix[r]?.[k];
                   return (
-                    <td key={t} title={isNum(v) ? `${s} vs ${t}: ${v.toFixed(2)}` : ""} className="min-w-[54px] rounded-md px-2 py-2 text-center"
+                    <td key={t} title={isNum(v) ? `${s} vs ${t}: ${v.toFixed(2)}` : ""} className="rounded-md px-0.5 py-2 text-center sm:min-w-[54px] sm:px-2"
                       style={isNum(v) ? { background: `color-mix(in srgb, ${v >= 0 ? "var(--up)" : "var(--down)"} ${Math.abs(v) * 55}%, transparent)` } : {}}>
                       {isNum(v) ? `${v > 0 ? "+" : ""}${v.toFixed(2)}` : "–"}
                     </td>

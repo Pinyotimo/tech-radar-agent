@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 const MODE_ICON = { light: Sun, dark: Moon, system: Monitor };
 
 export default function ThemePicker() {
-  const { family, mode, dark, setFamily, setMode } = useThemeCtx();
+  const { family, mode } = useThemeCtx();
   const ModeIcon = MODE_ICON[mode];
   return (
     <Popover>
@@ -20,13 +20,24 @@ export default function ThemePicker() {
         </Button>
       </PopoverTrigger>
       <PopoverContent aria-label="Theme">
+        <ThemeOptions />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** Mode switch plus the six finance themes; used in the header popover and the phone menu. */
+export function ThemeOptions({ scope = "" }: { scope?: string }) {
+  const { family, mode, dark, setFamily, setMode } = useThemeCtx();
+  return (
+    <>
         <div className="grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1" role="radiogroup" aria-label="Mode">
           {MODES.map(({ id, label }) => {
             const I = MODE_ICON[id];
             return (
               <button key={id} role="radio" aria-checked={mode === id} onClick={() => setMode(id)}
                 className={cn("relative flex min-h-9 items-center justify-center gap-1.5 rounded-lg text-[13px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]", mode === id ? "text-ink" : "text-muted hover:text-ink")}>
-                {mode === id && <motion.span layoutId="mode-pill" className="absolute inset-0 rounded-lg bg-surface shadow" transition={{ type: "spring", stiffness: 450, damping: 32 }} />}
+                {mode === id && <motion.span layoutId={`mode-pill${scope}`} className="absolute inset-0 rounded-lg bg-surface shadow" transition={{ type: "spring", stiffness: 450, damping: 32 }} />}
                 <I className="relative size-3.5" /><span className="relative">{label}</span>
               </button>
             );
@@ -54,7 +65,6 @@ export default function ThemePicker() {
             );
           })}
         </ul>
-      </PopoverContent>
-    </Popover>
+    </>
   );
 }

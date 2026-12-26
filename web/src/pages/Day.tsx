@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, type ComponentType } from "react";
 import { useOverflow } from "@/hooks/useOverflow";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "motion/react";
@@ -6,8 +6,10 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { EASE } from "../components/motion";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { CalendarDays, ChevronLeft, ChevronRight, CloudSun, Gauge, Info, Landmark, MessagesSquare, Newspaper, PiggyBank, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, CloudSun } from "lucide-react";
 import { useArchive, useEdition } from "../lib/data";
+import { SECTIONS } from "../lib/sections";
+import type { Edition } from "../lib/types";
 import { fmtDay, fmtLong } from "../lib/format";
 import Layout, { Loading } from "../components/Layout";
 import { Card } from "../components/ui";
@@ -20,16 +22,8 @@ import Money from "../sections/Money";
 import Community from "../sections/Community";
 import Sources from "../sections/Sources";
 
-const TABS = [
-  { id: "overview", label: "Overview", I: Sparkles, C: Overview },
-  { id: "desk", label: "Investor Desk", I: Gauge, C: Desk },
-  { id: "news", label: "News", I: Newspaper, C: News },
-  { id: "events", label: "Events", I: CalendarDays, C: Events },
-  { id: "markets", label: "Markets", I: Landmark, C: Markets },
-  { id: "money", label: "MMFs & dividends", I: PiggyBank, C: Money },
-  { id: "community", label: "Community", I: MessagesSquare, C: Community },
-  { id: "sources", label: "Sources", I: Info, C: Sources },
-];
+const VIEWS: Record<string, ComponentType<{ ed: Edition }>> = { overview: Overview, desk: Desk, news: News, events: Events, markets: Markets, money: Money, community: Community, sources: Sources };
+const TABS = SECTIONS.map((s) => ({ ...s, C: VIEWS[s.id] }));
 
 export default function Day() {
   const { date = "" } = useParams();

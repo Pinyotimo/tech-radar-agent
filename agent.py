@@ -809,6 +809,7 @@ def build_investor_desk(nse, news, nse_market, corp, tech):
         sym = r["sym"]
         series = r.get("full_series") or r.get("series") or []
         ind = market_intel.indicators(series, tdata.get(sym))
+        market_intel.use_session_change(ind, r.get("pct"))   # same 1D figure as the briefing and Markets table
         fc = market_intel.forecast(series)
         matched = [it for it in all_items if sym in (it.get("tickers") or [])]
         matched.sort(key=lambda it: it.get("published") or "", reverse=True)
