@@ -51,7 +51,7 @@ export default function FanChart({ c, days = 60, height = 280 }: { c: Counter; d
           <CartesianGrid stroke={colors.grid} vertical={false} />
           <XAxis dataKey="d" tickFormatter={(d) => fmtDay(d)} tick={{ fill: colors.axis, fontSize: 11 }} tickLine={false} axisLine={false} minTickGap={28} />
           <YAxis orientation="right" domain={["auto", "auto"]} tick={{ fill: colors.axis, fontSize: 11 }} tickLine={false} axisLine={false} width={52} tickFormatter={(v) => num(v)} />
-          <ReferenceLine x={lastDate} stroke={colors.axis} strokeDasharray="3 3" label={{ value: "estimate →", position: "insideTopRight", fill: colors.axis, fontSize: 11 }} />
+          <ReferenceLine x={lastDate} stroke={colors.axis} strokeDasharray="3 3" label={{ value: "estimate", position: "insideTopRight", fill: colors.axis, fontSize: 11 }} />
           <Area dataKey="band" stroke={colors.blue} strokeOpacity={0.5} fill={colors.band} isAnimationActive={false} connectNulls />
           <Area dataKey="close" stroke={line} strokeWidth={2} fill={`url(#${gid})`} isAnimationActive={false} dot={false} />
           <Line dataKey="sma20" stroke={colors.amber} strokeWidth={1.6} strokeDasharray="5 4" dot={false} isAnimationActive={false} />

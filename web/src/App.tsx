@@ -1,6 +1,7 @@
 import { MotionConfig } from "motion/react";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { HashRouter, Link, Navigate, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { HashRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ThemeProvider } from "./lib/ThemeContext";
 import { useArchive } from "./lib/data";
 import Home from "./pages/Home";
@@ -13,6 +14,16 @@ function Latest() {
   if (loading) return <Layout><Loading /></Layout>;
   const last = data?.editions[data.editions.length - 1];
   return last ? <Navigate to={`/day/${last.date}`} replace /> : <Navigate to="/" replace />;
+}
+
+/** Start each new page at the top (a section change inside an edition keeps its own scroll rule). */
+function ScrollToTop() {
+  const { pathname, state } = useLocation();
+  const toArchive = (state as { archive?: boolean } | null)?.archive;
+  useEffect(() => {
+    if (!toArchive) window.scrollTo({ top: 0 });
+  }, [pathname, toArchive]);
+  return null;
 }
 
 function NotFound() {
@@ -33,6 +44,7 @@ export default function App() {
       <MotionConfig reducedMotion="user">
       <TooltipProvider delayDuration={200}>
       <HashRouter>
+        <ScrollToTop />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/latest" element={<Latest />} />

@@ -26,7 +26,7 @@ export default function ThemePicker() {
   );
 }
 
-/** Mode switch plus the six finance themes; used in the header popover and the phone menu. */
+/** Mode switch plus the three finance themes; used in the header popover and the phone menu. */
 export function ThemeOptions({ scope = "" }: { scope?: string }) {
   const { family, mode, dark, setFamily, setMode } = useThemeCtx();
   return (

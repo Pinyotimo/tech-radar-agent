@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Activity, CalendarDays, Cpu, Flame, Landmark, Lightbulb, Newspaper, Sparkles } from "lucide-react";
+import { Activity, ArrowDown, ArrowRight, ArrowUp, CalendarDays, Cpu, Flame, Landmark, Lightbulb, Newspaper, Sparkles } from "lucide-react";
 import type { Edition } from "../lib/types";
 import { isNum, pct, tone } from "../lib/format";
 import { Card, Chip, Empty, Out } from "../components/ui";
@@ -19,7 +19,7 @@ export default function Overview({ ed }: { ed: Edition }) {
   const tiles = [
     { l: "Best NSE watchlist", v: best ? best.sym : "n/a", s: best ? pct(best.pct) : "no close", t: tone(best?.pct), I: Landmark },
     { l: "Weakest NSE watchlist", v: worst ? worst.sym : "n/a", s: worst ? pct(worst.pct) : "no close", t: tone(worst?.pct), I: Landmark },
-    { l: "NSE breadth", v: mk.length ? `${adv}▲ ${dec}▼` : "n/a", s: `${ed.nse_market.length} counters priced`, t: adv > dec ? "up" : dec > adv ? "down" : "flat", I: Activity },
+    { l: "NSE breadth", v: mk.length ? <span className="inline-flex items-center gap-2"><span className="inline-flex items-center gap-0.5">{adv}<ArrowUp className="size-4 text-green-400" /></span><span className="inline-flex items-center gap-0.5">{dec}<ArrowDown className="size-4 text-red-400" /></span></span> : "n/a", s: `${ed.nse_market.length} counters priced`, t: adv > dec ? "up" : dec > adv ? "down" : "flat", I: Activity },
     { l: "Big tech avg (1D)", v: pct(gavg), s: `${ed.glob.length} stocks`, t: tone(gavg), I: Cpu },
     { l: "High-priority stories", v: String(high), s: `of ${ed.news.length} collected`, t: "flat", I: Flame },
     { l: "Events this week", v: String(week), s: `${ed.events.filter((e) => e.register_now).length} to register now`, t: "flat", I: CalendarDays },
@@ -59,7 +59,7 @@ export default function Overview({ ed }: { ed: Edition }) {
       <div>
         <div className="mb-3 flex items-center justify-between">
           <h3 className="flex items-center gap-2 text-lg font-bold"><Landmark className="size-5 text-accent" />NSE watchlist signals</h3>
-          <Link to="?tab=desk" className="text-sm font-semibold text-accent hover:underline">Open Investor Desk →</Link>
+          <Link to="?tab=desk" className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">Open Investor Desk <ArrowRight className="size-4" /></Link>
         </div>
         {ed.desk.counters.length ? <DeskTable counters={ed.desk.counters} compact /> : <Empty>No watchlist prices in this edition.</Empty>}
         <p className="mt-2 text-xs text-muted">Signals and 5-day ranges are rule-based estimates, not advice.</p>
@@ -68,7 +68,7 @@ export default function Overview({ ed }: { ed: Edition }) {
       <div>
         <div className="mb-3 flex items-center justify-between">
           <h3 className="flex items-center gap-2 text-lg font-bold"><Newspaper className="size-5 text-accent" />Top stories</h3>
-          <Link to="?tab=news" className="text-sm font-semibold text-accent hover:underline">All {ed.news.length} stories →</Link>
+          <Link to="?tab=news" className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">All {ed.news.length} stories <ArrowRight className="size-4" /></Link>
         </div>
         {ed.news.length ? (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

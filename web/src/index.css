@@ -12,7 +12,7 @@
   --color-brand: #2563eb;
 }
 
-/* Theme tokens: six finance themes, each with a light and a dark version (names in lib/themes.ts). */
+/* Theme tokens: three finance themes, each with a light and a dark version (names in lib/themes.ts). */
 :root, [data-theme="classic-light"] {
   --bg: #f7f9fc; --surface: #ffffff; --surface-2: #eef2f9; --border: #dce4ef;
   --ink: #0f172a; --ink-2: #334155; --muted: #64748b;
@@ -29,46 +29,6 @@
   --accent: #60a5fa; --avg: #fbbf24; --amber: #fbbf24; --warn: #fbbf24;
   --header-bg: #0f1a2b; --hero-a: #0f1a2b; --hero-b: #172554; --glow-1: rgba(59,130,246,.3); --glow-2: rgba(139,92,246,.28);
   --logo-a: #3b82f6; --logo-b: #8b5cf6;
-  color-scheme: dark;
-}
-[data-theme="terminal-light"] {
-  --bg: #fffaf0; --surface: #ffffff; --surface-2: #f6eedb; --border: #e8dcc0;
-  --ink: #1a1407; --ink-2: #3d3218; --muted: #7a6a45;
-  --up: #0a8f4a; --up-ink: #08743c; --down: #d62d2d; --down-ink: #b42020; --flat: #a8a08c;
-  --accent: #b45309; --avg: #0369a1; --amber: #b45309; --warn: #b45309;
-  --header-bg: #1a1407; --hero-a: #1a1407; --hero-b: #2b2110; --glow-1: rgba(255,176,0,.3); --glow-2: rgba(10,143,74,.18);
-  --logo-a: #f59e0b; --logo-b: #b45309;
-  --font-sans: "JetBrains Mono", ui-monospace, Consolas, monospace;
-  --font-display: "JetBrains Mono", ui-monospace, Consolas, monospace;
-  color-scheme: light;
-}
-[data-theme="terminal-dark"] {
-  --bg: #050505; --surface: #111111; --surface-2: #1a1a1a; --border: #2a2a2a;
-  --ink: #f5f5f5; --ink-2: #d4d4d4; --muted: #a3a3a3;
-  --up: #00d26a; --up-ink: #22e584; --down: #ff4d4d; --down-ink: #ff6b6b; --flat: #6b6b6b;
-  --accent: #ffb000; --avg: #38bdf8; --amber: #ffb000; --warn: #ffb000;
-  --header-bg: #000000; --hero-a: #000000; --hero-b: #141008; --glow-1: rgba(255,176,0,.22); --glow-2: rgba(0,210,106,.14);
-  --logo-a: #ffb000; --logo-b: #ff7a00;
-  --font-sans: "JetBrains Mono", ui-monospace, Consolas, monospace;
-  --font-display: "JetBrains Mono", ui-monospace, Consolas, monospace;
-  color-scheme: dark;
-}
-[data-theme="ledger-light"] {
-  --bg: #f6f1e4; --surface: #fffbf2; --surface-2: #efe7d3; --border: #ded3ba;
-  --ink: #1f2a1f; --ink-2: #3b463a; --muted: #6b6453;
-  --up: #1f7a3e; --up-ink: #1a6a35; --down: #a8322d; --down-ink: #922a26; --flat: #9a9483;
-  --accent: #1f6f43; --avg: #b8860b; --amber: #b8860b; --warn: #b8860b;
-  --header-bg: #1f3a2b; --hero-a: #1f3a2b; --hero-b: #2c4a35; --glow-1: rgba(184,134,11,.25); --glow-2: rgba(31,122,62,.3);
-  --logo-a: #1f6f43; --logo-b: #b8860b;
-  color-scheme: light;
-}
-[data-theme="ledger-dark"] {
-  --bg: #10150f; --surface: #171f16; --surface-2: #1e281d; --border: #2a3628;
-  --ink: #e9e4d4; --ink-2: #cfc9b6; --muted: #a29c88;
-  --up: #7cc489; --up-ink: #94d6a0; --down: #e07a6f; --down-ink: #ec958b; --flat: #6f7a6c;
-  --accent: #7cc489; --avg: #d6a73a; --amber: #d6a73a; --warn: #d6a73a;
-  --header-bg: #0c120b; --hero-a: #0c120b; --hero-b: #1d2b1c; --glow-1: rgba(214,167,58,.22); --glow-2: rgba(124,196,137,.2);
-  --logo-a: #4f9e5c; --logo-b: #d6a73a;
   color-scheme: dark;
 }
 [data-theme="gold-light"] {
@@ -107,25 +67,6 @@
   --logo-a: #10b981; --logo-b: #84cc16;
   color-scheme: dark;
 }
-[data-theme="bluechip-light"] {
-  --bg: #f3f6fb; --surface: #ffffff; --surface-2: #e8eef8; --border: #d6e0ef;
-  --ink: #0b1b36; --ink-2: #2a3b5c; --muted: #5b6b85;
-  --up: #0e9f6e; --up-ink: #057a55; --down: #d9363e; --down-ink: #b3242c; --flat: #94a3b8;
-  --accent: #1d4ed8; --avg: #e8a317; --amber: #c2860f; --warn: #c2860f;
-  --header-bg: #0b2a5b; --hero-a: #0b2a5b; --hero-b: #1d4ed8; --glow-1: rgba(147,197,253,.35); --glow-2: rgba(232,163,23,.18);
-  --logo-a: #1d4ed8; --logo-b: #38bdf8;
-  color-scheme: light;
-}
-[data-theme="bluechip-dark"] {
-  --bg: #08142b; --surface: #0d1d3a; --surface-2: #132748; --border: #1c3358;
-  --ink: #e6edf8; --ink-2: #c3d0e6; --muted: #91a3c2;
-  --up: #34d399; --up-ink: #6ee7b7; --down: #f87171; --down-ink: #fca5a5; --flat: #5b6b85;
-  --accent: #60a5fa; --avg: #fbbf24; --amber: #fbbf24; --warn: #fbbf24;
-  --header-bg: #061024; --hero-a: #061024; --hero-b: #14347a; --glow-1: rgba(96,165,250,.3); --glow-2: rgba(251,191,36,.14);
-  --logo-a: #3b82f6; --logo-b: #38bdf8;
-  color-scheme: dark;
-}
-
 @utility bg-app { background: var(--bg); }
 @utility bg-surface { background: var(--surface); }
 @utility bg-surface-2 { background: var(--surface-2); }

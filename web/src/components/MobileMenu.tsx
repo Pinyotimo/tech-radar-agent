@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { Archive, ChevronRight, Home, Menu, Palette, Radar } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { SECTIONS } from "@/lib/sections";
+import { SECTIONS, sectionUrl } from "@/lib/sections";
 import { useArchive } from "@/lib/data";
 import { fmtLong } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -52,7 +52,7 @@ export default function MobileMenu({ updated }: { updated?: string }) {
                   const on = !!day && tab === id;
                   return (
                     <motion.li key={id} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.03 * i }}>
-                      <Link to={`/day/${date}${id === "overview" ? "" : `?tab=${id}`}`} onClick={close} aria-current={on ? "page" : undefined}
+                      <Link to={sectionUrl(date, id)} onClick={close} aria-current={on ? "page" : undefined}
                         className={cn(item, on && "bg-surface-2 text-accent")}>
                         <I className={cn("size-5", on ? "text-accent" : "text-muted")} />
                         <span className="flex-1">{label}</span>

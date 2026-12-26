@@ -6,9 +6,9 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { EASE } from "../components/motion";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight, CloudSun } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, CloudSun } from "lucide-react";
 import { useArchive, useEdition } from "../lib/data";
-import { SECTIONS } from "../lib/sections";
+import { SECTIONS, sectionUrl } from "../lib/sections";
 import type { Edition } from "../lib/types";
 import { fmtDay, fmtLong } from "../lib/format";
 import Layout, { Loading } from "../components/Layout";
@@ -87,7 +87,7 @@ export default function Day() {
       </div>
       <Tabs value={tab.id} onValueChange={go} activationMode="manual">
         <div ref={anchor} />
-        <div ref={tabsBox} className="sticky z-20 -mx-4 mb-5 border-b border-line bg-app/90 backdrop-blur-md sm:-mx-6" style={{ top: "var(--header-h, 61px)" }}>
+        <div ref={tabsBox} className="sticky z-20 -mx-4 mb-5 hidden border-b border-line bg-app/90 backdrop-blur-md sm:-mx-6 md:block" style={{ top: "var(--header-h, 61px)" }}>
           <div ref={bar.ref} className={cn("no-scrollbar relative overflow-x-auto px-4 py-2 sm:px-6", bar.left && "fade-l", bar.right && "fade-r")}>
           <TabsList aria-label="Sections" className="w-max">
             {TABS.map(({ id, label, I }) => (
@@ -116,11 +116,39 @@ export default function Day() {
               <motion.div key={`${date}-${tab.id}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6, transition: { duration: 0.12 } }}
                 transition={{ duration: 0.25, ease: EASE }}>
                 <tab.C ed={ed.data} />
+                <SectionPager date={date} current={tab.id} />
               </motion.div>
             </AnimatePresence>
           </TabsContent>
         )}
       </Tabs>
     </Layout>
+  );
+}
+
+/** Previous and next section at the foot of each section, so phones can move on without the menu. */
+function SectionPager({ date, current }: { date: string; current: string }) {
+  const i = SECTIONS.findIndex((s) => s.id === current);
+  const prev = i > 0 ? SECTIONS[i - 1] : undefined;
+  const next = i < SECTIONS.length - 1 ? SECTIONS[i + 1] : undefined;
+  const box = "card group flex min-w-0 flex-1 items-center gap-3 p-3.5 transition-colors hover:border-[var(--accent)]";
+  return (
+    <nav aria-label="More sections" className="mt-8 border-t border-line pt-5">
+      <div className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Section {i + 1} of {SECTIONS.length}</div>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        {prev ? (
+          <Link to={sectionUrl(date, prev.id)} className={box}>
+            <ArrowLeft className="size-4 flex-none text-muted transition-transform group-hover:-translate-x-0.5" />
+            <span className="min-w-0"><span className="block text-xs text-muted">Previous</span><b className="flex items-center gap-1.5 truncate"><prev.I className="size-4 text-accent" />{prev.label}</b></span>
+          </Link>
+        ) : <div className="hidden flex-1 sm:block" />}
+        {next ? (
+          <Link to={sectionUrl(date, next.id)} className={cn(box, "justify-end text-right")}>
+            <span className="min-w-0"><span className="block text-xs text-muted">Next</span><b className="flex items-center justify-end gap-1.5 truncate"><next.I className="size-4 text-accent" />{next.label}</b></span>
+            <ArrowRight className="size-4 flex-none text-muted transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        ) : <div className="hidden flex-1 sm:block" />}
+      </div>
+    </nav>
   );
 }

@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Tip } from "@/components/ui/tooltip";
 import { Reveal } from "./motion";
 import { SectionArt } from "./graphics";
+import { TrendIcon } from "./TrendIcon";
+export { TrendIcon };
 
 export function Card({ children, className = "", title, icon, right, reveal = true }: { children: ReactNode; className?: string; title?: ReactNode; icon?: ReactNode; right?: ReactNode; reveal?: boolean }) {
   const body = (
@@ -50,7 +52,7 @@ export const Chip = ({ children, kind = "", title }: { children: ReactNode; kind
 };
 
 export const Change = ({ v, digits = 2 }: { v?: number | null; digits?: number }) => (
-  <span className={`chip tabular font-mono ${tone(v) === "flat" ? "" : tone(v)}`}>{pct(v, digits)}</span>
+  <span className={`chip tabular inline-flex items-center gap-1 whitespace-nowrap font-mono ${tone(v) === "flat" ? "" : tone(v)}`}>{isNum(v) && <TrendIcon v={v} />}{pct(v, digits)}</span>
 );
 
 export const SignalChip = ({ score, label }: { score?: number | null; label?: string }) =>
