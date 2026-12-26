@@ -36,12 +36,33 @@ making predictions about upcoming tech trends and opportunities.
   3%+ watchlist moves, and keyword-matching news or Reddit posts in `data/alert_state.json`.
 - The digest also collects Kenyan money-market and special-fund yields (Oak, Mansa-X, Arvocap, Cytonn, Etica plus the
   full MMF table), the NSE book-closure / dividend calendar, and the week's best and worst NSE counters.
-- Configure `GROQ_API_KEY`, `GMAIL_APP_PASSWORD`, `GH_PAT`, `TELEGRAM_BOT_TOKEN`, and `TELEGRAM_CHAT_ID`
-  as repository secrets for unattended delivery.
-- Groq uses `llama-3.1-8b-instant` by default; set `GROQ_MODEL` to another currently available Groq model if needed.
+- Configure `GROQ_API_KEY`, `MANSA_API_KEY`, `GMAIL_APP_PASSWORD`, `GH_PAT`, `TELEGRAM_BOT_TOKEN`, and
+  `TELEGRAM_CHAT_ID` as repository secrets for unattended delivery (`PORTFOLIO_JSON` is optional).
+- Groq uses `openai/gpt-oss-20b` by default (Groq shut down `llama-3.1-8b-instant` on 16 Aug 2026) and falls
+  back to `openai/gpt-oss-120b`. Set a `GROQ_MODEL` repository variable to try another model first.
 - Change alert keywords and the market threshold with `ALERT_KEYWORDS` and `ALERT_MOVE_THRESHOLD`.
 - If NSE sources are temporarily unavailable, the report keeps the last stored NSE prices and labels them stale
   instead of replacing the watchlist with `N/A`.
+
+**Investor Desk (PDF section 2):**
+
+- For each NSE watchlist counter: price chart with 10/20-day averages, a 20-day ±2σ band, RSI, and a
+  5-trading-day estimate drawn as a fan with its 80% range.
+- Indicators: RSI(14), distance from the 20-day average, 5/20-day change, yearly volatility, worst drop,
+  52-week range position, 3-month/1-year performance, P/E and dividend yield (TradingView scanner fields,
+  cached in `data/nse_technicals.json`).
+- News study: Kenyan market headlines are matched to counters (`NSE_ALIASES` in `agent.py`) and scored for tone
+  (Groq when available, otherwise a finance word list in `market_intel.py`).
+- Signal: trend 30% + momentum 20% + RSI 15% + news tone 20% + estimate 15%, shown as a score from -100 to
+  +100 with each part visible and the price levels that would change it.
+- Accuracy: every estimate is walk-forward tested against the stored history and compared with simply
+  assuming no change, so the PDF shows how much (or how little) to trust it.
+- Optional profit/loss: add a `PORTFOLIO_JSON` repository secret such as
+  `{"COOP": {"shares": 500, "cost": 14.2}}`. The repo is public, so holdings are never written to `data/`.
+- Estimates and signals are rule-based and are not investment advice.
+- Preview: run the workflow manually with **dry_run** ticked to get the PDF as a 3-day artifact without
+  emailing it or committing data (holdings and private GitHub activity are left out of previews).
+- Tests: `python -m unittest discover -s tests -v`.
 
 **Key Benefits:**
 
