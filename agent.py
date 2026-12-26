@@ -37,6 +37,7 @@ from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table, Tab
 import desk_charts
 import market_intel
 import report_html
+import site_build
 
 try:
     import yfinance as yf
@@ -3664,6 +3665,10 @@ def run_agent():
     html_path.write_text(report_html.render_dashboard(ctx), encoding="utf-8")
     (OUT_DIR / "index.html").write_text(html_path.read_text(encoding="utf-8"), encoding="utf-8")
     print(f"Dashboard built: {html_path}")
+    # Website edition (public-safe: no GitHub activity, holdings or alert keywords). Publishing it
+    # is the workflow's job and only happens when the SITE_PUBLISH repository variable is "true".
+    if safe(lambda: site_build.write_edition(ctx, OUT_DIR / "edition"), None, "website edition"):
+        print(f"Website edition built: {OUT_DIR / 'edition'}")
 
     pdf_path = OUT_DIR / f"tech-radar-{TODAY}.pdf"
     build_pdf(pdf_path, weather, nse, glob, gh_data, news, reddit, brief, news_take, ctx, prep)
