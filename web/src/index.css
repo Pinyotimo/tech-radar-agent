@@ -209,6 +209,27 @@ table.data td:first-child::after, table.data th:first-child::after {
 @media (max-width: 639px) {
   table.data { font-size: 13px; }
   table.data th, table.data td { padding: 8px 10px; }
+  /* Stacked tables: one small card per row, "heading · value" per cell, no sideways scroll */
+  .stack-sm .scroll-x { overflow: visible; }
+  .stack-sm table.data, .stack-sm table.data tbody { display: block; width: 100%; }
+  .stack-sm table.data thead { display: none; }
+  .stack-sm table.data tr { display: block; padding: 10px 14px; border-top: 1px solid var(--border); }
+  .stack-sm table.data tbody tr:first-child { border-top: 0; }
+  .stack-sm table.data td {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 4px 0; border: 0; text-align: right; white-space: normal; min-width: 0;
+  }
+  .stack-sm table.data td::before {
+    content: attr(data-label); flex: none; text-align: left;
+    font: 600 11px/1.2 var(--font-sans); text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
+  }
+  .stack-sm table.data td:first-child {
+    position: static; background: none; justify-content: flex-start; text-align: left;
+    padding-bottom: 6px; font-size: 14px; flex-wrap: wrap;
+  }
+  .stack-sm table.data td:first-child::before, .stack-sm table.data td:first-child::after,
+  .stack-sm table.data td:not([data-label])::before { content: none; }
+  .stack-sm table.data td:first-child .hidden { display: inline; }
 }
 
 /* Recharts tooltip in both themes */

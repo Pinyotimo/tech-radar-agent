@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { motion, useScroll, useSpring } from "motion/react";
 import { Archive, Radar } from "lucide-react";
 import ThemePicker from "./ThemePicker";
+import MobileMenu from "./MobileMenu";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tip } from "@/components/ui/tooltip";
@@ -49,11 +50,12 @@ export default function Layout({ children, updated }: { children: ReactNode; upd
               </span>
             )}
             <Tip label="All past editions">
-              <Button asChild variant="ghost" className="text-slate-200 hover:bg-white/10 hover:text-white">
+              <Button asChild variant="ghost" className="hidden text-slate-200 hover:bg-white/10 hover:text-white md:inline-flex">
                 <Link to="/" state={{ archive: true }}><Archive /><span className="hidden sm:inline">Archive</span></Link>
               </Button>
             </Tip>
-            <ThemePicker />
+            <div className="hidden md:block"><ThemePicker /></div>
+            <MobileMenu updated={updated} />
           </div>
         </div>
         <motion.div className="scroll-progress absolute inset-x-0 bottom-0 h-0.5" style={{ scaleX: progress }} />

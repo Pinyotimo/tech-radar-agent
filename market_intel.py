@@ -119,6 +119,22 @@ def pct_change(prices, n):
     return (prices[-1] / prices[-n - 1] - 1) * 100
 
 
+def use_session_change(ind, session_pct):
+    """Show the exchange's own last-session change as the 1-day move.
+
+    Stored history is keyed by run date and also holds rows from holidays and weekend
+    runs, so the change between its last two points can span the wrong sessions
+    (e.g. COOP read -1.97% from stored closes while the exchange reported +0.81%).
+    The briefing and the Markets table use the exchange figure; the desk now does too.
+    The history-based figure is kept as chg_1d_hist.
+    """
+    if session_pct is None:
+        return ind
+    ind["chg_1d_hist"] = ind.get("chg_1d")
+    ind["chg_1d"] = session_pct
+    return ind
+
+
 def indicators(series, tech=None):
     """Indicators for one counter from [(date, close)]. `tech` = optional TradingView fields."""
     s = trading_series(series)

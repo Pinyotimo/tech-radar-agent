@@ -123,3 +123,17 @@ class CorrelationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SessionChangeTest(unittest.TestCase):
+    def test_exchange_change_wins_and_history_is_kept(self):
+        ind = {"chg_1d": -1.97}
+        mi.use_session_change(ind, 0.81)
+        self.assertEqual(ind["chg_1d"], 0.81)
+        self.assertEqual(ind["chg_1d_hist"], -1.97)
+
+    def test_missing_exchange_change_keeps_history(self):
+        ind = {"chg_1d": -1.97}
+        mi.use_session_change(ind, None)
+        self.assertEqual(ind["chg_1d"], -1.97)
+        self.assertNotIn("chg_1d_hist", ind)
