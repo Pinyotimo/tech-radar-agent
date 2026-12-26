@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Activity, Archive as ArchiveIcon, ArrowRight, CalendarDays, Gauge, Landmark, Newspaper, Search, Sparkles } from "lucide-react";
+import { Activity, Archive as ArchiveIcon, ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Compass, Gauge, Landmark, Newspaper, Search, Sparkles } from "lucide-react";
+import { SECTIONS, sectionUrl } from "../lib/sections";
 import { useArchive } from "../lib/data";
 import { fmtDay, fmtLong, isNum, num, pct } from "../lib/format";
 import Layout, { Loading } from "../components/Layout";
@@ -16,6 +17,9 @@ export default function Home() {
   const [q, setQ] = useState("");
   const loc = useLocation();
   const wantArchive = (loc.state as { archive?: boolean } | null)?.archive;
+  useEffect(() => {
+    document.title = "TechWatch Daily · Tech, Nairobi & NSE briefing";
+  }, []);
   useEffect(() => {
     if (wantArchive && data) document.getElementById("archive")?.scrollIntoView({ behavior: "smooth" });
   }, [wantArchive, data, loc.key]);
@@ -46,6 +50,13 @@ export default function Home() {
     );
 
   const dayUrl = `/day/${latest.date}`;
+  const up = latest.counters.filter((c) => (c.chg_1d ?? 0) > 0).length;
+  const stat = (id: string): string | undefined =>
+    ({
+      desk: latest.counters.length ? `${latest.counters.length} counters, ${up} up today` : undefined,
+      news: latest.stories ? `${latest.stories} stories ranked` : undefined,
+      events: latest.events_week ? `${latest.events_week} event${latest.events_week === 1 ? "" : "s"} this week` : undefined,
+    })[id];
   const tiles = [
     { l: "Market mood", n: latest.mood?.index, suf: "/100", s: latest.mood?.label ?? "no reading", I: Gauge },
     { l: "Stories", n: latest.stories, suf: "", s: "collected and ranked", I: Newspaper },
@@ -96,7 +107,39 @@ export default function Home() {
         <TickerTape items={latest.counters.map((c) => ({ sym: c.sym, price: c.price, chg: c.chg_1d }))} href={(sym) => `${dayUrl}?tab=desk&sym=${sym}`} />
       </Reveal>
 
-      <h2 className="mb-3 mt-6 flex items-center gap-2 text-xl font-bold"><Landmark className="size-5 text-accent" />NSE watchlist today</h2>
+      <section aria-labelledby="explore" className="mt-6">
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+          <h2 id="explore" className="flex items-center gap-2 text-xl font-bold"><Compass className="size-5 text-accent" />Explore today's edition</h2>
+          <span className="text-xs text-muted">{fmtLong(latest.date)}</span>
+        </div>
+        <Stagger className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {SECTIONS.filter((s) => s.id !== "overview").map(({ id, label, blurb, I }) => (
+            <StaggerItem key={id} lift>
+              <Link to={sectionUrl(latest.date, id)} className="card group flex h-full min-w-0 flex-col gap-2 p-3.5 sm:p-4">
+                <span className="flex items-center justify-between">
+                  <span className="grid size-9 place-items-center rounded-xl bg-surface-2 text-accent transition-colors group-hover:bg-[var(--accent)] group-hover:text-white"><I className="size-[18px]" /></span>
+                  <ArrowUpRight className="size-4 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
+                </span>
+                <b className="text-[15px] leading-tight">{label}</b>
+                <span className="line-clamp-2 text-xs leading-snug text-muted">{stat(id) ?? blurb}</span>
+              </Link>
+            </StaggerItem>
+          ))}
+          <StaggerItem lift>
+            <button type="button" onClick={() => document.getElementById("archive")?.scrollIntoView({ behavior: "smooth" })}
+              className="card group flex h-full w-full min-w-0 flex-col gap-2 p-3.5 text-left sm:p-4">
+              <span className="flex items-center justify-between">
+                <span className="grid size-9 place-items-center rounded-xl bg-surface-2 text-accent transition-colors group-hover:bg-[var(--accent)] group-hover:text-white"><ArchiveIcon className="size-[18px]" /></span>
+                <ArrowDown className="size-4 text-muted transition-transform group-hover:translate-y-0.5 group-hover:text-accent" />
+              </span>
+              <b className="text-[15px] leading-tight">Archive</b>
+              <span className="line-clamp-2 text-xs leading-snug text-muted">{eds.length} edition{eds.length === 1 ? "" : "s"}, searchable</span>
+            </button>
+          </StaggerItem>
+        </Stagger>
+      </section>
+
+      <h2 className="mb-3 mt-8 flex items-center gap-2 text-xl font-bold"><Landmark className="size-5 text-accent" />NSE watchlist today</h2>
       {latest.counters.length ? (
         <Stagger className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {latest.counters.map((c) => (

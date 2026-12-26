@@ -4,6 +4,7 @@ import { motion, useScroll, useSpring } from "motion/react";
 import { Archive, Radar } from "lucide-react";
 import ThemePicker from "./ThemePicker";
 import MobileMenu from "./MobileMenu";
+import SiteFooter from "./SiteFooter";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tip } from "@/components/ui/tooltip";
@@ -60,10 +61,8 @@ export default function Layout({ children, updated }: { children: ReactNode; upd
         </div>
         <motion.div className="scroll-progress absolute inset-x-0 bottom-0 h-0.5" style={{ scaleX: progress }} />
       </header>
-      <main className="mx-auto max-w-[1320px] px-4 pb-16 pt-5 sm:px-6">{children}</main>
-      <footer className="mx-auto max-w-[1320px] px-4 pb-10 text-center text-xs text-muted sm:px-6">
-        TechWatch Daily · built automatically from the daily TechWatch run · prices are end-of-day or delayed · estimates and signals are rule-based and are not investment advice.
-      </footer>
+      <main className="mx-auto max-w-[1320px] px-4 pb-6 pt-5 sm:px-6">{children}</main>
+      <SiteFooter />
     </div>
   );
 }

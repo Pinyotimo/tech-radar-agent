@@ -1,4 +1,5 @@
 import { useId, useMemo } from "react";
+import { TrendIcon } from "./TrendIcon";
 import { motion } from "motion/react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -71,8 +72,8 @@ export function TickerTape({ items, href }: { items: { sym: string; price?: numb
             className="flex items-center gap-2 whitespace-nowrap px-1 text-sm hover:text-accent">
             <b className="tick">{c.sym}</b>
             <span className="tabular font-mono">{isNum(c.price) ? num(c.price) : "n/a"}</span>
-            <span className={cn("tabular font-mono text-xs font-bold", tone(c.chg) === "up" ? "text-up" : tone(c.chg) === "down" ? "text-down" : "text-muted")}>
-              {tone(c.chg) === "up" ? "▲" : tone(c.chg) === "down" ? "▼" : "•"} {pct(c.chg)}
+            <span className={cn("tabular inline-flex items-center gap-1 font-mono text-xs font-bold", tone(c.chg) === "up" ? "text-up" : tone(c.chg) === "down" ? "text-down" : "text-muted")}>
+              <TrendIcon v={c.chg} className="size-3.5" />{pct(c.chg)}
             </span>
           </Link>
         ))}
