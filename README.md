@@ -64,6 +64,20 @@ making predictions about upcoming tech trends and opportunities.
   emailing it or committing data (holdings and private GitHub activity are left out of previews).
 - Tests: `python -m unittest discover -s tests -v`.
 
+**Website (daily editions):**
+
+- Every digest run also writes a public edition of the dashboard to `output/edition/` (`site_build.py`):
+  briefing, Investor Desk (price + 20-day average + 5-day estimate fan, signal breakdown, matched headlines,
+  track record), news, events, NSE, MMFs and community, with light/dark themes and hover tooltips.
+- The public edition leaves out GitHub activity, holdings (`PORTFOLIO_JSON`) and alert keywords; the emailed
+  copy keeps them.
+- With the `SITE_PUBLISH` repository variable set to `true`, the workflow adds the edition to the `gh-pages`
+  branch as `days/YYYY-MM-DD/` (a later run the same day replaces it) and rebuilds the home page: latest
+  briefing, watchlist cards, mood and signal-score history charts, and a searchable archive. GitHub Pages
+  serves the branch at `https://pinyotimo.github.io/tech-radar-agent/` (`/latest/` always opens the newest).
+- Pages carry `noindex`, so search engines are asked not to list them; anyone with the link can still open them.
+- Preview without publishing: a **dry_run** workflow run includes `site-preview/` in its artifact.
+
 **Key Benefits:**
 
 1. **Stay informed:** TechWatch provides users with a comprehensive feed of tech news, updates, and trends, ensuring they stay
