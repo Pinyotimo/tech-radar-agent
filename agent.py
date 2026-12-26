@@ -212,6 +212,16 @@ def _gone(err):
     return "does not exist" in msg or "decommissioned" in msg or "model_not_found" in msg or "404" in msg
 
 
+def _rate_limit(err):
+    """('day' | 'minute' | None, seconds to wait) for a Groq 429 error."""
+    msg = str(err)
+    if "429" not in msg and "rate limit" not in msg.lower():
+        return None, 0
+    m = re.search(r"try again in (?:(\d+)m)?([\d.]+)s", msg)
+    wait = (int(m.group(1) or 0) * 60 + float(m.group(2))) if m else 0
+    return ("day" if "per day" in msg.lower() or "(RPD)" in msg else "minute"), wait
+
+
 def llm(system: str, user: str, max_tokens: int = 350) -> str:
     global MODEL_NAME, LLM_NAME, LLM_READY
     if not LLM_READY:
@@ -245,6 +255,18 @@ def llm(system: str, user: str, max_tokens: int = 350) -> str:
                     return (r.choices[0].message.content or "").strip()
                 except Exception as e2:
                     e = e2
+            kind, wait = _rate_limit(e)
+            if kind == "minute" and 0 < wait <= 30 and not _LLM_STATE.get("waited"):
+                # Per-minute token or request limit: wait it out once rather than lose the text.
+                _LLM_STATE["waited"] = True
+                print(f"  ! LLM per-minute limit, waiting {wait:.0f}s")
+                time.sleep(wait + 1)
+                continue
+            if kind == "day":
+                # Daily request limit used up: further calls this run would only fail too.
+                print(f"  ! LLM daily request limit reached; reports show data only: {e}")
+                LLM_READY = False
+                return ""
             if GROQ_API_KEY and _gone(e):
                 print(f"  ! LLM model {model} unavailable, trying the next one: {e}")
                 _LLM_STATE["models"].pop(0)
@@ -1821,16 +1843,94 @@ def annotate_news(section_name, items):
             it = items[int(row["i"])]
         except (KeyError, ValueError, IndexError, TypeError):
             continue
-        if isinstance(row.get("why"), str):
-            it["why"] = row["why"].strip()
-        if str(row.get("impact", "")).lower() in ("high", "medium", "low"):
-            it["impact"] = row["impact"].lower()
-        try:
-            sent = float(row.get("sentiment"))
-            if -1 <= sent <= 1:
-                it["llm_sentiment"] = sent
-        except (TypeError, ValueError):
-            pass
+        _apply_item(it, row)
+
+
+def _json_object(text):
+    m = re.search(r"\{.*\}", text or "", re.S)
+    if not m:
+        return {}
+    try:
+        data = json.loads(m.group(0))
+        return data if isinstance(data, dict) else {}
+    except ValueError:
+        return {}
+
+
+def _news_batches(news, n=2):
+    """Split the news sections into n groups of about the same number of stories, keeping their order."""
+    secs = [(k, v) for k, v in news.items() if v]
+    total = sum(len(v) for _, v in secs)
+    out, cur, size = [], [], 0
+    for k, v in secs:
+        cur.append((k, v))
+        size += len(v)
+        if len(out) < n - 1 and size >= total * (len(out) + 1) / n:
+            out.append(cur)
+            cur = []
+    if cur:
+        out.append(cur)
+    return out
+
+
+def _apply_item(it, row):
+    if isinstance(row.get("why"), str) and row["why"].strip():
+        it["why"] = row["why"].strip()
+    if str(row.get("impact", "")).lower() in ("high", "medium", "low"):
+        it["impact"] = row["impact"].lower()
+    try:
+        sent = float(row.get("sentiment"))
+        if -1 <= sent <= 1:
+            it["llm_sentiment"] = sent
+    except (TypeError, ValueError):
+        pass
+
+
+def analyze_news(news, batches=2):
+    """Section takeaways plus a 'why', impact and sentiment for every story, in `batches` AI calls
+    instead of two calls per section (Groq's free plan allows about 100 requests a day).
+    Returns {section: "- line\n- line\n- line"}; the items are annotated in place. A batch whose
+    reply can't be read falls back to the per-section calls."""
+    take = {k: "" for k in news}
+    for group in _news_batches(news, batches):
+        listing = []
+        for s_i, (sec, items) in enumerate(group):
+            listing.append(f"## S{s_i}: {sec}")
+            listing += [f"{i}. {it['title']} | {it.get('summary', '')[:200]}" for i, it in enumerate(items)]
+        n_items = sum(len(v) for _, v in group)
+        out = llm("You are a sharp technology and markets analyst briefing a Nairobi software engineer who also "
+                  "invests. The stories are grouped in sections S0, S1 and so on. For each section write exactly "
+                  "3 takeaways (max 20 words each) on what matters most. For each numbered story explain in ONE "
+                  "sentence (max 28 words) why it matters, rate its impact as high, medium or low, and give a "
+                  "sentiment number from -1 (clearly bad news for the companies or market named) to 1 (clearly "
+                  "good news), 0 when neutral. Use only the information given; do not add facts, figures or names "
+                  "that are not in the story. Reply with ONLY a JSON object like "
+                  '{"sections":[{"s":0,"takeaways":["...","...","..."]}],'
+                  '"items":[{"s":0,"i":0,"why":"...","impact":"medium","sentiment":0.4}]}.',
+                  "\n".join(listing), 120 + 90 * len(group) + 60 * n_items)
+        if not out:
+            continue                      # AI unavailable: nothing to fall back to
+        data = _json_object(out)
+        rows, secs = data.get("items"), data.get("sections")
+        if not isinstance(rows, list) or not isinstance(secs, list):
+            for sec, items in group:      # unreadable reply: the older per-section calls
+                take[sec] = takeaways(sec, items)
+                annotate_news(sec, items)
+            continue
+        for row in secs:
+            try:
+                sec = group[int(row["s"])][0]
+                lines = [str(x).strip().lstrip("-• ").strip() for x in row.get("takeaways") or [] if str(x).strip()]
+            except (KeyError, ValueError, IndexError, TypeError):
+                continue
+            take[sec] = "\n".join(f"- {x}" for x in lines[:3])
+        for row in rows:
+            try:
+                it = group[int(row["s"])][1][int(row["i"])]
+            except (KeyError, ValueError, IndexError, TypeError):
+                continue
+            _apply_item(it, row)
+    return take
 
 
 def market_commentary(nse, glob, news):
@@ -3581,9 +3681,7 @@ def run_agent():
     nse_market = [{"sym": k, "price": v[0], "pct": v[1], "name": v[2], "volume": v[3]}
                   for k, v in nse_table.items()]
 
-    news_take = {sec: takeaways(sec, items) for sec, items in news.items()}
-    for sec, items in news.items():
-        annotate_news(sec, items)
+    news_take = analyze_news(news)        # 2 AI calls for all sections (was 2 per section)
     market_take = market_commentary(nse, glob, news)
     desk = safe(lambda: build_investor_desk(nse, news, nse_market, corp, tech), {}, "investor desk")
     if desk:
