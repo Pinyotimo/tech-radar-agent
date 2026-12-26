@@ -236,7 +236,7 @@ export default function Desk({ ed }: { ed: Edition }) {
           <Corr syms={d.corr.syms} matrix={d.corr.matrix} />
           <Provenance>
             Closes from data/nse_history.csv · indicators, estimates and signals from market_intel.py
-            {d.tech_source && <> · P/E, dividend yield and 52-week range from {d.tech_source}{d.tech_stale ? " (cached)" : ""}</>}
+            {d.tech_source && <> · P/E, dividend yield and 52-week range from {d.tech_source}{d.tech_stale && !d.tech_source.includes("cached") ? " (cached)" : ""}</>}
             {" "}· headline tone by the AI model when available, otherwise a finance word list
           </Provenance>
         </>

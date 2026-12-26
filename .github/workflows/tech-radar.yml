@@ -11,6 +11,10 @@ on:
         description: "Preview: build the PDF without emailing it or committing data (holdings and private GitHub activity left out)"
         type: boolean
         default: false
+      publish_site:
+        description: "Also publish this run's edition to the website (works with dry_run, so no email is sent)"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -38,13 +42,13 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       # Website (React app in web/). Built only for previews and when publishing is on.
       - uses: actions/setup-node@v4
-        if: ${{ inputs.dry_run || vars.SITE_PUBLISH == 'true' }}
+        if: ${{ inputs.dry_run || inputs.publish_site || vars.SITE_PUBLISH == 'true' }}
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
       - name: Build website app
-        if: ${{ inputs.dry_run || vars.SITE_PUBLISH == 'true' }}
+        if: ${{ inputs.dry_run || inputs.publish_site || vars.SITE_PUBLISH == 'true' }}
         run: npm ci --prefix web --no-audit --no-fund && npm run build --prefix web
       # Preview runs only: a one-day copy of the website next to the PDF.
       - name: Build website preview
@@ -67,7 +71,7 @@ jobs:
       # anything on gh-pages can be read). The edition never contains GitHub activity, holdings
       # (PORTFOLIO_JSON) or alert keywords.
       - name: Publish website
-        if: ${{ !inputs.dry_run && vars.SITE_PUBLISH == 'true' }}
+        if: ${{ inputs.publish_site || (!inputs.dry_run && vars.SITE_PUBLISH == 'true') }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
