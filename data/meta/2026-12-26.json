@@ -1,13 +1,21 @@
 {
  "date": "2026-12-26",
  "weekday": "Saturday",
- "generated": "2026-12-26T18:16+03:00",
+ "generated": "2026-12-26T18:33+03:00",
  "brief": [
-  "NVDA up 0.72%, MSFT 1.40%, GOOGL 1.21% dominate US tech; Nairobi\u2019s COOP +0.81% and EGAD +2.00% lead NSE gains.",
-  "Kali Linux 2026.4 release adds 5 new tools; Nexi breach exposed 42,000 card transactions\u2014review security posture immediately.",
-  "Attend \u201cFirst Deploy Nairobi\u201d on 2027\u201101\u201109 to network with local innovators and explore emerging AI\u2011powered DevOps solutions."
+  "NVDA, MSFT, GOOGL lead US tech gains; NVDA up 0.72%, MSFT 1.40%, GOOGL 1.21%, AAPL 0.95%, AMZN 0.35%, META 0.91%.",
+  "NSE movers: COOP +0.81%, SBIC -0.91%, EABL +0.28%, BKG -2.79%, EGAD +2.00%, QMRT +1.07%.",
+  "Oak Multi Asset yields 16.70%, Mansa\u2011X 22.16%, Arvocap 10.58%, Etica 10.25%; consider reallocating cash.",
+  "First Deploy Nairobi event on 2027\u201101\u201109; register early to network with local devs and investors.",
+  "Coinbase confirms $80M Christmas Day exploit; Kali Linux 2026.4 drops 5 new tools\u2014review security posture now."
  ],
  "headlines": [
+  {
+   "title": "Coinbase confirms Christmas Day exploit after $80 million in crypto withdrawals",
+   "url": "https://www.bleepingcomputer.com/news/security/coinbase-confirms-christmas-day-exploit-after-80-million-in-crypto-withdrawals/",
+   "source": "BleepingComputer",
+   "desk": "Cybersecurity"
+  },
   {
    "title": "The 18 top ag, food, energy, and clean tech startups from Disrupt Startup Battlefield",
    "url": "https://techcrunch.com/2026/12/26/the-18-top-ag-food-energy-and-clean-tech-startups-from-disrupt-startup-battlefield/",
@@ -31,19 +39,13 @@
    "url": "https://thehackernews.com/2026/12/webrtc-skimmer-may-have-stolen-32000.html",
    "source": "The Hacker News",
    "desk": "Cybersecurity"
-  },
-  {
-   "title": "A look back at the European unicorns of 2026",
-   "url": "https://techcrunch.com/2026/12/25/meet-the-new-european-unicorns-of-2026/",
-   "source": "TechCrunch",
-   "desk": "Tech Giants"
   }
  ],
  "stories": 29,
  "events_week": 0,
  "mood": {
-  "index": 59,
-  "label": "Mixed"
+  "index": 60,
+  "label": "Upbeat"
  },
  "counters": [
   {
