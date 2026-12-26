@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { motion, useScroll, useSpring } from "motion/react";
 import { Archive, Radar } from "lucide-react";
@@ -10,9 +10,20 @@ import { Tip } from "@/components/ui/tooltip";
 export default function Layout({ children, updated }: { children: ReactNode; updated?: string }) {
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.3 });
+  // Publish the header's real height so sticky bars below it (section tabs) sit flush at every width.
+  const head = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = head.current;
+    if (!el) return;
+    const set = () => document.documentElement.style.setProperty("--header-h", `${el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   return (
     <div className="min-h-dvh">
-      <header className="site-header sticky top-0 z-30">
+      <header ref={head} className="site-header sticky top-0 z-30">
         <div className="mx-auto flex max-w-[1320px] items-center gap-3 px-4 py-2.5 sm:px-6">
           <Link to="/" className="group flex min-w-0 items-center gap-2.5">
             <span className="relative grid size-9 flex-none place-items-center rounded-xl logo-grad">
