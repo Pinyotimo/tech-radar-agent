@@ -1,21 +1,41 @@
 import { useEffect, useState } from "react";
+import { familyById, readChartColors, savedChoice, type ChartColors, type Mode } from "./themes";
+
+const prefersDark = () => typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches;
 
 export function useTheme() {
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
+  const [{ family, mode }, setChoice] = useState(savedChoice);
+  const [sysDark, setSysDark] = useState(prefersDark);
+  const [colors, setColors] = useState<ChartColors>(() => readChartColors());
+
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark);
+    if (typeof matchMedia !== "function") return;
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    const on = () => setSysDark(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+
+  const dark = mode === "dark" || (mode === "system" && sysDark);
+  const fam = familyById(family);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = `${fam.id}-${dark ? "dark" : "light"}`;
+    root.classList.toggle("dark", dark);
+    setColors(readChartColors());
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(root).getPropertyValue("--header-bg").trim() || "#142238");
     try {
-      localStorage.setItem("tw-theme", dark ? "dark" : "light");
+      localStorage.setItem("tw-family", fam.id);
+      localStorage.setItem("tw-mode", mode);
     } catch {
       /* storage unavailable */
     }
-  }, [dark]);
-  return { dark, toggle: () => setDark((d) => !d) };
-}
+  }, [fam.id, dark, mode]);
 
-// Chart colours read from CSS variables so Recharts follows the light/dark theme.
-export function useChartColors(dark: boolean) {
-  return dark
-    ? { up: "#22C55E", down: "#F87171", flat: "#64748B", grid: "#1F2A40", axis: "#94A3B8", ink: "#E5E9F0", blue: "#60A5FA", amber: "#FBBF24", band: "rgba(96,165,250,0.22)", surface: "#101827" }
-    : { up: "#16A36A", down: "#E05252", flat: "#94A3B8", grid: "#DCE4EF", axis: "#64748B", ink: "#0F172A", blue: "#2563EB", amber: "#F59E0B", band: "rgba(37,99,235,0.16)", surface: "#FFFFFF" };
+  return {
+    family: fam, mode, dark, colors,
+    setFamily: (f: string) => setChoice((c) => ({ ...c, family: f })),
+    setMode: (m: Mode) => setChoice((c) => ({ ...c, mode: m })),
+  };
 }

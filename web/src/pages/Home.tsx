@@ -11,9 +11,10 @@ export default function Home() {
   const { data, error, loading } = useArchive();
   const [q, setQ] = useState("");
   const loc = useLocation();
+  const wantArchive = (loc.state as { archive?: boolean } | null)?.archive;
   useEffect(() => {
-    if (loc.hash === "#archive" && data) document.getElementById("archive")?.scrollIntoView();
-  }, [loc.hash, data]);
+    if (wantArchive && data) document.getElementById("archive")?.scrollIntoView({ behavior: "smooth" });
+  }, [wantArchive, data, loc.key]);
   const eds = data?.editions ?? [];
   const latest = eds[eds.length - 1];
   const months = useMemo(() => {
