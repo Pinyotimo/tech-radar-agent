@@ -38,7 +38,7 @@ export function SectionTitle({ title, sub, icon }: { title: string; sub?: string
         <h2 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">{title}</h2>
         {sub && <p className="mt-0.5 text-sm text-muted">{sub}</p>}
       </div>
-      <SectionArt className="hidden sm:block" />
+      <SectionArt className="opacity-60 sm:opacity-100" />
     </div>
   );
 }
