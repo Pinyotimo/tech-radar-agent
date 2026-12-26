@@ -11,18 +11,26 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
     <script>
+      // Apply the saved theme before the first paint (names match src/lib/themes.ts).
       (function () {
+        var fams = ["classic", "terminal", "ledger", "gold", "bull", "bluechip"];
+        var f = "classic", m = "system";
         try {
-          var t = localStorage.getItem("tw-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-          if (t === "dark") document.documentElement.classList.add("dark");
+          var sf = localStorage.getItem("tw-family"), sm = localStorage.getItem("tw-mode"), old = localStorage.getItem("tw-theme");
+          if (fams.indexOf(sf) >= 0) f = sf;
+          if (sm === "light" || sm === "dark" || sm === "system") m = sm;
+          else if (old === "light" || old === "dark") m = old;
         } catch (e) {}
+        var dark = m === "dark" || (m === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = f + (dark ? "-dark" : "-light");
+        if (dark) document.documentElement.classList.add("dark");
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-CywBBUDE.js"></script>
+    <script type="module" crossorigin src="./assets/index-DZRztq2d.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-BLXQ4ufn.js">
     <link rel="modulepreload" crossorigin href="./assets/charts-30F3QfdW.js">
     <link rel="modulepreload" crossorigin href="./assets/react-CJ6b8FO8.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-BnN_whOt.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-CgM0NqvO.css">
   </head>
   <body>
     <div id="root"></div>
