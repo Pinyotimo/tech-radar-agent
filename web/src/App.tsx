@@ -1,11 +1,11 @@
 import { MotionConfig } from "motion/react";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { HashRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ThemeProvider } from "./lib/ThemeContext";
 import { useArchive } from "./lib/data";
 import Home from "./pages/Home";
-import Day from "./pages/Day";
+const Day = lazy(() => import("./pages/Day"));
 import Layout, { Loading } from "./components/Layout";
 import { Card } from "./components/ui";
 
@@ -48,7 +48,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/latest" element={<Latest />} />
-          <Route path="/day/:date" element={<Day />} />
+          <Route path="/day/:date" element={<Suspense fallback={<Layout><Loading /></Layout>}><Day /></Suspense>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </HashRouter>

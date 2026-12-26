@@ -1,12 +1,21 @@
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Activity, Archive as ArchiveIcon, ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Compass, Gauge, Landmark, Newspaper, Search, Sparkles } from "lucide-react";
 import { SECTIONS, sectionUrl } from "../lib/sections";
 import { useArchive } from "../lib/data";
-import { fmtDay, fmtLong, isNum, num, pct } from "../lib/format";
+import { fmtDay, fmtLong, isNum, num, pct, safeUrl } from "../lib/format";
 import Layout, { Loading } from "../components/Layout";
 import { Card, Change, Chip, Empty, SignalChip } from "../components/ui";
-import { HistoryLine } from "../charts/Small";
+import { Skeleton } from "@/components/ui/skeleton";
+
+// Recharts loads only when a chart has enough editions to draw, so the home page stays light.
+const HistoryLineChart = lazy(() => import("../charts/Small").then((m) => ({ default: m.HistoryLine })));
+type HLProps = { points: { d: string; v: number | null | undefined }[]; label: string; domain?: [number, number]; height?: number; signed?: boolean };
+function HistoryLine(p: HLProps) {
+  const n = p.points.filter((x) => typeof x.v === "number").length;
+  if (n < 2) return <p className="py-6 text-center text-sm text-muted">The chart fills in as daily editions build up ({n} so far).</p>;
+  return <Suspense fallback={<Skeleton style={{ height: p.height ?? 170 }} className="w-full" />}><HistoryLineChart {...p} /></Suspense>;
+}
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { CountUp, EASE, Reveal, Stagger, StaggerItem } from "../components/motion";
@@ -161,7 +170,7 @@ export default function Home() {
           {latest.headlines.length ? (
             <ul className="divide-y divide-[var(--border)]">
               {latest.headlines.map((h, i) => (
-                <li key={i} className="py-2.5 text-sm"><a href={h.url} target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline">{h.title}</a><span className="text-muted"> · {h.source}</span></li>
+                <li key={i} className="py-2.5 text-sm"><a href={safeUrl(h.url)} target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline">{h.title}</a><span className="text-muted"> · {h.source}</span></li>
               ))}
             </ul>
           ) : <Empty>No headlines collected.</Empty>}

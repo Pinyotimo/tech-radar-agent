@@ -13,10 +13,14 @@ export default defineConfig({
     chunkSizeWarningLimit: 900,
     rollupOptions: {
       output: {
-        manualChunks(id: string) {
-          if (id.includes("node_modules/recharts") || id.includes("node_modules/d3-")) return "charts";
-          if (id.includes("node_modules/motion") || id.includes("node_modules/framer-motion")) return "motion";
-          if (/node_modules\/(react|react-dom|react-router|scheduler)\//.test(id)) return "react";
+        // Vendor groups by priority. Recharts and its helpers stay in "charts", which only the
+        // day pages and the history charts load, so the home page doesn't download it up front.
+        advancedChunks: {
+          groups: [
+            { name: "react", test: /node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|use-sync-external-store)[\\/]/, priority: 30 },
+            { name: "motion", test: /node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/, priority: 20 },
+            { name: "charts", test: /node_modules[\\/](recharts|d3-[^\\/]+|victory-vendor|internmap|decimal\.js-light|redux|redux-thunk|@reduxjs|reselect|immer|react-redux|react-is|es-toolkit|eventemitter3|tiny-invariant)[\\/]/, priority: 10 },
+          ],
         },
       },
     },

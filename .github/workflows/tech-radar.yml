@@ -15,6 +15,10 @@ on:
         description: "Also publish this run's edition to the website (works with dry_run, so no email is sent)"
         type: boolean
         default: false
+      app_only:
+        description: "Only refresh the website's app after a code change: no data fetch, no AI calls, no email"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -31,6 +35,7 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
       - run: python agent.py
+        if: ${{ !inputs.app_only }}
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
@@ -42,21 +47,21 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       # Website (React app in web/). Built only for previews and when publishing is on.
       - uses: actions/setup-node@v4
-        if: ${{ inputs.dry_run || inputs.publish_site || vars.SITE_PUBLISH == 'true' }}
+        if: ${{ inputs.app_only || inputs.dry_run || inputs.publish_site || vars.SITE_PUBLISH == 'true' }}
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
       - name: Build website app
-        if: ${{ inputs.dry_run || inputs.publish_site || vars.SITE_PUBLISH == 'true' }}
+        if: ${{ inputs.app_only || inputs.dry_run || inputs.publish_site || vars.SITE_PUBLISH == 'true' }}
         run: npm ci --prefix web --no-audit --no-fund && npm run build --prefix web
       # Preview runs only: a one-day copy of the website next to the PDF.
       - name: Build website preview
-        if: ${{ inputs.dry_run }}
+        if: ${{ inputs.dry_run && !inputs.app_only }}
         run: |
           if [ -f output/edition/meta.json ]; then python site_build.py output/edition output/site-preview web/dist; fi
       - name: Upload preview
-        if: ${{ inputs.dry_run }}
+        if: ${{ inputs.dry_run && !inputs.app_only }}
         uses: actions/upload-artifact@v4
         with:
           name: techwatch-preview
@@ -70,8 +75,23 @@ jobs:
       # Off until the SITE_PUBLISH repository variable is set to "true" (the repo is public, so
       # anything on gh-pages can be read). The edition never contains GitHub activity, holdings
       # (PORTFOLIO_JSON) or alert keywords.
+      # App-only refresh: new React build on the live site, keeping every stored edition as it is.
+      - name: Refresh website app
+        if: ${{ inputs.app_only }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git clone --quiet --depth 1 --branch gh-pages "$url" site-out
+          python site_build.py --app-only site-out web/dist
+          cd site-out
+          git config user.name "tech-radar-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit --quiet -m "site: app refresh $(date +%F)"
+          git push --quiet origin gh-pages
       - name: Publish website
-        if: ${{ inputs.publish_site || (!inputs.dry_run && vars.SITE_PUBLISH == 'true') }}
+        if: ${{ !inputs.app_only && (inputs.publish_site || (!inputs.dry_run && vars.SITE_PUBLISH == 'true')) }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -90,7 +110,7 @@ jobs:
           git diff --cached --quiet || git commit --quiet -m "site: edition $(date +%F)"
           git push --quiet origin gh-pages
       - name: Persist data
-        if: ${{ !inputs.dry_run }}
+        if: ${{ !inputs.dry_run && !inputs.app_only }}
         run: |
           git config user.name "tech-radar-bot"
           git config user.email "bot@users.noreply.github.com"

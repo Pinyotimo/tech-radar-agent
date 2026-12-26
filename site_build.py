@@ -10,14 +10,19 @@ which stores the day as <site-dir>/data/days/YYYY-MM-DD.json (a later run on the
 it), rebuilds <site-dir>/data/archive.json from every stored day, and copies the built React app
 into <site-dir>. <site-dir> is a checkout of the gh-pages branch, which GitHub Pages serves.
 """
+import html
 import json
 import math
+import os
 import shutil
 import sys
 from datetime import date, datetime
 from pathlib import Path
 
 import report_html
+
+# Public address of the site, for canonical links, social cards and the sitemap.
+SITE_URL = os.environ.get("SITE_URL", "https://pinyotimo.github.io/tech-radar-agent/").rstrip("/") + "/"
 
 # ------------------------------------------------------------------ edition (called by agent.py)
 def _clean(v):
@@ -151,7 +156,18 @@ def write_edition(ctx, out_dir):
 
 
 # ------------------------------------------------------------------ site (called by the workflow)
+def _slim(e):
+    """Archive entry for an older edition: only what the archive list, search and history charts use."""
+    return {"date": e["date"], "weekday": e.get("weekday"), "generated": e.get("generated"),
+            "headlines": [{"title": h.get("title")} for h in e.get("headlines") or []],
+            "stories": e.get("stories"), "events_week": e.get("events_week"), "mood": e.get("mood"),
+            "counters": [{"sym": c.get("sym"), "score": c.get("score")} for c in e.get("counters") or []],
+            "brief": []}
+
+
 def build_archive(site):
+    """archive.json: the newest edition in full, older ones slimmed (see _slim) so the file the home
+    page loads grows by well under 1 KB per edition."""
     site = Path(site)
     eds = []
     for m in sorted((site / "data" / "meta").glob("*.json")):
@@ -162,9 +178,114 @@ def build_archive(site):
     eds.sort(key=lambda x: x["date"])
     if not eds:
         raise SystemExit("no editions found under " + str(site / "data" / "meta"))
+    out = [_slim(e) for e in eds[:-1]] + [eds[-1]]
     (site / "data" / "archive.json").write_text(
-        json.dumps({"updated": eds[-1]["generated"], "editions": eds}, separators=(",", ":")), encoding="utf-8")
+        json.dumps({"updated": eds[-1]["generated"], "editions": out}, separators=(",", ":")), encoding="utf-8")
     return eds
+
+
+# ------------------------------------------------------------------ AI text kept across same-day runs
+def _keep_ai(old, new):
+    """A later run on the same day may get no AI text (for example when the Groq daily limit is used up).
+    Keep the earlier run's AI text in that case instead of wiping it from the site. Returns True if any
+    text was carried over."""
+    kept = False
+    if not new.get("brief") and old.get("brief"):
+        new["brief"], kept = old["brief"], True
+    if not new.get("market_take") and old.get("market_take"):
+        new["market_take"], kept = old["market_take"], True
+    for k, v in (old.get("news_take") or {}).items():
+        if v and not (new.get("news_take") or {}).get(k):
+            new.setdefault("news_take", {})[k], kept = v, True
+    why = {n.get("url"): n.get("why") for n in old.get("news") or [] if n.get("url") and n.get("why")}
+    for n in new.get("news") or []:
+        if not n.get("why") and n.get("url") in why:
+            n["why"], kept = why[n["url"]], True
+    notes = {c.get("sym"): c.get("note") for c in (old.get("desk") or {}).get("counters") or [] if c.get("note")}
+    for c in (new.get("desk") or {}).get("counters") or []:
+        if not c.get("note") and c.get("sym") in notes:
+            c["note"], kept = notes[c["sym"]], True
+    if kept and isinstance(new.get("meta"), dict):
+        new["meta"]["ai_from"] = (old.get("meta") or {}).get("generated")
+    return kept
+
+
+# ------------------------------------------------------------------ static pages for search and sharing
+def _esc(v):
+    return html.escape(str(v or ""), quote=True)
+
+
+def edition_page(meta):
+    """A small static page per edition at day/<date>/: real text for search engines and a proper title,
+    description and image when the link is shared. It links into the interactive edition."""
+    d = meta["date"]
+    url = f"{SITE_URL}day/{d}/"
+    app = f"../../#/day/{d}"
+    dt = datetime.strptime(d, "%Y-%m-%d")
+    nice = f"{dt:%A} {dt.day} {dt:%B %Y}"
+    brief = [b for b in meta.get("brief") or [] if b]
+    heads = meta.get("headlines") or []
+    desc = (brief[0] if brief else "; ".join(h.get("title", "") for h in heads[:2])) or \
+        "Tech news, NSE watchlist signals, money market yields and Nairobi tech events."
+    desc = desc[:200]
+    title = f"TechWatch Daily · {nice}"
+    items = "".join(f"<li>{_esc(b)}</li>" for b in brief)
+    links = "".join(
+        f'<li><a href="{_esc(h["url"])}" rel="noopener" target="_blank">{_esc(h.get("title"))}</a>'
+        f' <span>· {_esc(h.get("source"))}</span></li>'
+        for h in heads if str(h.get("url") or "").startswith(("https://", "http://")))
+    ld = json.dumps({"@context": "https://schema.org", "@type": "NewsArticle", "headline": title,
+                     "datePublished": meta.get("generated"), "dateModified": meta.get("generated"),
+                     "description": desc, "url": url, "image": [SITE_URL + "og-image.png"],
+                     "publisher": {"@type": "Organization", "name": "TechWatch Daily"}}).replace("</", "<\\/")
+    return f"""<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>{_esc(title)}</title>
+<meta name="description" content="{_esc(desc)}">
+<link rel="canonical" href="{url}">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article"><meta property="og:site_name" content="TechWatch Daily">
+<meta property="og:title" content="{_esc(title)}"><meta property="og:description" content="{_esc(desc)}">
+<meta property="og:url" content="{url}"><meta property="og:image" content="{SITE_URL}og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{_esc(title)}">
+<meta name="twitter:description" content="{_esc(desc)}"><meta name="twitter:image" content="{SITE_URL}og-image.png">
+<script type="application/ld+json">{ld}</script>
+<style>body{{font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:720px;margin:0 auto;padding:28px 18px;color:#0f172a;background:#f7f9fc}}
+@media (prefers-color-scheme:dark){{body{{color:#e2e8f0;background:#0b1120}}a{{color:#93c5fd}}span{{color:#94a3b8}}}}
+.btn{{display:inline-block;margin:10px 0 22px;padding:12px 18px;border-radius:12px;background:#2563eb;color:#fff;text-decoration:none;font-weight:600}}
+h1{{font-size:26px;line-height:1.25;margin:6px 0 4px}}small{{color:#64748b}}li{{margin:6px 0}}span{{color:#64748b;font-size:14px}}</style>
+</head><body>
+<small>TechWatch Daily · Tech, Nairobi &amp; NSE briefing</small>
+<h1>{_esc(nice)}</h1>
+<a class="btn" href="{app}">Open the full edition</a>
+{f"<h2>Briefing</h2><ol>{items}</ol>" if items else ""}
+{f"<h2>Top stories</h2><ul>{links}</ul>" if links else ""}
+<p><small>{_esc(meta.get("stories"))} stories ranked · NSE signals and 5-day ranges are rule-based estimates, not investment advice. <a href="../../">All editions</a></small></p>
+</body></html>
+"""
+
+
+def write_static(site, eds):
+    """Per-edition pages, sitemap.xml and a 404 page that search engines skip."""
+    site = Path(site)
+    for e in eds:
+        page = site / "day" / e["date"] / "index.html"
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text(edition_page(e), encoding="utf-8")
+    urls = [(SITE_URL, eds[-1].get("generated"))] + [(f"{SITE_URL}day/{e['date']}/", e.get("generated")) for e in eds]
+    body = "".join(f"<url><loc>{_esc(u)}</loc>" + (f"<lastmod>{_esc(m)}</lastmod>" if m else "") + "</url>"
+                   for u, m in urls)
+    (site / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n', encoding="utf-8")
+    idx = site / "index.html"
+    if idx.exists():
+        nf = idx.read_text(encoding="utf-8").replace("<head>", '<head>\n    <meta name="robots" content="noindex" />', 1)
+        (site / "404.html").write_text(nf, encoding="utf-8")
 
 
 def install_app(app_dir, site):
@@ -179,23 +300,51 @@ def install_app(app_dir, site):
             shutil.copytree(item, dst, dirs_exist_ok=True)
         else:
             shutil.copyfile(item, dst)
-    shutil.copyfile(app_dir / "index.html", site / "404.html")
+    shutil.copyfile(app_dir / "index.html", site / "404.html")   # write_static marks it noindex
     (site / ".nojekyll").write_text("", encoding="utf-8")
 
 
 def publish(edition_dir, site, app_dir=None):
     edition_dir, site = Path(edition_dir), Path(site)
     meta = json.loads((edition_dir / "meta.json").read_text(encoding="utf-8"))
-    for sub, name in (("days", "data.json"), ("meta", "meta.json")):
-        (site / "data" / sub).mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(edition_dir / name, site / "data" / sub / f"{meta['date']}.json")
+    data = json.loads((edition_dir / "data.json").read_text(encoding="utf-8"))
+    day_f = site / "data" / "days" / f"{meta['date']}.json"
+    meta_f = site / "data" / "meta" / f"{meta['date']}.json"
+    if day_f.exists():
+        try:
+            old = json.loads(day_f.read_text(encoding="utf-8"))
+            if _keep_ai(old, data):
+                old_meta = json.loads(meta_f.read_text(encoding="utf-8")) if meta_f.exists() else {}
+                if not meta.get("brief") and old_meta.get("brief"):
+                    meta["brief"] = old_meta["brief"]
+                print(f"Site: kept the earlier run's AI text for {meta['date']} (this run had none)")
+        except (OSError, ValueError):
+            pass
+    for f in (day_f, meta_f):
+        f.parent.mkdir(parents=True, exist_ok=True)
+    day_f.write_text(json.dumps(data, separators=(",", ":"), allow_nan=False), encoding="utf-8")
+    meta_f.write_text(json.dumps(meta, indent=1, allow_nan=False), encoding="utf-8")
     eds = build_archive(site)
     if app_dir:
         install_app(app_dir, site)
+    write_static(site, eds)
     print(f"Site: published {meta['date']} · {len(eds)} edition(s) in {site}")
 
 
+def refresh_app(site, app_dir):
+    """Install a new build of the React app without a new edition (no data fetch, no AI calls)."""
+    site = Path(site)
+    install_app(app_dir, site)
+    eds = build_archive(site)
+    write_static(site, eds)
+    print(f"Site: app refreshed · {len(eds)} edition(s) in {site}")
+
+
 if __name__ == "__main__":
-    if len(sys.argv) not in (3, 4):
-        raise SystemExit("usage: python site_build.py <edition-dir> <site-dir> [web/dist]")
-    publish(*sys.argv[1:])
+    if len(sys.argv) == 4 and sys.argv[1] == "--app-only":
+        refresh_app(sys.argv[2], sys.argv[3])
+    elif len(sys.argv) in (3, 4):
+        publish(*sys.argv[1:])
+    else:
+        raise SystemExit("usage: python site_build.py <edition-dir> <site-dir> [web/dist]\n"
+                         "       python site_build.py --app-only <site-dir> web/dist")
