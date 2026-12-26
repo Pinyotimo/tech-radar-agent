@@ -36,11 +36,21 @@ jobs:
           PORTFOLIO_JSON: ${{ !inputs.dry_run && secrets.PORTFOLIO_JSON || '' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-      # Preview runs only: builds a one-day copy of the website next to the PDF.
+      # Website (React app in web/). Built only for previews and when publishing is on.
+      - uses: actions/setup-node@v4
+        if: ${{ inputs.dry_run || vars.SITE_PUBLISH == 'true' }}
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build website app
+        if: ${{ inputs.dry_run || vars.SITE_PUBLISH == 'true' }}
+        run: npm ci --prefix web --no-audit --no-fund && npm run build --prefix web
+      # Preview runs only: a one-day copy of the website next to the PDF.
       - name: Build website preview
         if: ${{ inputs.dry_run }}
         run: |
-          if [ -f output/edition/meta.json ]; then python site_build.py output/edition output/site-preview; fi
+          if [ -f output/edition/meta.json ]; then python site_build.py output/edition output/site-preview web/dist; fi
       - name: Upload preview
         if: ${{ inputs.dry_run }}
         uses: actions/upload-artifact@v4
@@ -52,7 +62,7 @@ jobs:
             output/site-preview/
           retention-days: 3
           include-hidden-files: true
-      # Website: adds today's public edition to the gh-pages branch, which GitHub Pages serves.
+      # Website: adds today's data to the gh-pages branch with the latest app build; GitHub Pages serves it.
       # Off until the SITE_PUBLISH repository variable is set to "true" (the repo is public, so
       # anything on gh-pages can be read). The edition never contains GitHub activity, holdings
       # (PORTFOLIO_JSON) or alert keywords.
@@ -68,7 +78,7 @@ jobs:
           else
             mkdir site-out && git -C site-out init --quiet -b gh-pages && git -C site-out remote add origin "$url"
           fi
-          python site_build.py output/edition site-out
+          python site_build.py output/edition site-out web/dist
           cd site-out
           git config user.name "tech-radar-bot"
           git config user.email "bot@users.noreply.github.com"

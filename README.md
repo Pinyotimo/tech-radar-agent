@@ -66,17 +66,23 @@ making predictions about upcoming tech trends and opportunities.
 
 **Website (daily editions):**
 
-- Every digest run also writes a public edition of the dashboard to `output/edition/` (`site_build.py`):
-  briefing, Investor Desk (price + 20-day average + 5-day estimate fan, signal breakdown, matched headlines,
-  track record), news, events, NSE, MMFs and community, with light/dark themes and hover tooltips.
-- The public edition leaves out GitHub activity, holdings (`PORTFOLIO_JSON`) and alert keywords; the emailed
-  copy keeps them.
-- With the `SITE_PUBLISH` repository variable set to `true`, the workflow adds the edition to the `gh-pages`
-  branch as `days/YYYY-MM-DD/` (a later run the same day replaces it) and rebuilds the home page: latest
-  briefing, watchlist cards, mood and signal-score history charts, and a searchable archive. GitHub Pages
-  serves the branch at `https://pinyotimo.github.io/tech-radar-agent/` (`/latest/` always opens the newest).
+- A React site in `web/` (Vite, TypeScript, Tailwind, Recharts) that works on phones, tablets and desktops,
+  with light and dark themes. Home page: latest briefing, NSE watchlist cards, mood and signal-score history,
+  and a searchable archive. Each day (`#/day/YYYY-MM-DD`) has tabs for Overview, Investor Desk (price, 20-day
+  average and 5-day estimate range per counter, signal breakdown, matched headlines, track record), News,
+  Events, Markets, MMFs & dividends, Community and Sources.
+- Every digest run writes `output/edition/data.json` and `meta.json` (`site_build.py`). They are built from a
+  public copy of the run's data that leaves out GitHub activity, holdings (`PORTFOLIO_JSON`) and alert keywords;
+  the emailed copy keeps them.
+- With the `SITE_PUBLISH` repository variable set to `true`, the workflow builds `web/`, stores the day as
+  `data/days/YYYY-MM-DD.json` on the `gh-pages` branch (a later run the same day replaces it), rebuilds
+  `data/archive.json` and pushes. GitHub Pages serves the branch at `https://pinyotimo.github.io/tech-radar-agent/`.
+  To turn it on: Settings → Pages → Deploy from a branch → `gh-pages` / root, and add the variable.
+- Local development: `cd web && npm install && npm run dev`, with a `public/data/` folder holding an
+  `archive.json` and `days/` (copy them from the `gh-pages` branch or a dry-run artifact).
 - Pages carry `noindex`, so search engines are asked not to list them; anyone with the link can still open them.
-- Preview without publishing: a **dry_run** workflow run includes `site-preview/` in its artifact.
+- Preview without publishing: a **dry_run** workflow run includes `site-preview/` in its artifact
+  (serve it with `npx serve site-preview`, since browsers block data loading from `file://`).
 
 **Key Benefits:**
 
