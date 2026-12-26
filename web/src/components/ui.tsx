@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowUpRight, Database, Inbox } from "lucide-react";
 import { motion } from "motion/react";
-import { isNum, pct, signalTone, tone } from "../lib/format";
+import { isNum, pct, safeUrl, signalTone, tone } from "../lib/format";
 import { cn } from "@/lib/utils";
 import { Card as UICard, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -76,7 +76,7 @@ export const Provenance = ({ children }: { children: ReactNode }) => (
 
 export const Out = ({ href, children, className = "" }: { href?: string; children: ReactNode; className?: string }) =>
   href ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={`hover:underline ${className}`}>
+    <a href={safeUrl(href)} target="_blank" rel="noopener noreferrer" className={`hover:underline ${className}`}>
       {children}
     </a>
   ) : (
@@ -85,7 +85,7 @@ export const Out = ({ href, children, className = "" }: { href?: string; childre
 
 export const ReadMore = ({ href }: { href?: string }) =>
   href ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[13px] font-semibold text-accent hover:underline">
+    <a href={safeUrl(href)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[13px] font-semibold text-accent hover:underline">
       Read original <ArrowUpRight className="size-3.5" />
     </a>
   ) : null;

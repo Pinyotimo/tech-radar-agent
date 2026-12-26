@@ -46,3 +46,14 @@ export const DESK_COLOR: Record<string, string> = {
   "Markets & social": "#0891B2",
 };
 export const deskColor = (d: string) => DESK_COLOR[d] ?? "#64748B";
+
+/** Only http(s) links from feeds reach an href, so a feed can't slip in a javascript: or data: URL. */
+export function safeUrl(u?: string | null): string | undefined {
+  if (!u) return undefined;
+  try {
+    const p = new URL(u);
+    return p.protocol === "https:" || p.protocol === "http:" ? p.href : undefined;
+  } catch {
+    return undefined;
+  }
+}

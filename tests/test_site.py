@@ -50,7 +50,7 @@ class SiteTests(unittest.TestCase):
             d = Path(d)
             app = d / "dist"
             (app / "assets").mkdir(parents=True)
-            (app / "index.html").write_text("<!doctype html><div id=root></div>")
+            (app / "index.html").write_text("<!doctype html><html><head></head><div id=root></div>")
             (app / "assets" / "app.js").write_text("// app")
             site_build.publish(site_build.write_edition(ctx, d / "ed1"), d / "site", app)
             ctx["now"] = ctx["now"] + timedelta(days=1)
@@ -64,6 +64,48 @@ class SiteTests(unittest.TestCase):
             for f in site.rglob("*.json"):
                 for leak in LEAKS:
                     self.assertNotIn(leak, f.read_text(), f"{leak} in {f}")
+            # Older editions are slimmed in the archive; the newest stays whole.
+            self.assertEqual(arch["editions"][0]["brief"], [])
+            self.assertNotIn("url", arch["editions"][0]["headlines"][0])
+            self.assertEqual(set(arch["editions"][0]["counters"][0]), {"sym", "score"})
+            self.assertEqual(arch["editions"][-1]["brief"], ["Safaricom results lift the NSE"])
+            # Static pages for search and sharing, sitemap, and a 404 that search engines skip.
+            page = (site / "day/2026-12-17/index.html").read_text()
+            self.assertIn('rel="canonical" href="https://pinyotimo.github.io/tech-radar-agent/day/2026-12-17/"', page)
+            self.assertIn("Safaricom results lift the NSE", page)
+            self.assertIn("../../#/day/2026-12-17", page)
+            for leak in LEAKS:
+                self.assertNotIn(leak, page)
+            sm = (site / "sitemap.xml").read_text()
+            self.assertIn("day/2026-12-16/", sm)
+            self.assertIn('name="robots" content="noindex"', (site / "404.html").read_text())
+            self.assertNotIn("noindex", (site / "index.html").read_text())
+
+    def test_keeps_ai_text_when_a_later_run_has_none(self):
+        ctx = private_ctx()
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            site_build.publish(site_build.write_edition(ctx, d / "ed1"), d / "site")
+            ctx["brief"] = ""                      # same day, AI unavailable on the second run
+            site_build.publish(site_build.write_edition(ctx, d / "ed2"), d / "site")
+            day = json.loads((d / "site/data/days/2026-12-16.json").read_text())
+            self.assertEqual(day["brief"], ["Safaricom results lift the NSE"])
+            self.assertIn("ai_from", day["meta"])
+            arch = json.loads((d / "site/data/archive.json").read_text())
+            self.assertEqual(arch["editions"][-1]["brief"], ["Safaricom results lift the NSE"])
+
+    def test_app_only_refresh(self):
+        ctx = private_ctx()
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            app = d / "dist"
+            (app / "assets").mkdir(parents=True)
+            (app / "index.html").write_text("<!doctype html><html><head></head><div id=root></div>")
+            site_build.publish(site_build.write_edition(ctx, d / "ed1"), d / "site", app)
+            (app / "assets" / "new.js").write_text("// v2")
+            site_build.refresh_app(d / "site", app)
+            self.assertTrue((d / "site/assets/new.js").exists())
+            self.assertTrue((d / "site/data/days/2026-12-16.json").exists())
 
 
 if __name__ == "__main__":

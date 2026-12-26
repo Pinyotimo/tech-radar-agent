@@ -2,7 +2,7 @@ import { motion } from "motion/react";
 import { EASE } from "./motion";
 import { Clock, Flame, Sparkles, Zap, Banknote } from "lucide-react";
 import type { NewsItem } from "../lib/types";
-import { ago, deskColor } from "../lib/format";
+import { ago, deskColor, safeUrl } from "../lib/format";
 import { Chip, ReadMore } from "./ui";
 import { ToneChip } from "../charts/Bits";
 
@@ -33,7 +33,7 @@ export default function NewsCard({ it, featured = false }: { it: NewsItem; featu
         {it.desk === "NSE & Kenya Markets" && it.sentiment !== undefined && <ToneChip s={it.sentiment} />}
       </div>
       <h3 className={`font-bold leading-snug text-ink ${featured ? "text-xl sm:text-2xl" : "text-base"}`}>
-        <a href={it.url} target="_blank" rel="noopener noreferrer" className="hover:text-accent">{it.title}</a>
+        <a href={safeUrl(it.url)} target="_blank" rel="noopener noreferrer" className="hover:text-accent">{it.title}</a>
       </h3>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
         <b className="text-ink-2">{it.source || it.desk}</b>
@@ -47,7 +47,7 @@ export default function NewsCard({ it, featured = false }: { it: NewsItem; featu
           <p className="mt-1.5"><b>Why it matters:</b> {it.why}</p>
         </div>
       )}
-      <div className="mt-auto pt-1"><ReadMore href={it.url} /></div>
+      <div className="mt-auto pt-1"><ReadMore href={safeUrl(it.url)} /></div>
     </motion.article>
   );
 }

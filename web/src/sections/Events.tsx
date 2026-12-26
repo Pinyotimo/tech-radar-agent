@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Building, CalendarDays, Clock, MapPin, Ticket } from "lucide-react";
 import type { Edition, EventItem } from "../lib/types";
 import { Chip, Empty, SectionTitle } from "../components/ui";
+import { safeUrl } from "../lib/format";
 
 const FILTERS: [string, string, (e: EventItem) => boolean][] = [
   ["all", "All", () => true],
@@ -38,7 +39,7 @@ function EventCard({ ev }: { ev: EventItem }) {
           {ev.is_free === true && <Chip kind="up">Free</Chip>}
           {ev.is_free === false && <Chip>{ev.price_text || "Paid"}</Chip>}
         </div>
-        <h3 className="text-base font-bold leading-snug"><a href={ev.url} target="_blank" rel="noopener noreferrer" className="hover:text-accent">{ev.name}</a></h3>
+        <h3 className="text-base font-bold leading-snug"><a href={safeUrl(ev.url)} target="_blank" rel="noopener noreferrer" className="hover:text-accent">{ev.name}</a></h3>
         <ul className="space-y-1 text-[13.5px] text-ink-2">
           <li className="flex gap-2"><Building className="mt-0.5 size-3.5 flex-none text-muted" />{ev.organizer || "Organizer not listed"}</li>
           <li className="flex gap-2"><Clock className="mt-0.5 size-3.5 flex-none text-muted" />{when} <em className="not-italic text-muted">({until(ev.days)})</em></li>
@@ -47,7 +48,7 @@ function EventCard({ ev }: { ev: EventItem }) {
         {(ev.guests || ev.spots !== undefined || ev.near_capacity) && (
           <p className="text-xs text-muted">{[ev.guests && `${ev.guests} registered`, ev.spots !== undefined && `${ev.spots} spots left`, ev.near_capacity && "near capacity"].filter(Boolean).join(" · ")}</p>
         )}
-        <a href={ev.url} target="_blank" rel="noopener noreferrer" className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--ink)] px-4 text-sm font-semibold text-[var(--surface)] hover:bg-[var(--accent)] hover:text-white">
+        <a href={safeUrl(ev.url)} target="_blank" rel="noopener noreferrer" className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--ink)] px-4 text-sm font-semibold text-[var(--surface)] hover:bg-[var(--accent)] hover:text-white">
           <Ticket className="size-4" />Register on {ev.source || "Luma"}
         </a>
       </div>
