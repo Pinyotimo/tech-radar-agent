@@ -1,0 +1,155 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Activity, Archive as ArchiveIcon, ArrowRight, CalendarDays, Gauge, Landmark, Newspaper, Search, Sparkles } from "lucide-react";
+import { useArchive } from "../lib/data";
+import { fmtDay, fmtLong, isNum, num, pct } from "../lib/format";
+import Layout, { Loading } from "../components/Layout";
+import { Card, Change, Chip, Empty, SignalChip } from "../components/ui";
+import { HistoryLine } from "../charts/Small";
+
+export default function Home() {
+  const { data, error, loading } = useArchive();
+  const [q, setQ] = useState("");
+  const loc = useLocation();
+  useEffect(() => {
+    if (loc.hash === "#archive" && data) document.getElementById("archive")?.scrollIntoView();
+  }, [loc.hash, data]);
+  const eds = data?.editions ?? [];
+  const latest = eds[eds.length - 1];
+  const months = useMemo(() => {
+    const out = new Map<string, typeof eds>();
+    const t = q.trim().toLowerCase();
+    [...eds].reverse().forEach((e) => {
+      const hay = [e.date, e.weekday, ...e.headlines.map((h) => h.title), ...e.counters.map((c) => c.sym)].join(" ").toLowerCase();
+      if (t && !hay.includes(t)) return;
+      const k = fmtDay(e.date, { month: "long", year: "numeric" });
+      out.set(k, [...(out.get(k) ?? []), e]);
+    });
+    return out;
+  }, [eds, q]);
+  const syms = useMemo(() => Array.from(new Set(eds.flatMap((e) => e.counters.map((c) => c.sym)))), [eds]);
+
+  if (loading) return <Layout><Loading what="archive" /></Layout>;
+  if (error || !latest)
+    return (
+      <Layout>
+        <Card className="mt-6">
+          <h2 className="text-xl font-bold">The first daily edition is on its way.</h2>
+          <p className="mt-2 text-sm text-muted">Editions are added by the scheduled TechWatch runs (06:07, 10:23 and 21:17 Nairobi time).</p>
+        </Card>
+      </Layout>
+    );
+
+  const dayUrl = `/day/${latest.date}`;
+  const tiles = [
+    { l: "Market mood", v: latest.mood ? `${latest.mood.index}/100` : "n/a", s: latest.mood?.label ?? "no reading", I: Gauge },
+    { l: "Stories", v: String(latest.stories), s: "collected and ranked", I: Newspaper },
+    { l: "Events this week", v: String(latest.events_week), s: "Nairobi tech events", I: CalendarDays },
+    { l: "Editions", v: String(eds.length), s: `since ${fmtDay(eds[0].date, { day: "numeric", month: "short", year: "numeric" })}`, I: ArchiveIcon },
+  ];
+  return (
+    <Layout updated={new Date(latest.generated).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" }) + " EAT"}>
+      <section className="hero-bg rounded-3xl p-5 text-slate-200 shadow-xl sm:p-7">
+        <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-blue-300"><Sparkles className="size-4" />Latest edition · {fmtLong(latest.date)}</div>
+            {latest.brief.length ? (
+              <ol className="mt-4 list-decimal space-y-2.5 pl-5 text-[15.5px] leading-relaxed text-slate-100 marker:font-bold marker:text-blue-300 sm:text-base">
+                {latest.brief.map((b, i) => <li key={i} className="pl-1">{b}</li>)}
+              </ol>
+            ) : <p className="mt-4 text-slate-300">The AI briefing was unavailable for this edition. Open it for the data.</p>}
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <Link to={dayUrl} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 font-bold text-slate-900 hover:bg-blue-100">Open today's digest <ArrowRight className="size-4" /></Link>
+              <span className="flex items-center gap-2 text-xs text-slate-400"><Chip kind="ai">AI analysis</Chip>by {latest.model || "the AI model"}</span>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 content-start gap-2.5">
+            {tiles.map(({ l, v, s, I }) => (
+              <div key={l} className="min-w-0 rounded-xl border border-white/10 bg-white/5 p-3">
+                <div className="flex items-center gap-1.5 truncate text-[11px] uppercase tracking-wide text-slate-400"><I className="size-3.5 flex-none text-blue-300" />{l}</div>
+                <div className="tabular mt-1 truncate font-mono text-xl font-bold text-white">{v}</div>
+                <div className="truncate text-xs text-slate-300">{s}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <h2 className="mb-3 mt-8 flex items-center gap-2 text-xl font-bold"><Landmark className="size-5 text-accent" />NSE watchlist today</h2>
+      {latest.counters.length ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {latest.counters.map((c) => (
+            <Link key={c.sym} to={`${dayUrl}?tab=desk&sym=${c.sym}`} className="card flex min-w-0 flex-col gap-1.5 p-3.5 transition hover:-translate-y-0.5">
+              <div className="flex items-center justify-between gap-1"><span className="tick">{c.sym}</span><Change v={c.chg_1d} /></div>
+              <b className="tabular font-mono text-lg">KES {num(c.price)}</b>
+              <div><SignalChip score={c.score} label={c.label} /></div>
+              <span className="font-mono text-[11px] text-muted">{isNum(c.low_pct) ? `5d ${pct(c.low_pct, 1)} to ${pct(c.high_pct, 1)}` : "no estimate"}</span>
+            </Link>
+          ))}
+        </div>
+      ) : <Empty>No watchlist prices in this edition.</Empty>}
+      <p className="mt-2 text-xs text-muted">Signals and 5-day ranges are rule-based estimates, not advice. Each card opens the counter's full analysis.</p>
+
+      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+        <Card title="Top stories" icon={<Newspaper />}>
+          {latest.headlines.length ? (
+            <ul className="divide-y divide-[var(--border)]">
+              {latest.headlines.map((h, i) => (
+                <li key={i} className="py-2.5 text-sm"><a href={h.url} target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline">{h.title}</a><span className="text-muted"> · {h.source}</span></li>
+              ))}
+            </ul>
+          ) : <Empty>No headlines collected.</Empty>}
+        </Card>
+        <Card title="Market mood by edition" icon={<Gauge />}>
+          <HistoryLine points={eds.map((e) => ({ d: e.date, v: e.mood?.index }))} label="Market mood" domain={[0, 100]} />
+          <p className="mt-1 text-xs text-muted">0 to 100 from NSE breadth (60%) and market-headline tone (40%).</p>
+        </Card>
+      </div>
+
+      {syms.length > 0 && (
+        <Card title="Signal score history" icon={<Activity />} className="mt-4">
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {syms.map((s) => (
+              <div key={s}>
+                <div className="mb-1 text-[12.5px] font-semibold text-muted"><span className="tick">{s}</span> signal score</div>
+                <HistoryLine points={eds.map((e) => ({ d: e.date, v: e.counters.find((c) => c.sym === s)?.score }))} label={`${s} score`} domain={[-100, 100]} height={130} signed />
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-muted">Score from -100 to +100 per edition: trend, momentum, RSI, news tone and the 5-day estimate. A history of estimates, not a record of good calls.</p>
+        </Card>
+      )}
+
+      <div id="archive" className="mt-10 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 text-xl font-bold"><ArchiveIcon className="size-5 text-accent" />Archive</h2>
+        <label className="flex w-full items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 sm:w-80">
+          <Search className="size-4 text-muted" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search headlines, dates or counters" className="w-full bg-transparent text-base outline-none sm:text-sm" aria-label="Search editions" />
+        </label>
+      </div>
+      {months.size === 0 && <p className="mt-4 text-sm text-muted">No edition matches that search.</p>}
+      {Array.from(months.entries()).map(([m, list]) => (
+        <section key={m}>
+          <h3 className="mb-2.5 mt-6 text-xs font-bold uppercase tracking-[0.1em] text-muted">{m}</h3>
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {list.map((e) => (
+              <Link key={e.date} to={`/day/${e.date}`} className="card flex min-w-0 gap-3.5 p-3.5 transition hover:-translate-y-0.5">
+                <div className="hero-bg grid h-14 w-14 flex-none place-content-center rounded-xl text-center text-white">
+                  <b className="font-display text-xl leading-none">{fmtDay(e.date, { day: "numeric" })}</b>
+                  <span className="text-[10px] uppercase tracking-wider text-blue-300">{fmtDay(e.date, { weekday: "short" })}</span>
+                </div>
+                <div className="min-w-0">
+                  <h4 className="line-clamp-2 text-[15px] font-bold leading-snug">{e.headlines[0]?.title ?? "No headlines collected"}</h4>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted">
+                    <span>{e.stories} stories</span>
+                    {e.mood && <Chip kind={e.mood.index >= 60 ? "up" : e.mood.index <= 40 ? "down" : ""}>mood {e.mood.index} · {e.mood.label}</Chip>}
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
+    </Layout>
+  );
+}
