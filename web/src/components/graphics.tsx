@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { motion } from "motion/react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -11,7 +11,9 @@ type Blip = { sym: string; score?: number | null; chg?: number | null };
  * A blip's distance from the centre follows its signal score (strong signals sit
  * further out) and its colour follows the day's move. Purely decorative data art.
  */
-export function RadarHero({ blips = [], className }: { blips?: Blip[]; className?: string }) {
+export function RadarHero({ blips = [], className, labels = true }: { blips?: Blip[]; className?: string; labels?: boolean }) {
+  const uid = useId().replace(/:/g, "");
+  const core = `rg-core-${uid}`, beam = `rg-beam-${uid}`;
   const pts = useMemo(
     () =>
       blips.slice(0, 8).map((b, i, a) => {
@@ -24,23 +26,23 @@ export function RadarHero({ blips = [], className }: { blips?: Blip[]; className
   return (
     <svg viewBox="0 0 200 200" className={cn("radar-art", className)} role="img" aria-label="Radar of today's NSE watchlist signals">
       <defs>
-        <radialGradient id="rg-core" cx="50%" cy="50%" r="50%">
+        <radialGradient id={core} cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="var(--accent)" stopOpacity=".35" />
           <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="rg-beam" x1="0" y1="0" x2="1" y2="0">
+        <linearGradient id={beam} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stopColor="var(--accent)" stopOpacity="0" />
           <stop offset="100%" stopColor="var(--accent)" stopOpacity=".55" />
         </linearGradient>
       </defs>
-      <circle cx="100" cy="100" r="96" fill="url(#rg-core)" />
+      <circle cx="100" cy="100" r="96" fill={`url(#${core})`} />
       {[24, 48, 72, 96].map((r) => (
         <circle key={r} cx="100" cy="100" r={r} fill="none" stroke="currentColor" strokeOpacity=".16" strokeDasharray={r === 96 ? "0" : "2 4"} />
       ))}
       <line x1="4" y1="100" x2="196" y2="100" stroke="currentColor" strokeOpacity=".12" />
       <line x1="100" y1="4" x2="100" y2="196" stroke="currentColor" strokeOpacity=".12" />
       <g className="radar-beam">
-        <path d="M100 100 L196 100 A96 96 0 0 0 167.9 32.1 Z" fill="url(#rg-beam)" opacity=".7" />
+        <path d="M100 100 L196 100 A96 96 0 0 0 167.9 32.1 Z" fill={`url(#${beam})`} opacity=".7" />
         <line x1="100" y1="100" x2="196" y2="100" stroke="var(--accent)" strokeWidth="1.2" />
       </g>
       {pts.map((p, i) => (
@@ -49,7 +51,7 @@ export function RadarHero({ blips = [], className }: { blips?: Blip[]; className
             animate={{ r: [3, 11, 3], opacity: [0.5, 0, 0.5] }} transition={{ duration: 2.6, repeat: Infinity, delay: i * 0.33 }} />
           <motion.circle cx={p.x} cy={p.y} fill={`var(--${p.t === "flat" ? "flat" : p.t})`} initial={{ r: 0 }} animate={{ r: 3.2 }}
             transition={{ delay: 0.3 + i * 0.08, type: "spring", stiffness: 260, damping: 14 }} />
-          <text x={p.x} y={p.y - 7} textAnchor="middle" className="radar-label">{p.sym}</text>
+          {labels && <text x={p.x} y={p.y - 7} textAnchor="middle" className="radar-label">{p.sym}</text>}
         </g>
       ))}
       <circle cx="100" cy="100" r="3" fill="var(--accent)" />

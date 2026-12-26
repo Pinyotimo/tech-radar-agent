@@ -59,13 +59,16 @@ export default function Home() {
         <HeroOrbs />
         <div className="relative grid gap-6 lg:grid-cols-[1.3fr_1fr]">
           <div className="min-w-0">
+            <div className="float-right -mr-1 -mt-1 ml-3 w-[38%] max-w-[150px] sm:hidden" aria-hidden>
+              <RadarHero labels={false} blips={latest.counters.map((c) => ({ sym: c.sym, score: c.score, chg: c.chg_1d }))} />
+            </div>
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-blue-300"><Sparkles className="size-4" />Latest edition · {fmtLong(latest.date)}</div>
             {latest.brief.length ? (
               <Stagger as="ol" className="mt-4 list-decimal space-y-2.5 pl-5 text-[15.5px] leading-relaxed text-slate-100 marker:font-bold marker:text-blue-300 sm:text-base">
                 {latest.brief.map((b, i) => <StaggerItem as="li" key={i} className="pl-1">{b}</StaggerItem>)}
               </Stagger>
             ) : <p className="mt-4 text-slate-300">The AI briefing was unavailable for this edition. Open it for the data.</p>}
-            <div className="mt-5 flex flex-wrap items-center gap-3">
+            <div className="clear-both mt-5 flex flex-wrap items-center gap-3">
               <Button asChild variant="hero" size="lg" className="group">
                 <Link to={dayUrl}>Open today's digest <ArrowRight className="transition-transform group-hover:translate-x-1" /></Link>
               </Button>
