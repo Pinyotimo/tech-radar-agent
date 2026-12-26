@@ -1,4 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { useOverflow } from "@/hooks/useOverflow";
+import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "motion/react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -39,10 +41,41 @@ export default function Day() {
   const i = dates.indexOf(date);
   const prev = i > 0 ? dates[i - 1] : undefined;
   const next = i >= 0 && i < dates.length - 1 ? dates[i + 1] : undefined;
+  const bar = useOverflow<HTMLDivElement>();
+  const anchor = useRef<HTMLDivElement>(null);
+  const tabsBox = useRef<HTMLDivElement>(null);
   useEffect(() => {
     document.title = `TechWatch Daily · ${fmtDay(date, { day: "numeric", month: "short", year: "numeric" })}`;
     window.scrollTo({ top: 0 });
-  }, [date, tab.id]);
+  }, [date]);
+  // On a tab change: keep the tab bar where it is if the reader had scrolled past it,
+  // so the new section starts right under the sticky bars instead of jumping to the top.
+  useLayoutEffect(() => {
+    const a = anchor.current;
+    if (!a) return;
+    const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 61;
+    const top = a.getBoundingClientRect().top + window.scrollY - headerH;
+    if (window.scrollY > top) window.scrollTo({ top });
+  }, [tab.id]);
+  // Bring the active tab into view inside the sideways-scrolling bar on phones.
+  useEffect(() => {
+    // Scroll only the bar sideways; scrollIntoView would also move the page under the sticky header.
+    const box = bar.ref.current;
+    const el = box?.querySelector<HTMLElement>('[data-state="active"]');
+    if (box && el) box.scrollTo({ left: el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
+  }, [tab.id, bar.ref]);
+  useEffect(() => {
+    const el = tabsBox.current;
+    if (!el) return;
+    const set = () => document.documentElement.style.setProperty("--tabs-h", `${el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      document.documentElement.style.setProperty("--tabs-h", "0px");
+    };
+  }, []);
 
   const go = (id: string) => setParams(id === "overview" ? {} : { tab: id });
   const w = ed.data?.weather;
@@ -59,8 +92,10 @@ export default function Day() {
         </div>
       </div>
       <Tabs value={tab.id} onValueChange={go} activationMode="manual">
-        <div className="no-scrollbar sticky top-[57px] z-20 -mx-4 mb-5 overflow-x-auto border-b border-line bg-app/90 px-4 py-2 backdrop-blur-md sm:-mx-6 sm:px-6">
-          <TabsList aria-label="Sections">
+        <div ref={anchor} />
+        <div ref={tabsBox} className="sticky z-20 -mx-4 mb-5 border-b border-line bg-app/90 backdrop-blur-md sm:-mx-6" style={{ top: "var(--header-h, 61px)" }}>
+          <div ref={bar.ref} className={cn("no-scrollbar relative overflow-x-auto px-4 py-2 sm:px-6", bar.left && "fade-l", bar.right && "fade-r")}>
+          <TabsList aria-label="Sections" className="w-max">
             {TABS.map(({ id, label, I }) => (
               <TabsTrigger key={id} value={id}>
                 {tab.id === id && (
@@ -72,6 +107,7 @@ export default function Day() {
               </TabsTrigger>
             ))}
           </TabsList>
+          </div>
         </div>
         {ed.loading && <Loading />}
         {ed.error && (
@@ -83,8 +119,8 @@ export default function Day() {
         {ed.data && (
           <TabsContent value={tab.id} forceMount>
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={`${date}-${tab.id}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.28, ease: EASE }}>
+              <motion.div key={`${date}-${tab.id}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6, transition: { duration: 0.12 } }}
+                transition={{ duration: 0.25, ease: EASE }}>
                 <tab.C ed={ed.data} />
               </motion.div>
             </AnimatePresence>

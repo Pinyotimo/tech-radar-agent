@@ -1,3 +1,4 @@
+import ScrollTable from "../components/ScrollTable";
 import { CalendarRange, PiggyBank } from "lucide-react";
 import type { Edition, Fund } from "../lib/types";
 import { isNum } from "../lib/format";
@@ -46,7 +47,7 @@ export default function Money({ ed }: { ed: Edition }) {
       ) : <Empty>MMF yields were unavailable for this edition.</Empty>}
       <Card title="Dividend & book closure calendar" icon={<CalendarRange />}>
         {ca.upcoming.length ? (
-          <div className="scroll-x">
+          <ScrollTable card={false}>
             <table className="data">
               <thead><tr><th>Company</th><th>Type</th><th className="num">DPS</th><th>Book closure</th><th>Payment</th></tr></thead>
               <tbody>
@@ -60,7 +61,7 @@ export default function Money({ ed }: { ed: Edition }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollTable>
         ) : <Empty>No upcoming book closures were found in the collected calendars.</Empty>}
         {ca.recent.length > 0 && (
           <p className="mt-3 text-xs text-muted">Recently closed: {ca.recent.map((r) => `${r.ticker || r.company} (${r.closure})`).join(" · ")}</p>

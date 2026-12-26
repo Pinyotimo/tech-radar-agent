@@ -72,8 +72,8 @@ export default function Home() {
               <span className="flex items-center gap-2 text-xs text-slate-400"><Chip kind="ai">AI analysis</Chip>by {latest.model || "the AI model"}</span>
             </div>
           </div>
-          <div className="min-w-0">
-            <div className="mx-auto mb-3 hidden w-full max-w-[260px] sm:block">
+          <div className="min-w-0 md:grid md:grid-cols-[minmax(0,220px)_1fr] md:items-center md:gap-5 lg:block">
+            <div className="mx-auto mb-3 hidden w-full max-w-[260px] sm:block md:mb-0 lg:mb-3">
               <RadarHero blips={latest.counters.map((c) => ({ sym: c.sym, score: c.score, chg: c.chg_1d }))} />
             </div>
             <Stagger className="grid grid-cols-2 content-start gap-2.5">

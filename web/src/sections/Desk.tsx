@@ -9,11 +9,36 @@ import { Card, Change, Chip, Empty, Kpi, Out, Provenance, SectionTitle, SignalCh
 import FanChart, { FanKey } from "../charts/FanChart";
 import SignalBars, { ScoreMeter } from "../charts/SignalBars";
 import { Gauge, RangeBar, SplitBar, ToneChip } from "../charts/Bits";
+import ScrollTable from "../components/ScrollTable";
 
 export function DeskTable({ counters, compact = false }: { counters: Counter[]; compact?: boolean }) {
   const span = Math.max(1, ...counters.filter((c) => c.fc).map((c) => Math.max(Math.abs(c.fc!.low_pct), Math.abs(c.fc!.high_pct)))) * 1.05;
   return (
-    <div className="card scroll-x">
+    <>
+    <div className="grid gap-2.5 sm:grid-cols-2 md:hidden">
+      {counters.map((c) => (
+        <Link key={c.sym} to={`?tab=desk&sym=${c.sym}`} className="card flex min-w-0 flex-col gap-2 p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex min-w-0 items-center gap-2"><span className="tick">{c.sym}</span><span className="truncate text-sm text-muted">{c.name}</span></span>
+            {isNum(c.price) && <Change v={c.ind.chg_1d} />}
+          </div>
+          {isNum(c.price) ? (
+            <>
+              <div className="flex items-baseline justify-between gap-2">
+                <b className="tabular font-mono text-lg">KES {num(c.price)}</b>
+                <SignalChip score={c.signal?.score} label={c.signal?.label} />
+              </div>
+              <div>
+                <div className="mb-1 flex justify-between text-[11px] text-muted"><span>5-day estimate · 80% range</span><span>Odds up {isNum(c.fc?.p_up) ? `${c.fc!.p_up!.toFixed(0)}%` : "n/a"}</span></div>
+                <RangeBar lo={c.fc?.low_pct} hi={c.fc?.high_pct} mid={c.fc?.exp_pct} span={span} />
+              </div>
+              {!compact && <div className="flex gap-3 font-mono text-[11.5px] text-muted"><span>20D {pct(c.ind.chg_20d)}</span><span>RSI {isNum(c.ind.rsi14) ? c.ind.rsi14.toFixed(0) : "n/a"}</span></div>}
+            </>
+          ) : <span className="text-sm text-muted">No price this run</span>}
+        </Link>
+      ))}
+    </div>
+    <ScrollTable className="hidden md:block">
       <table className="data">
         <thead>
           <tr>
@@ -45,7 +70,8 @@ export function DeskTable({ counters, compact = false }: { counters: Counter[]; 
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollTable>
+    </>
   );
 }
 
@@ -150,7 +176,7 @@ function Corr({ syms = [], matrix = [] }: { syms?: string[]; matrix?: (number | 
   if (syms.length < 2) return null;
   return (
     <Card title="How the counters move together" icon={<Grid3x3 />}>
-      <div className="scroll-x">
+      <ScrollTable card={false}>
         <table className="font-mono text-xs">
           <thead><tr><th /> {syms.map((s) => <th key={s} className="px-2 py-1.5 text-muted">{s}</th>)}</tr></thead>
           <tbody>
@@ -170,7 +196,7 @@ function Corr({ syms = [], matrix = [] }: { syms?: string[]; matrix?: (number | 
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollTable>
       <p className="mt-2 text-xs text-muted">Correlation of daily changes: +1 means they tend to move together, 0 means no link. Counters that move together add less diversification.</p>
     </Card>
   );

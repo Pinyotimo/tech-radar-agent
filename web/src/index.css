@@ -138,6 +138,7 @@
 @utility text-accent { color: var(--accent); }
 
 html { scroll-padding-top: 130px; }
+html { scroll-padding-top: calc(var(--header-h, 61px) + var(--tabs-h, 0px) + 12px); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   transition: background-color .2s ease;
@@ -186,6 +187,10 @@ h1, h2, h3, .font-display { font-family: var(--font-display); }
 .scroll-x { overflow-x: auto; scrollbar-width: thin; }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+.fade-l { mask-image: linear-gradient(90deg, transparent, #000 28px); }
+.fade-r { mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
+.fade-l.fade-r { mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 36px), transparent); }
+@media (hover: none) { .card-hover:hover, a.card:hover { box-shadow: none; } }
 
 table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 table.data th {
@@ -193,7 +198,18 @@ table.data th {
   background: var(--surface-2); padding: 9px 12px; white-space: nowrap;
 }
 table.data td { padding: 9px 12px; border-top: 1px solid var(--border); vertical-align: middle; }
-table.data .num { text-align: right; font-variant-numeric: tabular-nums; }
+table.data .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Pin the first column while a wide table scrolls sideways on phones and tablets */
+table.data th:first-child, table.data td:first-child { position: sticky; left: 0; z-index: 1; }
+table.data td:first-child { background: var(--surface); }
+table.data th:first-child { background: var(--surface-2); }
+table.data td:first-child::after, table.data th:first-child::after {
+  content: ""; position: absolute; top: 0; right: -1px; bottom: 0; width: 1px; background: var(--border);
+}
+@media (max-width: 639px) {
+  table.data { font-size: 13px; }
+  table.data th, table.data td { padding: 8px 10px; }
+}
 
 /* Recharts tooltip in both themes */
 .recharts-tooltip-wrapper .tw-tip {

@@ -1,3 +1,4 @@
+import ScrollTable from "../components/ScrollTable";
 import { useState } from "react";
 import { Activity, BarChart3, CalendarClock, CandlestickChart, Landmark, Sparkles } from "lucide-react";
 import type { Edition } from "../lib/types";
@@ -28,7 +29,7 @@ function Global({ ed }: { ed: Edition }) {
         </div>
         <PriceVolume ohlc={cur.ohlc || []} sym={cur.sym} />
       </Card>
-      <div className="card scroll-x">
+      <ScrollTable>
         <table className="data">
           <thead><tr><th>Stock</th><th className="num">Last</th><th className="num">1D</th><th className="num">30D</th><th className="num">Volume</th><th>Trend</th></tr></thead>
           <tbody>
@@ -44,7 +45,7 @@ function Global({ ed }: { ed: Edition }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollTable>
       <Card title="Daily market analysis" icon={<Sparkles />} right={<Chip kind="ai">AI analysis</Chip>}>
         {ed.market_take.length ? <ul className="list-disc space-y-1.5 pl-5 text-sm text-ink-2">{ed.market_take.map((t, i) => <li key={i}>{t}</li>)}</ul> : <p className="text-sm text-muted">AI commentary unavailable for this edition.</p>}
         <p className="mt-2 text-xs text-muted">Interpretation only. Where headlines do not explain a move, the cause is unknown. Not investment advice.</p>
@@ -65,7 +66,7 @@ export default function Markets({ ed }: { ed: Edition }) {
     <div className="space-y-6">
       <SectionTitle title="Markets" sub="Your NSE watchlist, breadth and movers across the exchange, plus global tech stocks." icon={<Landmark />} />
       {ed.nse.length ? (
-        <div className="card scroll-x">
+        <ScrollTable>
           <table className="data">
             <thead><tr><th>Watchlist</th><th className="num">Last close</th><th className="num">Change</th><th className="num">Volume</th><th>History</th></tr></thead>
             <tbody>
@@ -84,7 +85,7 @@ export default function Markets({ ed }: { ed: Edition }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollTable>
       ) : <Empty>The NSE watchlist is empty for this edition.</Empty>}
       {mk.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2">
@@ -98,7 +99,7 @@ export default function Markets({ ed }: { ed: Edition }) {
       )}
       {wk.movers && wk.movers.length > 0 && (
         <Card title="Best and worst of the week" icon={<CalendarClock />} right={<span className="text-xs text-muted">as of {wk.as_of}{wk.stale ? " (cached)" : ""}</span>}>
-          <div className="scroll-x">
+          <ScrollTable card={false}>
             <table className="data">
               <thead><tr><th>Counter</th><th className="num">Last</th><th className="num">1 week</th><th className="num">1 month</th></tr></thead>
               <tbody>
@@ -112,7 +113,7 @@ export default function Markets({ ed }: { ed: Edition }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollTable>
         </Card>
       )}
       <Provenance>{ed.meta.nse_source || "NSE end-of-day table"} · end-of-day closes, not live · watchlist history stored since 10 Nov 2026</Provenance>
