@@ -1,8 +1,14 @@
 {
  "date": "2026-12-26",
  "weekday": "Saturday",
- "generated": "2026-12-26T18:50+03:00",
- "brief": [],
+ "generated": "2026-12-26T18:33+03:00",
+ "brief": [
+  "NVDA, MSFT, GOOGL lead US tech gains; NVDA up 0.72%, MSFT 1.40%, GOOGL 1.21%, AAPL 0.95%, AMZN 0.35%, META 0.91%.",
+  "NSE movers: COOP +0.81%, SBIC -0.91%, EABL +0.28%, BKG -2.79%, EGAD +2.00%, QMRT +1.07%.",
+  "Oak Multi Asset yields 16.70%, Mansa\u2011X 22.16%, Arvocap 10.58%, Etica 10.25%; consider reallocating cash.",
+  "First Deploy Nairobi event on 2027\u201101\u201109; register early to network with local devs and investors.",
+  "Coinbase confirms $80M Christmas Day exploit; Kali Linux 2026.4 drops 5 new tools\u2014review security posture now."
+ ],
  "headlines": [
   {
    "title": "Coinbase confirms Christmas Day exploit after $80 million in crypto withdrawals",
@@ -17,29 +23,29 @@
    "desk": "Tech Giants"
   },
   {
-   "title": "Kali Linux 2026.4 released with 5 new tools, GNOME 51",
-   "url": "https://www.bleepingcomputer.com/news/security/kali-linux-20264-released-with-5-new-tools-gnome-51/",
-   "source": "BleepingComputer",
-   "desk": "Cybersecurity"
-  },
-  {
    "title": "Best of 2026: Microsoft Confirms Copilot \u2018Super App\u2019 Is Coming This Year \u2014 and It\u2019s About More Than Convenience",
    "url": "https://devops.com/best-of-2026-microsoft-confirms-copilot-super-app-is-coming-this-year-and-its-about-more-than-convenience",
    "source": "devops.com",
    "desk": "DevOps & Cloud"
   },
   {
-   "title": "One company says Congress just gave it a green light for deep-sea mining",
-   "url": "https://www.theverge.com/report/1062338/deep-sea-mining-battery-minerals-tmc-trump-baaja-permit",
-   "source": "The Verge",
-   "desk": "Tech Giants"
+   "title": "Nexi Breach Exposes Card Data From About 42,000 Transactions, Including Some CVVs",
+   "url": "https://thehackernews.com/2026/12/nexi-breach-exposes-card-data-from.html",
+   "source": "The Hacker News",
+   "desk": "Cybersecurity"
+  },
+  {
+   "title": "WebRTC Skimmer May Have Stolen 32,000+ Supr\u00e9 Customers\u2019 Credit Card Data",
+   "url": "https://thehackernews.com/2026/12/webrtc-skimmer-may-have-stolen-32000.html",
+   "source": "The Hacker News",
+   "desk": "Cybersecurity"
   }
  ],
  "stories": 29,
  "events_week": 0,
  "mood": {
-  "index": 55,
-  "label": "Mixed"
+  "index": 60,
+  "label": "Upbeat"
  },
  "counters": [
   {
