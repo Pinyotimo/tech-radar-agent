@@ -1096,12 +1096,19 @@ def s_settings(ctx, P):
             '<button class="btn" type="button" data-theme-toggle>Switch theme</button>'
             '<a class="btn ghost" href="#brief">Back to briefing</a>'
             '</div>')
+    if ctx.get("public"):
+        # Website edition: no alert rules or buttons, just sources and how to read the page.
+        body = body[body.index('<div class="card" id="sources">'):body.index('<div class="settings-actions">')]
+        return section(13, "settings", "info", "Sources & Method",
+                       "Where each number comes from, which sources answered this run, and how to read the page.",
+                       body, "var(--blue)")
     return section(13, "settings", "settings", "Settings",
                    "Alert rules, run metadata, data-source health and how to read this report.",
                    body, "var(--blue)")
 
 
-NAV_PRIMARY = [("brief", "sparkles", "Overview"), ("news", "newspaper", "Technology News"),
+NAV_PRIMARY = [("brief", "sparkles", "Overview"), ("desk", "chart-line", "Investor Desk"),
+               ("news", "newspaper", "Technology News"),
                ("aidev", "cpu", "Developer Intelligence"), ("events", "map-pinned", "Nairobi Events"),
                ("nse", "landmark", "NSE Markets"), ("stocks", "candlestick-chart", "Global Stocks"),
                ("mmf", "piggy-bank", "MMFs & Investments"), ("reddit", "messages-square", "Reddit & Community"),
@@ -1111,12 +1118,31 @@ NAV_MORE = [("hacks", "trophy", "Hackathons"), ("global", "globe", "Global Techn
             ("dividends", "calendar-range", "Dividend & Book Closure")]
 
 
-def nav_html():
+def nav_html(public=False):
     def group(items, label):
         links = "".join(f'<a href="#{sid}" data-nav="{sid}">{icon(ic)}<span>{e(t)}</span></a>'
                         for sid, ic, t in items)
         return f'<div class="side-group"><div class="side-label">{e(label)}</div>{links}</div>'
-    return group(NAV_PRIMARY, "Primary") + group(NAV_MORE, "More")
+    prim = NAV_PRIMARY
+    if public:
+        prim = [(sid, "info", "Sources & Method") if sid == "settings" else (sid, ic, t) for sid, ic, t in prim]
+    return group(prim, "Primary") + group(NAV_MORE, "More")
+
+
+PRIVATE_LINE = re.compile(r"\b(github|commits?|repos?|repositor(y|ies)|portfolio|holdings?)\b", re.I)
+
+
+def public_ctx(ctx):
+    """Copy of ctx that is safe to publish: no GitHub activity, no holdings, no alert keywords."""
+    pub = dict(ctx)
+    pub["public"] = True
+    pub["gh"] = None
+    pub["keywords"] = []
+    pub["brief"] = "\n".join(l for l in (ctx.get("brief") or "").splitlines() if not PRIVATE_LINE.search(l))
+    pub["status"] = [s for s in ctx.get("status") or [] if s.get("name") != "GitHub"]
+    if ctx.get("desk"):
+        pub["desk"] = {k: v for k, v in ctx["desk"].items() if k != "portfolio"}
+    return pub
 
 
 def ticker_tape(ctx):
@@ -1144,24 +1170,48 @@ def weather_chip(ctx):
 
 
 # ------------------------------------------------------------------ PAGE
-def render_dashboard(ctx):
+def _renumber(html):
+    n = iter(range(1, 100))
+    return re.sub(r'<div class="sec-num">\d+</div>', lambda m: f'<div class="sec-num">{next(n):02d}</div>', html)
+
+
+def site_bar(ctx):
+    """Website edition: links back to the archive and to the editions either side (filled by JS)."""
+    d = ctx["now"].strftime("%Y-%m-%d")
+    return (f'<nav class="sitebar" data-date="{d}" aria-label="Editions">'
+            f'<a href="../../" class="sb-home">{icon("archive")}<span>All editions</span></a>'
+            f'<span class="sb-mid"><a class="sb-prev" hidden>{icon("chevron-left")}<span></span></a>'
+            f'<b>{e(ctx["now"].strftime("%A %d %B %Y"))}</b>'
+            f'<a class="sb-next" hidden><span></span>{icon("chevron-right")}</a></span>'
+            f'<a href="../../latest/" class="sb-latest">{icon("zap")}<span>Latest</span></a></nav>')
+
+
+def render_dashboard(ctx, public=False):
+    """public=True renders the website edition: private data removed, archive navigation added."""
+    import report_desk
+    if public:
+        ctx = public_ctx(ctx)
     P = prepare(ctx)
     now = ctx["now"]
-    secs = [s_exec(ctx, P), s_top_news(ctx, P), s_ai_dev(ctx, P), s_events(ctx, P), s_hacks(ctx, P),
-                s_global_events(ctx, P), s_stocks(ctx, P), s_nse(ctx, P), s_dividends(ctx, P), s_mmf(ctx, P),
-                s_reddit(ctx, P), s_ops(ctx, P), s_settings(ctx, P)]
-    nav = nav_html()
-    return f"""<!doctype html>
+    secs = [s_exec(ctx, P), report_desk.s_desk(ctx, P), s_top_news(ctx, P), s_ai_dev(ctx, P), s_events(ctx, P),
+            s_hacks(ctx, P), s_global_events(ctx, P), s_stocks(ctx, P), s_nse(ctx, P), s_dividends(ctx, P),
+            s_mmf(ctx, P), s_reddit(ctx, P), s_ops(ctx, P), s_settings(ctx, P)]
+    nav = nav_html(public)
+    css = CSS + report_desk.CSS + SITE_CSS
+    robots = '<meta name="robots" content="noindex">' if public else ""
+    bar = site_bar(ctx) if public else ""
+    sitejs = SITE_JS if public else ""
+    return _renumber(f"""<!doctype html>
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TechWatch Terminal · {e(now.strftime('%d %b %Y'))}</title>
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#142238">
+<meta name="theme-color" content="#142238">{robots}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script>(function(){{var t=localStorage.getItem('tw-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}})();</script>
-<style>{CSS}</style>
+<style>{css}</style>
 </head>
 <body>
 <a class="skip" href="#brief">Skip to briefing</a>
@@ -1170,7 +1220,7 @@ def render_dashboard(ctx):
   <div class="top-mid"><span class="live"><i></i>{e(now.strftime('%a %d %b %Y · %H:%M EAT'))}</span>{weather_chip(ctx)}</div>
   <button class="theme" id="theme" aria-label="Toggle light or dark theme">{icon("moon", "i-dark")}{icon("sun", "i-light")}</button>
 </header>
-{ticker_tape(ctx)}
+{ticker_tape(ctx)}{bar}
 <div class="shell">
   <nav class="side" aria-label="Sections">{nav}</nav>
   <main>{''.join(secs)}
@@ -1179,8 +1229,8 @@ def render_dashboard(ctx):
 </div>
 <div id="tip" role="tooltip" hidden></div>
 <script src="https://unpkg.com/lucide@latest"></script>
-<script>{JS}</script>
-</body></html>"""
+<script>{JS}</script>{sitejs}
+</body></html>""")
 
 
 # ------------------------------------------------------------------ EMAIL (inline styles only)
@@ -1552,6 +1602,28 @@ box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:280px;border:1px solid #334155}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 @media print{.top,.tape,.side,.chips,.theme,.tg{display:none}.shell{display:block}.news,.event,.card{break-inside:avoid;box-shadow:none}}
 """
+
+SITE_CSS = r"""
+.sitebar{display:flex;align-items:center;gap:12px;justify-content:space-between;
+padding:8px 22px;background:var(--surface);border-bottom:1px solid var(--border);font-size:13.5px}
+.sitebar a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink-2);font-weight:600;padding:5px 10px;border-radius:8px}
+.sitebar a:hover{background:var(--surface-2);color:var(--ink)}
+.sb-mid{display:flex;align-items:center;gap:6px}.sb-mid b{font-family:var(--font-display);padding:0 6px}
+@media (max-width:720px){.sitebar span span,.sb-home span,.sb-latest span{display:none}.sitebar{padding:6px 10px}}
+"""
+
+SITE_JS = r"""<script>
+(function(){
+  var bar=document.querySelector('.sitebar');if(!bar||!window.fetch)return;
+  var d=bar.dataset.date;
+  fetch('../../archive.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(a){
+    var ds=(a.editions||[]).map(function(x){return x.date;}).sort();var i=ds.indexOf(d);if(i<0)return;
+    function set(cls,day){var el=bar.querySelector(cls);if(!day)return;el.href='../'+day+'/';
+      el.querySelector('span').textContent=new Date(day+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});el.hidden=false;}
+    set('.sb-prev',ds[i-1]);set('.sb-next',ds[i+1]);
+  }).catch(function(){});
+})();
+</script>"""
 
 JS = r"""
 (function(){

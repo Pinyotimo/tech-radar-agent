@@ -36,7 +36,11 @@ jobs:
           PORTFOLIO_JSON: ${{ !inputs.dry_run && secrets.PORTFOLIO_JSON || '' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-      # Preview runs only: the repo is public, so normal runs never publish the report.
+      # Preview runs only: builds a one-day copy of the website next to the PDF.
+      - name: Build website preview
+        if: ${{ inputs.dry_run }}
+        run: |
+          if [ -f output/edition/meta.json ]; then python site_build.py output/edition output/site-preview; fi
       - name: Upload preview
         if: ${{ inputs.dry_run }}
         uses: actions/upload-artifact@v4
@@ -45,7 +49,32 @@ jobs:
           path: |
             output/*.pdf
             output/techwatch-*.html
+            output/site-preview/
           retention-days: 3
+          include-hidden-files: true
+      # Website: adds today's public edition to the gh-pages branch, which GitHub Pages serves.
+      # Off until the SITE_PUBLISH repository variable is set to "true" (the repo is public, so
+      # anything on gh-pages can be read). The edition never contains GitHub activity, holdings
+      # (PORTFOLIO_JSON) or alert keywords.
+      - name: Publish website
+        if: ${{ !inputs.dry_run && vars.SITE_PUBLISH == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f output/edition/meta.json ] || { echo "no website edition this run"; exit 0; }
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$url" gh-pages >/dev/null; then
+            git clone --quiet --depth 1 --branch gh-pages "$url" site-out
+          else
+            mkdir site-out && git -C site-out init --quiet -b gh-pages && git -C site-out remote add origin "$url"
+          fi
+          python site_build.py output/edition site-out
+          cd site-out
+          git config user.name "tech-radar-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit --quiet -m "site: edition $(date +%F)"
+          git push --quiet origin gh-pages
       - name: Persist data
         if: ${{ !inputs.dry_run }}
         run: |
