@@ -1,39 +1,53 @@
 import type { ReactNode } from "react";
 import { ArrowUpRight, Database, Inbox } from "lucide-react";
+import { motion } from "motion/react";
 import { isNum, pct, signalTone, tone } from "../lib/format";
+import { cn } from "@/lib/utils";
+import { Card as UICard, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tip } from "@/components/ui/tooltip";
+import { Reveal } from "./motion";
+import { SectionArt } from "./graphics";
 
-export function Card({ children, className = "", title, icon, right }: { children: ReactNode; className?: string; title?: ReactNode; icon?: ReactNode; right?: ReactNode }) {
-  return (
-    <div className={`card p-4 sm:p-5 min-w-0 ${className}`}>
+export function Card({ children, className = "", title, icon, right, reveal = true }: { children: ReactNode; className?: string; title?: ReactNode; icon?: ReactNode; right?: ReactNode; reveal?: boolean }) {
+  const body = (
+    <UICard className={cn("p-4 sm:p-5", !reveal && className)}>
       {title && (
         <div className="mb-3 flex items-center justify-between gap-3">
-          <h3 className="flex items-center gap-2 text-[15px] font-bold text-ink">
+          <CardTitle>
             {icon && <span className="text-accent [&>svg]:size-4">{icon}</span>}
             {title}
-          </h3>
+          </CardTitle>
           {right}
         </div>
       )}
       {children}
-    </div>
+    </UICard>
   );
+  return reveal ? <Reveal className={cn("min-w-0 [&>.card]:h-full", className)}>{body}</Reveal> : body;
 }
 
 export function SectionTitle({ title, sub, icon }: { title: string; sub?: string; icon?: ReactNode }) {
   return (
-    <div className="mb-4 flex items-start gap-3 border-b border-line pb-3">
-      {icon && <div className="grid size-10 flex-none place-items-center rounded-xl bg-surface-2 text-accent [&>svg]:size-5">{icon}</div>}
-      <div className="min-w-0">
+    <div className="relative mb-4 flex items-start gap-3 overflow-hidden border-b border-line pb-3">
+      {icon && (
+        <motion.div initial={{ scale: 0.6, rotate: -12, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 16 }}
+          className="logo-grad grid size-10 flex-none place-items-center rounded-xl text-white shadow-lg [&>svg]:size-5">{icon}</motion.div>
+      )}
+      <div className="relative z-10 min-w-0">
         <h2 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">{title}</h2>
         {sub && <p className="mt-0.5 text-sm text-muted">{sub}</p>}
       </div>
+      <SectionArt className="hidden sm:block" />
     </div>
   );
 }
 
-export const Chip = ({ children, kind = "", title }: { children: ReactNode; kind?: string; title?: string }) => (
-  <span className={`chip ${kind}`} title={title}>{children}</span>
-);
+const KIND = { up: "up", down: "down", amber: "warn", ai: "ai", blue: "info" } as const;
+export const Chip = ({ children, kind = "", title }: { children: ReactNode; kind?: string; title?: string }) => {
+  const b = <Badge variant={KIND[kind as keyof typeof KIND] ?? "default"} className={kind && !(kind in KIND) ? kind : undefined}>{children}</Badge>;
+  return title ? <Tip label={title}><span tabIndex={0} className="inline-flex rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]">{b}</span></Tip> : b;
+};
 
 export const Change = ({ v, digits = 2 }: { v?: number | null; digits?: number }) => (
   <span className={`chip tabular font-mono ${tone(v) === "flat" ? "" : tone(v)}`}>{pct(v, digits)}</span>
@@ -44,10 +58,10 @@ export const SignalChip = ({ score, label }: { score?: number | null; label?: st
 
 export function Empty({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-center gap-2.5 rounded-2xl border border-dashed border-line bg-surface p-4 text-sm text-muted">
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-2.5 rounded-2xl border border-dashed border-line bg-surface p-4 text-sm text-muted">
       <Inbox className="size-4 flex-none" />
       <span>{children}</span>
-    </div>
+    </motion.div>
   );
 }
 
