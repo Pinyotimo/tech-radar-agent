@@ -1,47 +1,45 @@
 {
  "date": "2026-12-26",
  "weekday": "Saturday",
- "generated": "2026-12-26T14:54+03:00",
+ "generated": "2026-12-26T18:16+03:00",
  "brief": [
-  "NVDA, MSFT, GOOGL lead US big tech gains; Nairobi NSE sees COOP +0.81%, SBIC -0.91%, EABL +0.28%, BKG -2.79%, EGAD +2.00%, QMRT +1.07%.",
-  "Oak Multi Asset yields 16.70%, Mansa\u2011X 22.16%; Arvocap 10.58%, Etica 10.25%\u2014best for short\u2011term liquidity.",
-  "Cyberalert: Nexi breach exposed 42,000 card transactions; WebRTC skimmer stole 32,000+ Supr\u00e9 cards; INTERPOL seized $142\u202fM in fraud.",
-  "DevOps highlight: Atlassian AI\u2011powered Jira now supports agentic engineering workflows; IBM Bob elevates AI coding assistants.",
-  "Attend First Deploy Nairobi on 2027\u201101\u201109 to network with local innovators and discuss post\u2011quantum Cloudflare encryption."
+  "NVDA up 0.72%, MSFT 1.40%, GOOGL 1.21% dominate US tech; Nairobi\u2019s COOP +0.81% and EGAD +2.00% lead NSE gains.",
+  "Kali Linux 2026.4 release adds 5 new tools; Nexi breach exposed 42,000 card transactions\u2014review security posture immediately.",
+  "Attend \u201cFirst Deploy Nairobi\u201d on 2027\u201101\u201109 to network with local innovators and explore emerging AI\u2011powered DevOps solutions."
  ],
  "headlines": [
+  {
+   "title": "The 18 top ag, food, energy, and clean tech startups from Disrupt Startup Battlefield",
+   "url": "https://techcrunch.com/2026/12/26/the-18-top-ag-food-energy-and-clean-tech-startups-from-disrupt-startup-battlefield/",
+   "source": "TechCrunch",
+   "desk": "Tech Giants"
+  },
+  {
+   "title": "Best of 2026: Microsoft Confirms Copilot \u2018Super App\u2019 Is Coming This Year \u2014 and It\u2019s About More Than Convenience",
+   "url": "https://devops.com/best-of-2026-microsoft-confirms-copilot-super-app-is-coming-this-year-and-its-about-more-than-convenience",
+   "source": "devops.com",
+   "desk": "DevOps & Cloud"
+  },
+  {
+   "title": "Nexi Breach Exposes Card Data From About 42,000 Transactions, Including Some CVVs",
+   "url": "https://thehackernews.com/2026/12/nexi-breach-exposes-card-data-from.html",
+   "source": "The Hacker News",
+   "desk": "Cybersecurity"
+  },
+  {
+   "title": "WebRTC Skimmer May Have Stolen 32,000+ Supr\u00e9 Customers\u2019 Credit Card Data",
+   "url": "https://thehackernews.com/2026/12/webrtc-skimmer-may-have-stolen-32000.html",
+   "source": "The Hacker News",
+   "desk": "Cybersecurity"
+  },
   {
    "title": "A look back at the European unicorns of 2026",
    "url": "https://techcrunch.com/2026/12/25/meet-the-new-european-unicorns-of-2026/",
    "source": "TechCrunch",
    "desk": "Tech Giants"
-  },
-  {
-   "title": "INTERPOL-Led Cyber Fraud Operation Seizes $142 Million, Identifies 5,760 Suspects",
-   "url": "https://thehackernews.com/2026/12/interpol-led-cyber-fraud-operation.html",
-   "source": "The Hacker News",
-   "desk": "Cybersecurity"
-  },
-  {
-   "title": "Best of 2026: Atlassian Extends AI Reach of Jira Into Agentic Engineering Workflows",
-   "url": "https://devops.com/best-of-2026-atlassian-extends-ai-reach-of-jira-into-agentic-engineering-workflows",
-   "source": "devops.com",
-   "desk": "DevOps & Cloud"
-  },
-  {
-   "title": "Google finds year-old Anacron backdoor affecting Debian, Ubuntu, Kali Linux",
-   "url": "https://www.bleepingcomputer.com/news/security/google-finds-year-old-anacron-backdoor-affecting-debian-ubuntu-kali-linux/",
-   "source": "BleepingComputer",
-   "desk": "Cybersecurity"
-  },
-  {
-   "title": "Best of 2026: IBM Bob Takes AI Coding Assistants to the Next Level",
-   "url": "https://devops.com/best-of-2026-ibm-bob-takes-ai-coding-assistants-to-the-next-level",
-   "source": "devops.com",
-   "desk": "DevOps & Cloud"
   }
  ],
- "stories": 30,
+ "stories": 29,
  "events_week": 0,
  "mood": {
   "index": 59,
@@ -52,7 +50,7 @@
    "sym": "COOP",
    "name": "Co-op Bank",
    "price": 37.25,
-   "chg_1d": -1.9736842105263164,
+   "chg_1d": 0.8119,
    "score": 5,
    "label": "Neutral",
    "exp_pct": -0.17001815259263253,
@@ -64,7 +62,7 @@
    "sym": "SBIC",
    "name": "Stanbic Holdings",
    "price": 271.5,
-   "chg_1d": -0.18382352941176405,
+   "chg_1d": -0.9124,
    "score": 21,
    "label": "Neutral",
    "exp_pct": -0.1016562718734404,
@@ -76,7 +74,7 @@
    "sym": "EABL",
    "name": "EABL",
    "price": 272.0,
-   "chg_1d": -0.910746812386154,
+   "chg_1d": 0.2765,
    "score": -40,
    "label": "Negative",
    "exp_pct": 0.0034648504595891083,
@@ -88,7 +86,7 @@
    "sym": "BKG",
    "name": "BK Group",
    "price": 61.0,
-   "chg_1d": -1.2145748987854255,
+   "chg_1d": -2.7888,
    "score": -6,
    "label": "Neutral",
    "exp_pct": 0.08811475409835623,
@@ -100,7 +98,7 @@
    "sym": "EGAD",
    "name": "Eaagads",
    "price": 28.0,
-   "chg_1d": 5.660377358490565,
+   "chg_1d": 2.0036,
    "score": 7,
    "label": "Neutral",
    "exp_pct": -0.29011105188221364,
@@ -112,7 +110,7 @@
    "sym": "QMRT",
    "name": "Quickmart",
    "price": 7.56,
-   "chg_1d": 0.8000000000000007,
+   "chg_1d": 1.0695,
    "score": -9,
    "label": "Neutral",
    "exp_pct": -0.39458132396905654,
