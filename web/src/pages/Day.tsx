@@ -1,4 +1,8 @@
 import { useEffect } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { EASE } from "../components/motion";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { CalendarDays, ChevronLeft, ChevronRight, CloudSun, Gauge, Info, Landmark, MessagesSquare, Newspaper, PiggyBank, Sparkles } from "lucide-react";
 import { useArchive, useEdition } from "../lib/data";
@@ -46,30 +50,47 @@ export default function Day() {
     <Layout updated={ed.data ? new Date(ed.data.meta.generated).toLocaleString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" }) + " EAT" : undefined}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{fmtLong(date)}</h1>
+          <motion.h1 initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4, ease: EASE }} className="text-2xl font-extrabold tracking-tight sm:text-3xl">{fmtLong(date)}</motion.h1>
           {w && <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted"><CloudSun className="size-4" />Nairobi {Math.round(w.temp ?? 0)}°C {w.cond} · H{Math.round(w.hi ?? 0)}° L{Math.round(w.lo ?? 0)}° · {w.rain}% rain</p>}
         </div>
         <div className="flex items-center gap-1.5">
-          {prev ? <Link to={`/day/${prev}${tab.id !== "overview" ? `?tab=${tab.id}` : ""}`} className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-line bg-surface px-3 text-sm font-semibold hover:bg-surface-2"><ChevronLeft className="size-4" />{fmtDay(prev)}</Link> : null}
-          {next ? <Link to={`/day/${next}${tab.id !== "overview" ? `?tab=${tab.id}` : ""}`} className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-line bg-surface px-3 text-sm font-semibold hover:bg-surface-2">{fmtDay(next)}<ChevronRight className="size-4" /></Link> : null}
+          {prev ? <Button asChild variant="outline" size="sm"><Link to={`/day/${prev}${tab.id !== "overview" ? `?tab=${tab.id}` : ""}`}><ChevronLeft />{fmtDay(prev)}</Link></Button> : null}
+          {next ? <Button asChild variant="outline" size="sm"><Link to={`/day/${next}${tab.id !== "overview" ? `?tab=${tab.id}` : ""}`}>{fmtDay(next)}<ChevronRight /></Link></Button> : null}
         </div>
       </div>
-      <nav className="no-scrollbar sticky top-[57px] z-20 -mx-4 mb-5 flex gap-1 overflow-x-auto border-b border-line bg-app/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6" aria-label="Sections">
-        {TABS.map(({ id, label, I }) => (
-          <button key={id} onClick={() => go(id)} aria-current={tab.id === id ? "page" : undefined}
-            className={`flex min-h-10 flex-none items-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition ${tab.id === id ? "bg-surface text-ink shadow ring-1 ring-[var(--border)]" : "text-muted hover:bg-surface-2 hover:text-ink"}`}>
-            <I className={`size-4 ${tab.id === id ? "text-accent" : ""}`} />{label}
-          </button>
-        ))}
-      </nav>
-      {ed.loading && <Loading />}
-      {ed.error && (
-        <Card>
-          <h2 className="text-lg font-bold">There is no edition for this date.</h2>
-          <p className="mt-1 text-sm text-muted">It may be a day the run did not publish. <Link to="/" className="font-semibold text-accent">Back to all editions</Link></p>
-        </Card>
-      )}
-      {ed.data && <tab.C ed={ed.data} />}
+      <Tabs value={tab.id} onValueChange={go} activationMode="manual">
+        <div className="no-scrollbar sticky top-[57px] z-20 -mx-4 mb-5 overflow-x-auto border-b border-line bg-app/90 px-4 py-2 backdrop-blur-md sm:-mx-6 sm:px-6">
+          <TabsList aria-label="Sections">
+            {TABS.map(({ id, label, I }) => (
+              <TabsTrigger key={id} value={id}>
+                {tab.id === id && (
+                  <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-lg bg-surface shadow ring-1 ring-[var(--border)]"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }} />
+                )}
+                <I className={`relative size-4 transition-colors ${tab.id === id ? "text-accent" : ""}`} />
+                <span className="relative">{label}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
+        {ed.loading && <Loading />}
+        {ed.error && (
+          <Card>
+            <h2 className="text-lg font-bold">There is no edition for this date.</h2>
+            <p className="mt-1 text-sm text-muted">It may be a day the run did not publish. <Link to="/" className="font-semibold text-accent">Back to all editions</Link></p>
+          </Card>
+        )}
+        {ed.data && (
+          <TabsContent value={tab.id} forceMount>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={`${date}-${tab.id}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.28, ease: EASE }}>
+                <tab.C ed={ed.data} />
+              </motion.div>
+            </AnimatePresence>
+          </TabsContent>
+        )}
+      </Tabs>
     </Layout>
   );
 }

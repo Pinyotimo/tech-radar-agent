@@ -1,26 +1,51 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { motion, useScroll, useSpring } from "motion/react";
 import { Archive, Radar } from "lucide-react";
 import ThemePicker from "./ThemePicker";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tip } from "@/components/ui/tooltip";
 
 export default function Layout({ children, updated }: { children: ReactNode; updated?: string }) {
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.3 });
   return (
     <div className="min-h-dvh">
       <header className="site-header sticky top-0 z-30">
         <div className="mx-auto flex max-w-[1320px] items-center gap-3 px-4 py-2.5 sm:px-6">
-          <Link to="/" className="flex min-w-0 items-center gap-2.5">
-            <span className="grid size-9 flex-none place-items-center rounded-xl logo-grad"><Radar className="size-5 text-white" /></span>
+          <Link to="/" className="group flex min-w-0 items-center gap-2.5">
+            <span className="relative grid size-9 flex-none place-items-center rounded-xl logo-grad">
+              <motion.span className="absolute inset-0 rounded-xl ring-2 ring-white/40" animate={{ scale: [1, 1.35], opacity: [0.6, 0] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: "easeOut" }} />
+              <motion.span animate={{ rotate: 360 }} transition={{ duration: 8, repeat: Infinity, ease: "linear" }} className="inline-flex">
+                <Radar className="size-5 text-white" />
+              </motion.span>
+            </span>
             <span className="min-w-0">
               <b className="block truncate font-display text-[15px] text-white">TechWatch Daily</b>
               <span className="hidden text-[10.5px] uppercase tracking-[0.14em] text-slate-400 sm:block">Tech, Nairobi & NSE briefing</span>
             </span>
           </Link>
           <div className="ml-auto flex items-center gap-2">
-            {updated && <span className="hidden items-center gap-2 text-xs text-slate-300 md:inline-flex"><i className="size-2 rounded-full bg-green-500 shadow-[0_0_0_3px_rgba(34,197,94,.25)]" />Updated {updated}</span>}
-            <Link to="/" state={{ archive: true }} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-slate-200 hover:bg-white/10"><Archive className="size-4" /><span className="hidden sm:inline">Archive</span></Link>
+            {updated && (
+              <span className="hidden items-center gap-2 text-xs text-slate-300 md:inline-flex">
+                <span className="relative flex size-2">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-green-400 opacity-60" />
+                  <span className="relative inline-flex size-2 rounded-full bg-green-500" />
+                </span>
+                Updated {updated}
+              </span>
+            )}
+            <Tip label="All past editions">
+              <Button asChild variant="ghost" className="text-slate-200 hover:bg-white/10 hover:text-white">
+                <Link to="/" state={{ archive: true }}><Archive /><span className="hidden sm:inline">Archive</span></Link>
+              </Button>
+            </Tip>
             <ThemePicker />
           </div>
         </div>
+        <motion.div className="scroll-progress absolute inset-x-0 bottom-0 h-0.5" style={{ scaleX: progress }} />
       </header>
       <main className="mx-auto max-w-[1320px] px-4 pb-16 pt-5 sm:px-6">{children}</main>
       <footer className="mx-auto max-w-[1320px] px-4 pb-10 text-center text-xs text-muted sm:px-6">
@@ -33,8 +58,8 @@ export default function Layout({ children, updated }: { children: ReactNode; upd
 export function Loading({ what = "edition" }: { what?: string }) {
   return (
     <div className="space-y-4" aria-busy="true">
-      <div className="h-56 animate-pulse rounded-3xl bg-surface-2" />
-      <div className="grid gap-4 sm:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="h-32 animate-pulse rounded-2xl bg-surface-2" />)}</div>
+      <Skeleton className="h-56 rounded-3xl" />
+      <div className="grid gap-4 sm:grid-cols-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-32" />)}</div>
       <p className="text-center text-sm text-muted">Loading the {what}…</p>
     </div>
   );

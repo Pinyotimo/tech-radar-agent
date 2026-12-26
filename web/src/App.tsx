@@ -1,3 +1,5 @@
+import { MotionConfig } from "motion/react";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { HashRouter, Link, Navigate, Route, Routes } from "react-router-dom";
 import { ThemeProvider } from "./lib/ThemeContext";
 import { useArchive } from "./lib/data";
@@ -28,6 +30,8 @@ function NotFound() {
 export default function App() {
   return (
     <ThemeProvider>
+      <MotionConfig reducedMotion="user">
+      <TooltipProvider delayDuration={200}>
       <HashRouter>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -36,6 +40,8 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </HashRouter>
+      </TooltipProvider>
+      </MotionConfig>
     </ThemeProvider>
   );
 }

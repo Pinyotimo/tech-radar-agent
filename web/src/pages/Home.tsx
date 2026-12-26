@@ -6,6 +6,10 @@ import { fmtDay, fmtLong, isNum, num, pct } from "../lib/format";
 import Layout, { Loading } from "../components/Layout";
 import { Card, Change, Chip, Empty, SignalChip } from "../components/ui";
 import { HistoryLine } from "../charts/Small";
+import { motion } from "motion/react";
+import { Button } from "@/components/ui/button";
+import { CountUp, EASE, Reveal, Stagger, StaggerItem } from "../components/motion";
+import { HeroOrbs, RadarHero, TickerTape } from "../components/graphics";
 
 export default function Home() {
   const { data, error, loading } = useArchive();
@@ -43,51 +47,66 @@ export default function Home() {
 
   const dayUrl = `/day/${latest.date}`;
   const tiles = [
-    { l: "Market mood", v: latest.mood ? `${latest.mood.index}/100` : "n/a", s: latest.mood?.label ?? "no reading", I: Gauge },
-    { l: "Stories", v: String(latest.stories), s: "collected and ranked", I: Newspaper },
-    { l: "Events this week", v: String(latest.events_week), s: "Nairobi tech events", I: CalendarDays },
-    { l: "Editions", v: String(eds.length), s: `since ${fmtDay(eds[0].date, { day: "numeric", month: "short", year: "numeric" })}`, I: ArchiveIcon },
+    { l: "Market mood", n: latest.mood?.index, suf: "/100", s: latest.mood?.label ?? "no reading", I: Gauge },
+    { l: "Stories", n: latest.stories, suf: "", s: "collected and ranked", I: Newspaper },
+    { l: "Events this week", n: latest.events_week, suf: "", s: "Nairobi tech events", I: CalendarDays },
+    { l: "Editions", n: eds.length, suf: "", s: `since ${fmtDay(eds[0].date, { day: "numeric", month: "short", year: "numeric" })}`, I: ArchiveIcon },
   ];
   return (
     <Layout updated={new Date(latest.generated).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" }) + " EAT"}>
-      <section className="hero-bg rounded-3xl p-5 text-slate-200 shadow-xl sm:p-7">
-        <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
+      <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}
+        className="hero-bg relative overflow-hidden rounded-3xl p-5 text-slate-200 shadow-xl sm:p-7">
+        <HeroOrbs />
+        <div className="relative grid gap-6 lg:grid-cols-[1.3fr_1fr]">
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-blue-300"><Sparkles className="size-4" />Latest edition · {fmtLong(latest.date)}</div>
             {latest.brief.length ? (
-              <ol className="mt-4 list-decimal space-y-2.5 pl-5 text-[15.5px] leading-relaxed text-slate-100 marker:font-bold marker:text-blue-300 sm:text-base">
-                {latest.brief.map((b, i) => <li key={i} className="pl-1">{b}</li>)}
-              </ol>
+              <Stagger as="ol" className="mt-4 list-decimal space-y-2.5 pl-5 text-[15.5px] leading-relaxed text-slate-100 marker:font-bold marker:text-blue-300 sm:text-base">
+                {latest.brief.map((b, i) => <StaggerItem as="li" key={i} className="pl-1">{b}</StaggerItem>)}
+              </Stagger>
             ) : <p className="mt-4 text-slate-300">The AI briefing was unavailable for this edition. Open it for the data.</p>}
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <Link to={dayUrl} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 font-bold text-slate-900 hover:bg-blue-100">Open today's digest <ArrowRight className="size-4" /></Link>
+              <Button asChild variant="hero" size="lg" className="group">
+                <Link to={dayUrl}>Open today's digest <ArrowRight className="transition-transform group-hover:translate-x-1" /></Link>
+              </Button>
               <span className="flex items-center gap-2 text-xs text-slate-400"><Chip kind="ai">AI analysis</Chip>by {latest.model || "the AI model"}</span>
             </div>
           </div>
-          <div className="grid grid-cols-2 content-start gap-2.5">
-            {tiles.map(({ l, v, s, I }) => (
-              <div key={l} className="min-w-0 rounded-xl border border-white/10 bg-white/5 p-3">
-                <div className="flex items-center gap-1.5 truncate text-[11px] uppercase tracking-wide text-slate-400"><I className="size-3.5 flex-none text-blue-300" />{l}</div>
-                <div className="tabular mt-1 truncate font-mono text-xl font-bold text-white">{v}</div>
-                <div className="truncate text-xs text-slate-300">{s}</div>
-              </div>
-            ))}
+          <div className="min-w-0">
+            <div className="mx-auto mb-3 hidden w-full max-w-[260px] sm:block">
+              <RadarHero blips={latest.counters.map((c) => ({ sym: c.sym, score: c.score, chg: c.chg_1d }))} />
+            </div>
+            <Stagger className="grid grid-cols-2 content-start gap-2.5">
+              {tiles.map(({ l, n, suf, s, I }) => (
+                <StaggerItem key={l} lift className="rounded-xl border border-white/10 bg-white/5 p-3 backdrop-blur-sm">
+                  <div className="flex items-center gap-1.5 truncate text-[11px] uppercase tracking-wide text-slate-400"><I className="size-3.5 flex-none text-blue-300" />{l}</div>
+                  <div className="mt-1 truncate font-mono text-xl font-bold text-white">{isNum(n) ? <CountUp value={n} suffix={suf} /> : "n/a"}</div>
+                  <div className="truncate text-xs text-slate-300">{s}</div>
+                </StaggerItem>
+              ))}
+            </Stagger>
           </div>
         </div>
-      </section>
+      </motion.section>
 
-      <h2 className="mb-3 mt-8 flex items-center gap-2 text-xl font-bold"><Landmark className="size-5 text-accent" />NSE watchlist today</h2>
+      <Reveal className="mt-5">
+        <TickerTape items={latest.counters.map((c) => ({ sym: c.sym, price: c.price, chg: c.chg_1d }))} href={(sym) => `${dayUrl}?tab=desk&sym=${sym}`} />
+      </Reveal>
+
+      <h2 className="mb-3 mt-6 flex items-center gap-2 text-xl font-bold"><Landmark className="size-5 text-accent" />NSE watchlist today</h2>
       {latest.counters.length ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <Stagger className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {latest.counters.map((c) => (
-            <Link key={c.sym} to={`${dayUrl}?tab=desk&sym=${c.sym}`} className="card flex min-w-0 flex-col gap-1.5 p-3.5 transition hover:-translate-y-0.5">
+            <StaggerItem key={c.sym} lift>
+            <Link to={`${dayUrl}?tab=desk&sym=${c.sym}`} className="card flex h-full min-w-0 flex-col gap-1.5 p-3.5">
               <div className="flex items-center justify-between gap-1"><span className="tick">{c.sym}</span><Change v={c.chg_1d} /></div>
-              <b className="tabular font-mono text-lg">KES {num(c.price)}</b>
+              <b className="tabular font-mono text-lg">{isNum(c.price) ? <CountUp value={c.price} decimals={2} prefix="KES " /> : `KES ${num(c.price)}`}</b>
               <div><SignalChip score={c.score} label={c.label} /></div>
               <span className="font-mono text-[11px] text-muted">{isNum(c.low_pct) ? `5d ${pct(c.low_pct, 1)} to ${pct(c.high_pct, 1)}` : "no estimate"}</span>
             </Link>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       ) : <Empty>No watchlist prices in this edition.</Empty>}
       <p className="mt-2 text-xs text-muted">Signals and 5-day ranges are rule-based estimates, not advice. Each card opens the counter's full analysis.</p>
 
@@ -132,9 +151,10 @@ export default function Home() {
       {Array.from(months.entries()).map(([m, list]) => (
         <section key={m}>
           <h3 className="mb-2.5 mt-6 text-xs font-bold uppercase tracking-[0.1em] text-muted">{m}</h3>
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <Stagger className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {list.map((e) => (
-              <Link key={e.date} to={`/day/${e.date}`} className="card flex min-w-0 gap-3.5 p-3.5 transition hover:-translate-y-0.5">
+              <StaggerItem key={e.date} lift>
+              <Link to={`/day/${e.date}`} className="card flex h-full min-w-0 gap-3.5 p-3.5">
                 <div className="hero-bg grid h-14 w-14 flex-none place-content-center rounded-xl text-center text-white">
                   <b className="font-display text-xl leading-none">{fmtDay(e.date, { day: "numeric" })}</b>
                   <span className="text-[10px] uppercase tracking-wider text-blue-300">{fmtDay(e.date, { weekday: "short" })}</span>
@@ -147,8 +167,9 @@ export default function Home() {
                   </div>
                 </div>
               </Link>
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
         </section>
       ))}
     </Layout>

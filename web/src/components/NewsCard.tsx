@@ -1,3 +1,5 @@
+import { motion } from "motion/react";
+import { EASE } from "./motion";
 import { Clock, Flame, Sparkles, Zap, Banknote } from "lucide-react";
 import type { NewsItem } from "../lib/types";
 import { ago, deskColor } from "../lib/format";
@@ -13,8 +15,13 @@ const FLAG: Record<string, [string, string, typeof Zap]> = {
 export default function NewsCard({ it, featured = false }: { it: NewsItem; featured?: boolean }) {
   const color = deskColor(it.desk);
   return (
-    <article
-      className={`card flex min-w-0 flex-col gap-2 p-4 transition hover:-translate-y-0.5 ${featured ? "sm:col-span-2 sm:p-6" : ""}`}
+    <motion.article
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      whileHover={{ y: -3 }}
+      viewport={{ once: true, margin: "0px 0px -30px 0px" }}
+      transition={{ duration: 0.4, ease: EASE }}
+      className={`card card-hover flex min-w-0 flex-col gap-2 p-4 ${featured ? "sm:col-span-2 sm:p-6" : ""}`}
       style={{ borderTop: `3px solid ${color}` }}
     >
       <div className="flex flex-wrap gap-1.5">
@@ -41,6 +48,6 @@ export default function NewsCard({ it, featured = false }: { it: NewsItem; featu
         </div>
       )}
       <div className="mt-auto pt-1"><ReadMore href={it.url} /></div>
-    </article>
+    </motion.article>
   );
 }

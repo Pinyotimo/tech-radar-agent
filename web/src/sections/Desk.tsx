@@ -1,3 +1,5 @@
+import { AnimatePresence, motion } from "motion/react";
+import { EASE } from "../components/motion";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CalendarRange, Gauge as GaugeIcon, Grid3x3, Newspaper, Sparkles, Target, TriangleAlert } from "lucide-react";
@@ -224,13 +226,18 @@ export default function Desk({ ed }: { ed: Edition }) {
               <div className="no-scrollbar -mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Counter">
                 {priced.map((c) => (
                   <button key={c.sym} role="tab" aria-selected={c.sym === sel.sym} onClick={() => setPick(c.sym)}
-                    className={`flex flex-none items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition ${c.sym === sel.sym ? "border-[var(--accent)] bg-surface text-ink shadow" : "border-line bg-surface-2 text-muted hover:text-ink"}`}>
-                    <span className="font-mono">{c.sym}</span>
-                    <span className={`font-mono text-xs ${(c.ind.chg_1d ?? 0) > 0 ? "text-up" : (c.ind.chg_1d ?? 0) < 0 ? "text-down" : ""}`}>{pct(c.ind.chg_1d)}</span>
+                    className={`relative flex flex-none items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition ${c.sym === sel.sym ? "border-[var(--accent)] text-ink" : "border-line bg-surface-2 text-muted hover:text-ink"}`}>
+                    {c.sym === sel.sym && <motion.span layoutId="counter-pill" className="absolute inset-0 rounded-[11px] bg-surface shadow" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                    <span className="relative font-mono">{c.sym}</span>
+                    <span className={`relative font-mono text-xs ${(c.ind.chg_1d ?? 0) > 0 ? "text-up" : (c.ind.chg_1d ?? 0) < 0 ? "text-down" : ""}`}>{pct(c.ind.chg_1d)}</span>
                   </button>
                 ))}
               </div>
-              <CounterPanel c={sel} />
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={sel.sym} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.25, ease: EASE }}>
+                  <CounterPanel c={sel} />
+                </motion.div>
+              </AnimatePresence>
             </div>
           )}
           <Corr syms={d.corr.syms} matrix={d.corr.matrix} />

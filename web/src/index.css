@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -200,6 +201,31 @@ table.data .num { text-align: right; font-variant-numeric: tabular-nums; }
   padding: 8px 10px; font: 12px/1.5 var(--font-mono); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
 .recharts-surface:focus, .recharts-wrapper:focus { outline: none; }
+
+/* Motion and graphics */
+.card { transition: box-shadow .25s ease, border-color .25s ease, transform .25s ease; }
+a.card:hover, .card-hover:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--accent) 40%, transparent); }
+.radar-art { color: #e2e8f0; overflow: visible; }
+@keyframes radar-spin { to { transform: rotate(360deg); } }
+.radar-beam { transform-box: view-box; transform-origin: 100px 100px; animation: radar-spin 6s linear infinite; }
+.radar-label { font: 700 7px var(--font-mono); fill: #e2e8f0; opacity: .85; }
+.hero-grid {
+  background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 75%);
+}
+.section-art { position: absolute; right: 0; bottom: 6px; width: 160px; height: 40px; pointer-events: none; }
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-33.333%); } }
+.ticker-track { animation: ticker 32s linear infinite; }
+@keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+.shimmer {
+  background: linear-gradient(90deg, var(--surface-2) 25%, color-mix(in srgb, var(--surface-2) 60%, var(--surface)) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite;
+}
+/* Glow under chart lines and areas, tinted by each theme's accent */
+.recharts-line-curve, .recharts-area-curve { filter: drop-shadow(0 3px 6px color-mix(in srgb, var(--accent) 35%, transparent)); }
+.tw-tip { background: #142238; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 6px 9px; font: 12px/1.45 var(--font-sans); box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+.scroll-progress { transform-origin: 0 50%; background: linear-gradient(90deg, var(--logo-a), var(--logo-b)); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
