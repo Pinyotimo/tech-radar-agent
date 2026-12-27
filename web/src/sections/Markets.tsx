@@ -7,6 +7,24 @@ import { Card, Change, Chip, Empty, Provenance, SectionTitle } from "../componen
 import { Diverging, PriceVolume, Spark } from "../charts/Small";
 import { SplitBar } from "../charts/Bits";
 import { LiveBadge, useLive, withLive } from "../lib/live";
+import PriceRange from "../charts/PriceRange";
+
+function WatchChart({ ed }: { ed: Edition }) {
+  const priced = ed.nse.filter((r) => isNum(r.price));
+  const [sym, setSym] = useState(priced[0]?.sym);
+  if (!priced.length || !sym) return null;
+  const cur = priced.find((r) => r.sym === sym) ?? priced[0];
+  return (
+    <Card title="Watchlist price history" icon={<CandlestickChart />}>
+      <div className="no-scrollbar -mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1">
+        {priced.map((r) => (
+          <button key={r.sym} type="button" onClick={() => setSym(r.sym)} className={`flex-none rounded-lg px-3 py-1.5 font-mono text-[13px] font-bold ${r.sym === cur.sym ? "bg-surface-2 text-ink ring-1 ring-[var(--accent)]" : "text-muted hover:bg-surface-2"}`}>{r.sym}</button>
+        ))}
+      </div>
+      <PriceRange key={cur.sym} sym={cur.sym} date={ed.meta.date} fallback={cur.series || []} />
+    </Card>
+  );
+}
 
 function Global({ ed }: { ed: Edition }) {
   const gl = ed.glob;
@@ -92,6 +110,7 @@ export default function Markets({ ed }: { ed: Edition }) {
           </table>
         </ScrollTable>
       ) : <Empty>The NSE watchlist is empty for this edition.</Empty>}
+      <WatchChart ed={ed} />
       {mk.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2">
           <Card title={`Market breadth · ${market.length} counters`} icon={<Activity />}>

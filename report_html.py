@@ -178,8 +178,8 @@ def prepare(ctx):
         if ev["is_tech"] or ev["is_hack"]:
             ops.append({"kind": "Event", "icon": "calendar-check", "title": ev["name"],
                         "why": f"{until(ev['dt'], now)} · {'Free' if ev.get('is_free') else ev.get('price_text') or 'Paid'}"
-                               f"{' · filling up' if ev.get('near_capacity') else ''} · {ev.get('organizer') or 'Luma'}",
-                        "url": ev.get("url"), "source": "Luma"})
+                               f"{' · filling up' if ev.get('near_capacity') else ''} · {ev.get('organizer') or ev.get('source') or 'Luma'}",
+                        "url": ev.get("url"), "source": ev.get("source") or "Luma"})
     for r in ctx.get("nse") or []:
         if r.get("pct") is not None and abs(r["pct"]) >= th:
             ops.append({"kind": "NSE mover", "icon": arrow(r["pct"]), "title": f"{r['sym']} moved {fmt_pct(r['pct'])}",
@@ -610,7 +610,7 @@ def s_exec(ctx, P):
     avg_v = f"{avg:.2f}%" if avg is not None else "n/a"
     nxt_v = nxt["dt"].strftime("%a %d %b") if nxt else "None scheduled"
     nxt_note = (f"{e(trunc(nxt['name'], 42))} · {until(nxt['dt'], now)}" if nxt
-                else "Luma returned no upcoming event")
+                else "No upcoming event listed")
     snap_html = "".join([
         snap("NSE best", best_v, f"{best['sym']} · watchlist" if best else "No NSE close yet", "nse",
              "trending-up", "up" if best and best["pct"] > 0 else ("down" if best and best["pct"] < 0 else "")),
@@ -709,7 +709,7 @@ def s_events(ctx, P):
     cards = "".join(event_card(ev, now) for ev in sorted(evs, key=lambda x: (-x["register_now"], x["dt"])))
     grid = (f'<div class="chips" role="toolbar" aria-label="Filter events">{chips}</div>'
             f'<div class="ev-grid" data-filterable>{cards}</div>' if cards else
-            empty("Luma returned no upcoming Nairobi events this run."))
+            empty("Luma, Meetup and GDG returned no upcoming Nairobi events this run."))
     mentions = P["news_mentions"][:6]
     mm = (f'<h3 class="sub-h">{icon("megaphone")}Event mentions in Kenyan tech news {badge("verify")}</h3>'
           f'<p class="note">Headlines that mention summits, launches or hackathons. Dates and registration are not extracted. Open the article to confirm.</p>'
@@ -717,8 +717,8 @@ def s_events(ctx, P):
     nc = not_connected("Instagram, WhatsApp channels, LinkedIn, Microsoft Events, university & community calendars",
                        "More Nairobi, Kiambu and Thika events with banners, deadlines and registration links.",
                        "These platforms have no public feed. They need an API token, a feed you subscribe to, "
-                       "or forwarding posts to the agent. Until then only Luma is covered.")
-    body = grid + provenance(f"Luma public discover feed for Nairobi · {len(evs)} upcoming in-person events · "
+                       "or forwarding posts to the agent. Until then Luma, Meetup and GDG are covered.")
+    body = grid + provenance(f"Luma, Meetup and Google Developer Groups public listings for Nairobi · {len(evs)} upcoming in-person events · "
                              "free/paid and capacity as published by the host") + mm + nc
     return section(4, "events", "map-pinned", "Nairobi Technology Events",
                    "In-person events near you. Events starting within 3 days or filling up are pinned first.", body, "var(--pink)")
@@ -728,7 +728,7 @@ def s_hacks(ctx, P):
     now = ctx["now"]
     hev = [ev for ev in P["events"] if ev["is_hack"]]
     body = "".join(event_card(ev, now) for ev in hev)
-    body = f'<div class="ev-grid">{body}</div>' if body else empty("No hackathons or competitions listed on Luma Nairobi right now.")
+    body = f'<div class="ev-grid">{body}</div>' if body else empty("No hackathons or competitions listed on Luma, Meetup or GDG for Nairobi right now.")
     if P["hack_news"]:
         body += (f'<h3 class="sub-h">{icon("newspaper")}Hackathons & challenges in the news {badge("verify")}</h3>'
                  + mini_list(P["hack_news"], now, 6))
@@ -748,7 +748,7 @@ def s_global_events(ctx, P):
     body += not_connected("Global & online tech events",
                           "Major conferences (developer keynotes, AI summits), webinars and online workshops.",
                           "An online-events source such as Luma's AI/tech discover categories or conference calendars. "
-                          "Online events from the Nairobi Luma feed appear above when present.")
+                          "Online events from the Nairobi Luma, Meetup and GDG listings appear above when present.")
     return section(6, "global", "globe", "Global Technology Events", "Online and international events worth your time.", body, "var(--teal)")
 
 

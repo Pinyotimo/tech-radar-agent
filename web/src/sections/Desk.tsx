@@ -11,6 +11,7 @@ import SignalBars, { ScoreMeter } from "../charts/SignalBars";
 import { Gauge, RangeBar, SplitBar, ToneChip } from "../charts/Bits";
 import ScrollTable from "../components/ScrollTable";
 import { LiveBadge, useLive, type LiveQuote } from "../lib/live";
+import PriceRange from "../charts/PriceRange";
 
 /** Live price and 1D change over the stored counter (the newest edition only). */
 function liveCounter(c: Counter, q?: LiveQuote): Counter {
@@ -118,7 +119,7 @@ function Headlines({ items, empty }: { items: NewsItem[]; empty: string }) {
   );
 }
 
-function CounterPanel({ c: stored, live }: { c: Counter; live?: LiveQuote }) {
+function CounterPanel({ c: stored, live, date }: { c: Counter; live?: LiveQuote; date?: string }) {
   const c = liveCounter(stored, live);
   const i = c.ind;
   const kpis: [string, string][] = [
@@ -142,7 +143,9 @@ function CounterPanel({ c: stored, live }: { c: Counter; live?: LiveQuote }) {
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         {kpis.map(([l, v]) => <Kpi key={l} label={l} value={v} />)}
       </div>
-      <div className="mt-5 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+      <div className="mb-2 mt-5 text-[12.5px] font-semibold text-muted">Price history</div>
+      <PriceRange key={c.sym} sym={c.sym} date={date} fallback={stored.series} />
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
         <div className="min-w-0">
           <div className="mb-1 text-[12.5px] font-semibold text-muted">Last 60 trading days and the next 5 (estimate)</div>
           <FanChart c={c} />
@@ -273,7 +276,7 @@ export default function Desk({ ed }: { ed: Edition }) {
               </div>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div key={sel.sym} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.25, ease: EASE }}>
-                  <CounterPanel c={sel} live={live.get(sel.sym)} />
+                  <CounterPanel c={sel} live={live.get(sel.sym)} date={ed.meta.date} />
                 </motion.div>
               </AnimatePresence>
             </div>

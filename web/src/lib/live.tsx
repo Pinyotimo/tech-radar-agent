@@ -10,12 +10,20 @@ import type { Quote } from "./types";
  * On any failure the pages keep the edition's stored closes.
  */
 const SCANNER = "https://scanner.tradingview.com/kenya/scan";
-const COLUMNS = ["description", "close", "change", "volume", "time", "update_mode"] as const;
+const COLUMNS = ["description", "close", "change", "volume", "time", "update_mode", "open", "high", "low",
+  "Perf.W", "Perf.1M", "Perf.3M", "Perf.6M", "Perf.YTD", "Perf.Y", "Perf.5Y", "Perf.All"] as const;
+export const PERF_KEYS = ["1W", "1M", "3M", "6M", "YTD", "1Y", "5Y", "All"] as const;
+export type PerfKey = (typeof PERF_KEYS)[number];
 const OPEN_POLL_MS = 60_000;          // while the exchange trades
 const CLOSED_POLL_MS = 30 * 60_000;   // outside trading hours, in case of a late correction
 const TICKER = /^[A-Z0-9]{2,10}$/;
 
-export interface LiveQuote { sym: string; name?: string; price: number; pct?: number; volume?: number; tradeDay?: string }
+export interface LiveQuote {
+  sym: string; name?: string; price: number; pct?: number; volume?: number; tradeDay?: string;
+  open?: number; high?: number; low?: number;
+  perf: Partial<Record<PerfKey, number>>;   // % change over each range, from TradingView
+}
+const fin = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
 export type LiveStatus = "loading" | "live" | "closed" | "error";
 
 interface LiveState {
@@ -58,15 +66,16 @@ export async function fetchLive(signal?: AbortSignal) {
   let delay: number | undefined;
   for (const row of json.data ?? []) {
     const sym = row.s.split(":").pop() ?? "";
-    const [name, close, change, volume, time, mode] = row.d as [string, number, number, number, number, string];
+    const [name, close, change, volume, time, mode, open, high, low, ...perfVals] = row.d as [string, number, number, number, number, string, number, number, number, ...number[]];
     if (!TICKER.test(sym) || typeof close !== "number" || !(close > 0)) continue;
     const tradeDay = typeof time === "number" ? new Date((time + 3 * 3600) * 1000).toISOString().slice(0, 10) : undefined;
     if (typeof time === "number") tradeTs = Math.max(tradeTs, time);
     const m = /delayed_streaming_(\d+)/.exec(mode ?? "");
     if (m) delay = Math.round(Number(m[1]) / 60);
+    const perf: LiveQuote["perf"] = {};
+    PERF_KEYS.forEach((k, i) => { const v = fin(perfVals[i]); if (v !== undefined) perf[k] = v; });
     quotes.set(sym, { sym, name: typeof name === "string" ? name : undefined, price: close,
-      pct: typeof change === "number" && Number.isFinite(change) ? change : undefined,
-      volume: typeof volume === "number" ? volume : undefined, tradeDay });
+      pct: fin(change), volume: fin(volume), tradeDay, open: fin(open), high: fin(high), low: fin(low), perf });
   }
   if (quotes.size < 10) throw new Error("too few prices");
   return { quotes, tradeDay: tradeTs ? new Date((tradeTs + 3 * 3600) * 1000).toISOString().slice(0, 10) : undefined, delay };

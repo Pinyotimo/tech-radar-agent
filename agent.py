@@ -1183,7 +1183,7 @@ def _luma_event(x):
             "spots": tk.get("spots_remaining"), "approval": tk.get("require_approval"), "source": "Luma"}
 
 
-def collect_events():
+def _luma_events():
     """Upcoming Nairobi events from Luma's public discover feed (falls back to the city page's
     embedded data). Times are converted to Nairobi time. Nothing is inferred beyond what Luma lists."""
     headers = {"User-Agent": "Mozilla/5.0 (compatible; TechRadarAgent/1.0; personal use)"}
@@ -1210,6 +1210,103 @@ def collect_events():
         if ev["name"] and ev["start"]:
             out.append(ev)
     return out
+
+
+# Meetup's public "find" pages embed the event list (Apollo state); no key needed. Nairobi, Technology
+# category plus two keyword searches that catch tech groups filed elsewhere.
+MEETUP_SEARCHES = ("categoryId=546", "keywords=developers", "keywords=AI")
+MEETUP_UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36",
+             "Accept-Language": "en"}
+GDG_COUNTRY = "KE"
+
+
+def _iso_tz(v):
+    try:
+        return datetime.fromisoformat(str(v).replace("Z", "+00:00")).astimezone(TZ).isoformat()
+    except (TypeError, ValueError):
+        return None
+
+
+def _meetup_events():
+    out, seen = [], set()
+    for q in MEETUP_SEARCHES:
+        try:
+            r = requests.get(f"https://www.meetup.com/find/?{q}&location=ke--Nairobi&source=EVENTS",
+                             headers=MEETUP_UA, timeout=20)
+            r.raise_for_status()
+            m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', r.text, re.S)
+            ap = json.loads(m.group(1))["props"]["pageProps"]["__APOLLO_STATE__"] if m else {}
+        except Exception as e:
+            print(f"  ! meetup {q}: {e}")
+            continue
+        ref = lambda o: ap.get((o or {}).get("__ref", ""), {}) if isinstance(o, dict) else {}
+        for k, e in ap.items():
+            if not k.startswith("Event:") or e.get("id") in seen:
+                continue
+            url, title, start = e.get("eventUrl") or "", (e.get("title") or "").strip(), _iso_tz(e.get("dateTime"))
+            if not (title and start and url.startswith("https://www.meetup.com/")):
+                continue
+            seen.add(e.get("id"))
+            photo = ref(e.get("displayPhoto") or e.get("featuredEventPhoto"))
+            venue = ref(e.get("venue")) if isinstance(e.get("venue"), dict) else {}
+            fee = e.get("feeSettings")
+            out.append({"name": title, "url": url, "start": start, "end": _iso_tz(e.get("endTime")),
+                        "location_type": "online" if e.get("eventType") == "ONLINE" else "offline",
+                        "city": venue.get("city"), "area": venue.get("name"),
+                        "organizer": ref(e.get("group")).get("name"),
+                        "cover": photo.get("highResUrl") or photo.get("standardUrl"),
+                        "is_free": fee is None, "price_text": (f"{fee.get('currency', '')} {fee.get('amount', '')}".strip()
+                                                             if isinstance(fee, dict) else None),
+                        "guests": (e.get("rsvps") or {}).get("totalCount"), "availability": None,
+                        "source": "Meetup"})
+        time.sleep(1)
+    return out
+
+
+def _gdg_events():
+    """Google Developer Groups (gdg.community.dev): the public list of live events, Kenyan chapters only."""
+    r = requests.get("https://gdg.community.dev/api/event/", params={"status": "Live"}, headers=MEETUP_UA, timeout=30)
+    r.raise_for_status()
+    out = []
+    for x in r.json().get("results", []):
+        ch = x.get("chapter") or {}
+        url, title, start = x.get("url") or "", (x.get("title") or "").strip(), _iso_tz(x.get("start_date"))
+        if ch.get("country") != GDG_COUNTRY or not (title and start and url.startswith("https://gdg.community.dev/")):
+            continue
+        online = bool(re.search(r"\b(virtual|online|webinar)\b", title, re.I))
+        out.append({"name": title, "url": url, "start": start, "end": _iso_tz(x.get("end_date")),
+                    "location_type": "online" if online else "offline", "city": ch.get("city"), "area": None,
+                    "organizer": ch.get("title"), "cover": None, "is_free": None, "price_text": None,
+                    "source": "GDG"})
+    return out
+
+
+def _event_key(ev):
+    return (re.sub(r"[^a-z0-9]+", "", ev["name"].lower())[:40], (ev.get("start") or "")[:10])
+
+
+def collect_events():
+    """Upcoming Nairobi tech events from Luma, Meetup and Google Developer Groups, merged and de-duplicated
+    (same title and day). Each source fails on its own; counts per source go in collect_events.counts."""
+    merged, keys = [], set()
+    collect_events.counts = {}
+    for name, fn in (("Luma", _luma_events), ("Meetup", _meetup_events), ("GDG", _gdg_events)):
+        try:
+            evs = fn()
+        except Exception as e:
+            print(f"  ! {name} events: {e}")
+            evs = []
+        collect_events.counts[name] = len(evs)
+        for ev in evs:
+            k = _event_key(ev)
+            if k not in keys:
+                keys.add(k)
+                merged.append(ev)
+    print("  events: " + ", ".join(f"{k} {v}" for k, v in collect_events.counts.items()))
+    return merged
+
+
+collect_events.counts = {}
 
 
 def _sub_of(url):
@@ -2229,7 +2326,7 @@ def _events_section(prep):
     evs = sorted(prep.get("events") or [], key=lambda x: x["dt"])
     s = [_anchor("events")]
     s += section("5  Nairobi Technology Events", 60, "events")
-    s.append(P(f"{len(evs)} upcoming event{'s' if len(evs) != 1 else ''} from the connected Luma feed. "
+    s.append(P(f"{len(evs)} upcoming event{'s' if len(evs) != 1 else ''} from Luma, Meetup and Google Developer Groups. "
               "Registration, price and venue are exactly what the event page listed at collection time.",
               CAPTION))
     if not evs:
@@ -2245,14 +2342,14 @@ def _events_section(prep):
             Paragraph(f'<b>{ev["dt"]:%a %d %b %Y}</b><br/>{ev["dt"]:%H:%M} EAT<br/>'
                       f'<font color="{B_MUTED}">{report_html.until(ev["dt"], NOW)}</font>', SMALL),
             Paragraph(_link(ev["name"], ev.get("url", ""), bold=True) +
-                      f'<br/><font color="{B_MUTED}">{escape(latin(ev.get("organizer") or "Luma"))}</font>', TBL),
+                      f'<br/><font color="{B_MUTED}">{escape(latin(ev.get("organizer") or ev.get("source") or "Luma"))}</font>', TBL),
             Paragraph(escape(latin(_event_venue(ev))), SMALL),
             Paragraph(escape(latin(_event_price(ev))), SMALL),
             Paragraph(f'<font color="{color}"><b>{status}</b></font>', SMALL),
         ])
     s.append(_table(["When (EAT)", "Event / organizer", "Venue", "Price", "Registration"], rows,
                    [28, 64, 34, 22, 32]))
-    s.append(P("Source: Luma public Nairobi feed (lu.ma). Instagram, WhatsApp, LinkedIn and Microsoft "
+    s.append(P("Sources: Luma, Meetup and Google Developer Groups public listings for Nairobi. Instagram, WhatsApp, LinkedIn and Microsoft "
               "Events are not connected yet, so no events from those platforms are listed. Verify the "
               "event page before travelling; registration status can change after collection.",
               CAPTION))
@@ -2397,7 +2494,7 @@ def _cover(ctx, prep, brief, page_map):
     items, dup = _dedupe_news((prep or {}).get("items") or [])
     tiles.append(("NEWS STORIES", f"{len(items)}", f"{dup} duplicate(s) removed", None))
     if (prep or {}).get("events"):
-        tiles.append(("UPCOMING EVENTS", f"{len(prep['events'])}", "Luma feed", None))
+        tiles.append(("UPCOMING EVENTS", f"{len(prep['events'])}", "Luma, Meetup, GDG", None))
     else:
         tiles.append(("UPCOMING EVENTS", "0", "no feed data", None))
     strip = kpi_tiles(tiles)
@@ -3202,7 +3299,7 @@ def _ops_section(prep):
     for b in [
         "NSE or global mover beyond your alert threshold (3% by default) or a 30-day move beyond 12%.",
         "News flagged high impact, funding/M&A, or matching your alert keywords; the why is AI only when generated.",
-        "Upcoming tech/hackathon events from the connected Luma feed, nearest first.",
+        "Upcoming tech/hackathon events from Luma, Meetup and GDG, nearest first.",
         "Duplicates by normalised URL/title are removed before the list is shown.",
     ]:
         s.append(bullet(b))
@@ -3707,7 +3804,7 @@ def run_agent():
     if glob:
         context += "US big tech 1d: " + ", ".join(f"{r['sym']} {fmt_pct(r['pct'])}" for r in glob) + "\n"
     if events:
-        context += "Nairobi events (Luma): " + "; ".join(
+        context += "Nairobi events (Luma, Meetup, GDG): " + "; ".join(
             f"{e['name']} on {e['start'][:10]}" for e in events[:5]) + "\n"
     if gh_data:
         context += f"GitHub: {gh_data['total14']} commits in 14 days\n"
@@ -3745,7 +3842,9 @@ def run_agent():
             _status("US big tech", glob, f"Yahoo Finance: {len(glob)} stocks", "yfinance unavailable"),
             _status("Tech news (RSS)", news and any(news.values()),
                     f"{sum(len(v) for v in news.values())} stories from {len(news)} desks", "all feeds failed"),
-            _status("Nairobi events (Luma)", events, f"{len(events)} upcoming events", "Luma unavailable"),
+            _status("Nairobi events", events,
+                    f"{len(events)} upcoming events (" + ", ".join(f"{k} {v}" for k, v in collect_events.counts.items()) + ")",
+                    "Luma, Meetup and GDG unavailable"),
             _status("dev.to", reddit and any(reddit.values()),
                     f"{sum(len(v) for v in reddit.values())} posts"
                     + (f", cached for {', '.join(collect_community.cached)}" if collect_community.cached else ""),
