@@ -1,0 +1,124 @@
+{
+ "date": "2026-12-28",
+ "weekday": "Monday",
+ "generated": "2026-12-28T01:14+03:00",
+ "brief": [
+  "NVDA, MSFT, GOOGL lead US big tech gains, with MSFT up 1.40% and GOOGL 1.21%, reflecting continued AI\u2011driven momentum.",
+  "NSE movers: COOP +0.81%, SBIC -0.91%, EABL +0.28%, BKG -2.79%, EGAD +2.00%, QMRT +1.07%; watch COOP and EGAD for potential upside.",
+  "MMF yields: Oak Multi Asset 16.70%, Mansa\u2011X 22.16%, Arvocap 10.58%, Etica 10.25% \u2013 consider diversifying cash into high\u2011yield funds.",
+  "Attend \u201cBusiness Central: Manufacturing, Quality & Subcontracting | Productivity with AI\u201d on 2027\u201101\u201125 to network and learn AI\u2011driven efficiency tactics."
+ ],
+ "headlines": [
+  {
+   "title": "Trump warns Republicans that chip export bill would make attack on Taiwan \u2018inevitable\u2019",
+   "url": "https://techcrunch.com/2026/12/27/trump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable/",
+   "source": "TechCrunch",
+   "desk": "Tech Giants"
+  },
+  {
+   "title": "Google says it\u2019s adding guardrails to prevent Gemini from weakening cryptography",
+   "url": "https://techcrunch.com/2026/12/27/google-says-its-adding-guardrails-to-prevent-gemini-from-weakening-cryptography/",
+   "source": "TechCrunch",
+   "desk": "Tech Giants"
+  },
+  {
+   "title": "Best of 2026: SpaceXAI\u2019s Grok 4.5 Undercuts Anthropic and OpenAI on Coding Agent Pricing",
+   "url": "https://devops.com/best-of-2026-spacexais-grok-4-5-undercuts-anthropic-and-openai-on-coding-agent-pricing",
+   "source": "devops.com",
+   "desk": "DevOps & Cloud"
+  },
+  {
+   "title": "Vodafone data breach exposes banking details of some UK customers",
+   "url": "https://www.bleepingcomputer.com/news/security/vodafone-data-breach-exposes-banking-details-of-some-uk-customers/",
+   "source": "BleepingComputer",
+   "desk": "Cybersecurity"
+  },
+  {
+   "title": "Best of 2026: Google CEO Says 75% of New Code is AI-Generated",
+   "url": "https://devops.com/best-of-2026-google-ceo-says-75-of-new-code-is-ai-generated",
+   "source": "devops.com",
+   "desk": "DevOps & Cloud"
+  }
+ ],
+ "stories": 29,
+ "events_week": 6,
+ "mood": {
+  "index": 60,
+  "label": "Upbeat"
+ },
+ "counters": [
+  {
+   "sym": "COOP",
+   "name": "Co-op Bank",
+   "price": 37.25,
+   "chg_1d": 0.8119,
+   "score": 15,
+   "label": "Neutral",
+   "exp_pct": -0.030985638054936704,
+   "low_pct": -3.8112582761085534,
+   "high_pct": 3.897853879676094,
+   "p_up": 49.588962722782085
+  },
+  {
+   "sym": "SBIC",
+   "name": "Stanbic Holdings",
+   "price": 271.5,
+   "chg_1d": -0.9124,
+   "score": 21,
+   "label": "Neutral",
+   "exp_pct": -0.11362680594343422,
+   "low_pct": -2.51218623120979,
+   "high_pct": 2.3439460189892403,
+   "p_up": 47.6098857700624
+  },
+  {
+   "sym": "EABL",
+   "name": "EABL",
+   "price": 272.0,
+   "chg_1d": 0.2765,
+   "score": -40,
+   "label": "Negative",
+   "exp_pct": -0.01216014954039668,
+   "low_pct": -4.535349345939965,
+   "high_pct": 4.725341259455695,
+   "p_up": 49.865687640740305
+  },
+  {
+   "sym": "BKG",
+   "name": "BK Group",
+   "price": 61.0,
+   "chg_1d": -2.7888,
+   "score": -9,
+   "label": "Neutral",
+   "exp_pct": 0.05001994728457415,
+   "low_pct": -5.535807474597276,
+   "high_pct": 5.966146789009108,
+   "p_up": 50.4450436388741
+  },
+  {
+   "sym": "EGAD",
+   "name": "Eaagads",
+   "price": 28.0,
+   "chg_1d": 2.0036,
+   "score": 21,
+   "label": "Neutral",
+   "exp_pct": -0.05550725943964663,
+   "low_pct": -12.431968427401296,
+   "high_pct": 14.070185771922649,
+   "p_up": 49.785265037644834
+  },
+  {
+   "sym": "QMRT",
+   "name": "Quickmart",
+   "price": 7.56,
+   "chg_1d": 1.0695,
+   "score": -29,
+   "label": "Negative",
+   "exp_pct": -0.44816190304178827,
+   "low_pct": -6.224056298482794,
+   "high_pct": 5.683484242266679,
+   "p_up": 46.16365850546275
+  }
+ ],
+ "model": "Groq (openai/gpt-oss-20b)"
+}
