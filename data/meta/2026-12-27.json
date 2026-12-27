@@ -1,7 +1,7 @@
 {
  "date": "2026-12-27",
  "weekday": "Sunday",
- "generated": "2026-12-27T13:03+03:00",
+ "generated": "2026-12-27T17:41+03:00",
  "brief": [
   "NVDA, MSFT, GOOGL lead US big\u2011tech gains; Nairobi NSE sees COOP +0.81%, EGAD +2.00%, BKG drop 2.79%, EABL modest +0.28%.",
   "Cybersecurity alerts: AI\u2011powered ARTEX attack on Orlando Health, Coinbase\u2019s $80M exploit, Kali Linux 2026.4 new tools\u2014review security posture.",
@@ -9,15 +9,27 @@
  ],
  "headlines": [
   {
+   "title": "Best of 2026: Google CEO Says 75% of New Code is AI-Generated",
+   "url": "https://devops.com/best-of-2026-google-ceo-says-75-of-new-code-is-ai-generated",
+   "source": "devops.com",
+   "desk": "DevOps & Cloud"
+  },
+  {
+   "title": "How China\u2019s EVs became an existential threat to the US",
+   "url": "https://www.theverge.com/policy/1060125/michael-dunne-car-wars-china-ev-tsunami-detroit",
+   "source": "The Verge",
+   "desk": "Tech Giants"
+  },
+  {
    "title": "North Korean crypto hacks are reportedly powered by AI and social engineering",
    "url": "https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/",
    "source": "TechCrunch",
    "desk": "Tech Giants"
   },
   {
-   "title": "Study finds AI chatbots abandon safe medical advice when users push back",
-   "url": "https://techcrunch.com/2026/12/26/study-finds-ai-chatbots-abandon-safe-medical-advice-when-users-push-back/",
-   "source": "TechCrunch",
+   "title": "The latest Yoto Mini is my kid\u2019s favorite (and only) gadget",
+   "url": "https://www.theverge.com/tech/1059074/yoto-mini-4th-gen-kids-music-player-hands-on",
+   "source": "The Verge",
    "desk": "Tech Giants"
   },
   {
@@ -25,25 +37,13 @@
    "url": "https://www.bleepingcomputer.com/news/security/orlando-health-confirms-ai-powered-artex-cyberattack/",
    "source": "BleepingComputer",
    "desk": "Cybersecurity"
-  },
-  {
-   "title": "Coinbase confirms Christmas Day exploit after $80 million in crypto withdrawals",
-   "url": "https://www.bleepingcomputer.com/news/security/coinbase-confirms-christmas-day-exploit-after-80-million-in-crypto-withdrawals/",
-   "source": "BleepingComputer",
-   "desk": "Cybersecurity"
-  },
-  {
-   "title": "Best of 2026: Microsoft Confirms Copilot \u2018Super App\u2019 Is Coming This Year \u2014 and It\u2019s About More Than Convenience",
-   "url": "https://devops.com/best-of-2026-microsoft-confirms-copilot-super-app-is-coming-this-year-and-its-about-more-than-convenience",
-   "source": "devops.com",
-   "desk": "DevOps & Cloud"
   }
  ],
  "stories": 29,
- "events_week": 0,
+ "events_week": 6,
  "mood": {
-  "index": 61,
-  "label": "Upbeat"
+  "index": 59,
+  "label": "Mixed"
  },
  "counters": [
   {
