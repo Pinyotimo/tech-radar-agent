@@ -1,62 +1,40 @@
 import json, re, requests
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36", "Accept-Language": "en"}
-r = requests.get("https://www.meetup.com/find/?keywords=tech&location=ke--Nairobi&source=EVENTS", headers=UA, timeout=20)
-m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', r.text, re.S)
-print("P meetup next_data", bool(m), len(m.group(1)) if m else 0)
-if m:
-    nd = json.loads(m.group(1))
-    def walk(o, path=""):
-        if isinstance(o, dict):
-            if o.get("__typename") == "Event":
-                yield path, o
-            for k, v in o.items():
-                yield from walk(v, path + "/" + k)
-        elif isinstance(o, list):
-            for i, v in enumerate(o):
-                yield from walk(v, path + f"[{i}]")
-    evs = list(walk(nd))
-    print("P meetup events", len(evs), evs[0][0] if evs else "")
-    for p, e in evs[:2]:
-        print("P meetup ev", json.dumps(e)[:1800])
-    refs = [k for k in json.dumps(nd)[:0]]
-    st = nd.get("props", {}).get("pageProps", {})
-    print("P meetup pageProps keys", list(st.keys())[:20])
-    ap = st.get("__APOLLO_STATE__") or {}
-    keys = list(ap.keys())
-    print("P apollo keys", len(keys), keys[:12])
-    for k in keys:
-        if k.startswith("Group:"):
-            print("P apollo group", json.dumps(ap[k])[:600]); break
-    for k in keys:
-        if k.startswith("Venue:"):
-            print("P apollo venue", json.dumps(ap[k])[:400]); break
-b = requests.get("https://gdg.community.dev/api/event/?chapter_country=KE&status=Live", headers=UA, timeout=30).json()
-res = b.get("results", [])
-print("P bevy count", b.get("count"), "keys", list(res[0].keys()) if res else None)
-ke = [x for x in res if "Kenya" in json.dumps(x.get("chapter", "")) or "Nairobi" in json.dumps(x)]
-print("P bevy kenya-ish", len(ke))
-for x in res[:2] + ke[:3]:
-    print("P bevy ev", json.dumps({k: x.get(k) for k in ("title", "start_date", "end_date", "url", "event_type_title", "chapter", "venue_city", "venue_name", "cropped_picture_url", "status", "audience_type", "allows_cohosting")})[:900])
-for q in ("https://gdg.community.dev/api/search/?result_types=upcoming_event&country_code=KE&city=Nairobi",
-          "https://gdg.community.dev/api/chapter_region/?country=KE",
-          "https://gdg.community.dev/api/search/?result_types=chapter&country_code=KE"):
+def j(url):
+    r = requests.get(url, headers=UA, timeout=25); return r.status_code, (r.json() if r.headers.get("content-type","").startswith("application/json") else r.text[:300])
+for q in ("https://gdg.community.dev/api/search/?q=nairobi&result_types=chapter",
+          "https://gdg.community.dev/api/search/?q=kenya&result_types=chapter",
+          "https://gdg.community.dev/api/chapter/?country=KE",
+          "https://gdg.community.dev/api/chapter_region/"):
     try:
-        j = requests.get(q, headers=UA, timeout=20).json()
-        rs = j.get("results", j if isinstance(j, list) else [])
-        print("P bevy q", q.split("api/")[1], len(rs), json.dumps(rs[:3])[:900])
+        c, b = j(q); rs = b.get("results", b) if isinstance(b, dict) else b
+        print("P bevy", q.split("api/")[1], c, len(rs) if isinstance(rs, list) else "", json.dumps(rs[:6] if isinstance(rs, list) else rs)[:1400])
     except Exception as e:
-        print("P bevy q ERR", q, e)
-for rng, per in (("max", "daily"), ("max", "weekly"), ("All", "daily"), ("10Y", "weekly"), ("1Y", "daily")):
+        print("P bevy ERR", q, e)
+# chapter page for GDG Nairobi: find id
+for slug in ("gdg-nairobi", "gdg-on-campus-university-of-nairobi-nairobi-kenya"):
     try:
-        j = requests.get(f"https://stockanalysis.com/api/symbol/a/nase-scom/history?range={rng}&period={per}", headers=UA, timeout=20).json()
-        d = j.get("data") or []
-        print("P sa", rng, per, j.get("status"), len(d), d[-1]["t"] if d else None, d[0]["t"] if d else None)
+        r = requests.get(f"https://gdg.community.dev/{slug}/", headers=UA, timeout=25)
+        ids = re.findall(r'"chapter_id"\s*:\s*(\d+)|data-chapter-id="(\d+)"|/api/chapter/(\d+)', r.text)[:5]
+        print("P bevy page", slug, r.status_code, ids, re.findall(r'"id":\s*(\d+),\s*"title":\s*"GDG Nairobi', r.text)[:3])
     except Exception as e:
-        print("P sa ERR", rng, per, e)
-for s in ("coop", "sbic", "eabl", "bkg", "egad", "qmrt"):
-    try:
-        j = requests.get(f"https://stockanalysis.com/api/symbol/a/nase-{s}/history?range=max&period=daily", headers=UA, timeout=20).json()
-        d = j.get("data") or []
-        print("P sa sym", s, j.get("status"), len(d), d[-1]["t"] if d else None)
-    except Exception as e:
-        print("P sa sym ERR", s, e)
+        print("P bevy page ERR", slug, e)
+for path in ("event_slim/for_chapter/{}/?status=Live", "chapter/{}/event/?status=Live", "event/?chapter={}&status=Live"):
+    for cid in (436,):
+        try:
+            c, b = j("https://gdg.community.dev/api/" + path.format(cid)); rs = b.get("results", b) if isinstance(b, dict) else b
+            print("P bevy ev", path, c, len(rs) if isinstance(rs, list) else "", json.dumps(rs[:2] if isinstance(rs, list) else rs)[:700])
+        except Exception as e:
+            print("P bevy ev ERR", path, e)
+for u in ("https://www.meetup.com/find/?location=ke--Nairobi&source=EVENTS&categoryId=546&distance=fiftyMiles",
+          "https://www.meetup.com/find/?keywords=developers&location=ke--Nairobi&source=EVENTS",
+          "https://www.meetup.com/find/?keywords=AI&location=ke--Nairobi&source=EVENTS",
+          "https://www.meetup.com/find/?location=ke--Nairobi&source=EVENTS&eventType=online&categoryId=546"):
+    r = requests.get(u, headers=UA, timeout=25)
+    m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', r.text, re.S)
+    ap = json.loads(m.group(1))["props"]["pageProps"]["__APOLLO_STATE__"] if m else {}
+    evs = [v for k, v in ap.items() if k.startswith("Event:")]
+    print("P meetup", u.split("?")[1], len(evs), [ (e["title"][:40], e["dateTime"][:10], e.get("eventType"), (ap.get(e["group"]["__ref"]) or {}).get("name","")[:30]) for e in evs[:12]])
+    if evs:
+        e = evs[0]; ph = ap.get((e.get("displayPhoto") or {}).get("__ref",""), {})
+        print("P meetup photo", json.dumps(ph)[:300], "venue" , json.dumps(e.get("venue"))[:200], "fee", e.get("feeSettings"), "keys", list(e.keys()))
