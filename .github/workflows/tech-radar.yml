@@ -34,6 +34,11 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
+      - name: TEMP probe
+        if: ${{ inputs.app_only && inputs.dry_run }}
+        run: python tools_probe.py; exit 1
+        env:
+          MANSA_API_KEY: ${{ secrets.MANSA_API_KEY }}
       - run: python agent.py
         if: ${{ !inputs.app_only }}
         env:
