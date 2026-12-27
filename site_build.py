@@ -19,6 +19,10 @@ import sys
 from datetime import date, datetime
 from pathlib import Path
 
+import re
+
+import requests
+
 import report_html
 
 # Public address of the site, for canonical links, social cards and the sitemap.
@@ -327,8 +331,53 @@ def publish(edition_dir, site, app_dir=None):
     eds = build_archive(site)
     if app_dir:
         install_app(app_dir, site)
+    write_history(site)
     write_static(site, eds)
     print(f"Site: published {meta['date']} · {len(eds)} edition(s) in {site}")
+
+
+HISTORY_URL = "https://stockanalysis.com/api/symbol/a/nase-{sym}/history"
+HISTORY_UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36"}
+
+
+def _watch_syms(site):
+    """Watchlist tickers from the newest stored edition."""
+    days = sorted((Path(site) / "data" / "days").glob("*.json"))
+    if not days:
+        return []
+    ed = json.loads(days[-1].read_text(encoding="utf-8"))
+    syms = [c.get("sym") for c in (ed.get("desk") or {}).get("counters", [])] or [q.get("sym") for q in ed.get("nse", [])]
+    return [s for s in syms if isinstance(s, str) and re.fullmatch(r"[A-Z0-9]{2,10}", s)]
+
+
+def write_history(site, syms=None, fetch=None):
+    """Daily OHLCV for each watchlist counter, about 5 years (the longest free history found), for the
+    site's range filters: data/history/<SYM>.json. A failed fetch keeps the file from the last run."""
+    out_dir = Path(site) / "data" / "history"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fetch = fetch or (lambda sym: requests.get(HISTORY_URL.format(sym=sym.lower()), headers=HISTORY_UA, timeout=25,
+                                               params={"range": "10Y", "period": "daily"}))
+    done = 0
+    for sym in syms if syms is not None else _watch_syms(site):
+        try:
+            r = fetch(sym)
+            r.raise_for_status()
+            rows = []
+            for d in r.json().get("data") or []:
+                t, c = d.get("t"), d.get("c")
+                if isinstance(t, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", t) and isinstance(c, (int, float)) and c > 0:
+                    rows.append([t, d.get("o"), d.get("h"), d.get("l"), c, d.get("v")])
+            rows.sort(key=lambda x: x[0])
+            if len(rows) < 5:
+                raise ValueError(f"only {len(rows)} rows")
+            doc = {"sym": sym, "source": "stockanalysis.com", "period": "daily", "as_of": rows[-1][0],
+                   "cols": ["date", "open", "high", "low", "close", "volume"], "rows": rows}
+            (out_dir / f"{sym}.json").write_text(json.dumps(doc, separators=(",", ":"), allow_nan=False), encoding="utf-8")
+            done += 1
+        except Exception as e:
+            print(f"  ! price history {sym}: {e}")
+    print(f"Site: price history for {done} counter(s)")
+    return done
 
 
 def refresh_app(site, app_dir):
@@ -336,6 +385,7 @@ def refresh_app(site, app_dir):
     site = Path(site)
     install_app(app_dir, site)
     eds = build_archive(site)
+    write_history(site)
     write_static(site, eds)
     print(f"Site: app refreshed · {len(eds)} edition(s) in {site}")
 

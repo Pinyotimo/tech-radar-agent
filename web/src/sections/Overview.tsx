@@ -5,12 +5,15 @@ import { isNum, pct, tone } from "../lib/format";
 import { Card, Chip, Empty, Out } from "../components/ui";
 import NewsCard from "../components/NewsCard";
 import { DeskTable } from "./Desk";
+import { useLive, withLive } from "../lib/live";
 
 export default function Overview({ ed }: { ed: Edition }) {
-  const nse = ed.nse.filter((r) => isNum(r.pct));
+  const live = useLive(ed.meta.date);
+  const nse = ed.nse.map((r) => withLive(r, live.get(r.sym))).filter((r) => isNum(r.pct));
   const best = nse.length ? nse.reduce((a, b) => ((b.pct ?? 0) > (a.pct ?? 0) ? b : a)) : undefined;
   const worst = nse.length ? nse.reduce((a, b) => ((b.pct ?? 0) < (a.pct ?? 0) ? b : a)) : undefined;
-  const mk = ed.nse_market.filter((r) => isNum(r.pct));
+  const market = live.applies ? Array.from(live.quotes.values()) : ed.nse_market;
+  const mk = market.filter((r) => isNum(r.pct));
   const adv = mk.filter((r) => (r.pct ?? 0) > 0).length;
   const dec = mk.filter((r) => (r.pct ?? 0) < 0).length;
   const gavg = ed.glob.length ? ed.glob.reduce((s, r) => s + (r.pct ?? 0), 0) / ed.glob.length : undefined;
@@ -19,7 +22,7 @@ export default function Overview({ ed }: { ed: Edition }) {
   const tiles = [
     { l: "Best NSE watchlist", v: best ? best.sym : "n/a", s: best ? pct(best.pct) : "no close", t: tone(best?.pct), I: Landmark },
     { l: "Weakest NSE watchlist", v: worst ? worst.sym : "n/a", s: worst ? pct(worst.pct) : "no close", t: tone(worst?.pct), I: Landmark },
-    { l: "NSE breadth", v: mk.length ? <span className="inline-flex items-center gap-2"><span className="inline-flex items-center gap-0.5">{adv}<ArrowUp className="size-4 text-green-400" /></span><span className="inline-flex items-center gap-0.5">{dec}<ArrowDown className="size-4 text-red-400" /></span></span> : "n/a", s: `${ed.nse_market.length} counters priced`, t: adv > dec ? "up" : dec > adv ? "down" : "flat", I: Activity },
+    { l: "NSE breadth", v: mk.length ? <span className="inline-flex items-center gap-2"><span className="inline-flex items-center gap-0.5">{adv}<ArrowUp className="size-4 text-green-400" /></span><span className="inline-flex items-center gap-0.5">{dec}<ArrowDown className="size-4 text-red-400" /></span></span> : "n/a", s: `${market.length} counters priced${live.applies ? " · live" : ""}`, t: adv > dec ? "up" : dec > adv ? "down" : "flat", I: Activity },
     { l: "Big tech avg (1D)", v: pct(gavg), s: `${ed.glob.length} stocks`, t: tone(gavg), I: Cpu },
     { l: "High-priority stories", v: String(high), s: `of ${ed.news.length} collected`, t: "flat", I: Flame },
     { l: "Events this week", v: String(week), s: `${ed.events.filter((e) => e.register_now).length} to register now`, t: "flat", I: CalendarDays },
@@ -61,7 +64,7 @@ export default function Overview({ ed }: { ed: Edition }) {
           <h3 className="flex items-center gap-2 text-lg font-bold"><Landmark className="size-5 text-accent" />NSE watchlist signals</h3>
           <Link to="?tab=desk" className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">Open Investor Desk <ArrowRight className="size-4" /></Link>
         </div>
-        {ed.desk.counters.length ? <DeskTable counters={ed.desk.counters} compact /> : <Empty>No watchlist prices in this edition.</Empty>}
+        {ed.desk.counters.length ? <DeskTable counters={ed.desk.counters} compact date={ed.meta.date} /> : <Empty>No watchlist prices in this edition.</Empty>}
         <p className="mt-2 text-xs text-muted">Signals and 5-day ranges are rule-based estimates, not advice.</p>
       </div>
 

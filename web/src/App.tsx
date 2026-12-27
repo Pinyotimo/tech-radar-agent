@@ -4,6 +4,7 @@ import { Suspense, lazy, useEffect } from "react";
 import { HashRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ThemeProvider } from "./lib/ThemeContext";
 import { useArchive } from "./lib/data";
+import { LiveProvider } from "./lib/live";
 import Home from "./pages/Home";
 const Day = lazy(() => import("./pages/Day"));
 import Layout, { Loading } from "./components/Layout";
@@ -43,6 +44,7 @@ export default function App() {
     <ThemeProvider>
       <MotionConfig reducedMotion="user">
       <TooltipProvider delayDuration={200}>
+      <LiveProvider>
       <HashRouter>
         <ScrollToTop />
         <Routes>
@@ -52,6 +54,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </HashRouter>
+      </LiveProvider>
       </TooltipProvider>
       </MotionConfig>
     </ThemeProvider>

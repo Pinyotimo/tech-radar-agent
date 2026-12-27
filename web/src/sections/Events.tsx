@@ -14,16 +14,28 @@ const FILTERS: [string, string, (e: EventItem) => boolean][] = [
   ["soon", "Register soon", (e) => !!e.register_now],
 ];
 
+// Cover images only from the listing services' own CDNs (also allowed by the CSP img-src).
+const COVER_HOSTS = ["images.lumacdn.com", "secure.meetupstatic.com"];
+const coverUrl = (u?: string) => {
+  try {
+    const x = new URL(u ?? "");
+    return x.protocol === "https:" && COVER_HOSTS.includes(x.hostname) ? x.href : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 const until = (d?: number) => (d === undefined ? "" : d === 0 ? "Today" : d === 1 ? "Tomorrow" : d > 1 ? `In ${d} days` : "Started");
 
 function EventCard({ ev }: { ev: EventItem }) {
   const start = ev.start ? new Date(ev.start) : null;
   const when = start ? start.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" }) : "Date not listed";
+  const cover = coverUrl(ev.cover);
   const where = ev.online ? "Online" : [ev.area, ev.city].filter(Boolean).join(", ") || "Location on request";
   return (
     <article className="card flex min-w-0 flex-col overflow-hidden transition hover:-translate-y-0.5">
-      <div className="relative h-36 bg-surface-2 bg-cover bg-center" style={ev.cover ? { backgroundImage: `url("${ev.cover}")` } : { background: "linear-gradient(135deg,#1b2b4a,#db2777)" }}>
-        {!ev.cover && <CalendarDays className="absolute left-1/2 top-1/2 size-10 -translate-1/2 text-white/70" />}
+      <div className="relative h-36 bg-surface-2 bg-cover bg-center" style={cover ? { backgroundImage: `url("${cover}")` } : { background: "linear-gradient(135deg,#1b2b4a,#db2777)" }}>
+        {!cover && <CalendarDays className="absolute left-1/2 top-1/2 size-10 -translate-1/2 text-white/70" />}
         {start && (
           <div className="absolute -bottom-5 left-4 rounded-xl bg-surface px-3 py-1.5 text-center leading-none shadow-lg">
             <b className="block font-mono text-xl">{start.toLocaleDateString("en-GB", { day: "2-digit", timeZone: "Africa/Nairobi" })}</b>
@@ -62,7 +74,7 @@ export default function Events({ ed }: { ed: Edition }) {
   const list = ed.events.filter(test);
   return (
     <div className="space-y-4">
-      <SectionTitle title="Nairobi technology events" sub="Upcoming meetups, workshops and hackathons from Luma." icon={<CalendarDays />} />
+      <SectionTitle title="Nairobi technology events" sub="Upcoming meetups, workshops and hackathons from Luma, Meetup and Google Developer Groups." icon={<CalendarDays />} />
       <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {FILTERS.map(([k, l, t]) => (
           <button key={k} onClick={() => setF(k)} className={`flex-none rounded-full border px-3 py-1.5 text-[13px] font-semibold ${f === k ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--surface)]" : "border-line bg-surface text-ink-2"}`}>

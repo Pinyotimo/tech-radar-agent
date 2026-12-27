@@ -94,7 +94,7 @@ GLOBAL_TECH = {"NVIDIA": "NVDA", "Microsoft": "MSFT", "Apple": "AAPL",
 DATA_DIR = Path("data")
 DATA_DIR.mkdir(exist_ok=True)
 HISTORY_CSV = DATA_DIR / "nse_history.csv"
-REDDIT_CACHE = DATA_DIR / "reddit_cache.json"
+COMMUNITY_CACHE = DATA_DIR / "community_cache.json"
 ALERT_STATE = DATA_DIR / "alert_state.json"
 NEWS_CACHE = DATA_DIR / "news_cache.json"
 NEWS_HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; TechRadarAgent/2.0; personal use)"}
@@ -149,8 +149,9 @@ NEWS_FEEDS = {
         "https://www.capitalfm.co.ke/business/feed/",
     ],
 }
-REDDIT_LANGS = {"Rust": "rust", "C#": "csharp", "Java": "java",
-                "Node.js": "node", "Kenya Tech": "KenyaTech"}
+# dev.to tags for the community section (Reddit refuses GitHub's servers without API keys).
+COMMUNITY_TAGS = {"Rust": "rust", "C#": "csharp", "Java": "java",
+                  "Node.js": "node", "Kenya Tech": "kenya"}
 
 # Luma's public "discover" feed for Nairobi (id taken from https://lu.ma/nairobi).
 LUMA_PLACE_ID = "discplace-YSx1DPerjjIyq7M"
@@ -994,7 +995,7 @@ def github_charts(g):
     return fig_to_image(fig)
 
 
-# ------------------------------------------------------------------ 4. NEWS + REDDIT
+# ------------------------------------------------------------------ 4. NEWS + COMMUNITY (dev.to)
 def _plain(html_text, limit=300):
     """Feed summaries are HTML; keep the publisher's own text, trimmed at a word boundary."""
     txt = unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html_text or ""))).strip()
@@ -1182,7 +1183,7 @@ def _luma_event(x):
             "spots": tk.get("spots_remaining"), "approval": tk.get("require_approval"), "source": "Luma"}
 
 
-def collect_events():
+def _luma_events():
     """Upcoming Nairobi events from Luma's public discover feed (falls back to the city page's
     embedded data). Times are converted to Nairobi time. Nothing is inferred beyond what Luma lists."""
     headers = {"User-Agent": "Mozilla/5.0 (compatible; TechRadarAgent/1.0; personal use)"}
@@ -1211,52 +1212,162 @@ def collect_events():
     return out
 
 
+# Meetup's public "find" pages embed the event list (Apollo state); no key needed. Nairobi, Technology
+# category plus two keyword searches that catch tech groups filed elsewhere.
+MEETUP_SEARCHES = ("categoryId=546", "keywords=developers", "keywords=AI")
+MEETUP_UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36",
+             "Accept-Language": "en"}
+GDG_COUNTRY = "KE"
+
+
+def _iso_tz(v):
+    try:
+        return datetime.fromisoformat(str(v).replace("Z", "+00:00")).astimezone(TZ).isoformat()
+    except (TypeError, ValueError):
+        return None
+
+
+def _meetup_events():
+    out, seen = [], set()
+    for q in MEETUP_SEARCHES:
+        try:
+            r = requests.get(f"https://www.meetup.com/find/?{q}&location=ke--Nairobi&source=EVENTS",
+                             headers=MEETUP_UA, timeout=20)
+            r.raise_for_status()
+            m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', r.text, re.S)
+            ap = json.loads(m.group(1))["props"]["pageProps"]["__APOLLO_STATE__"] if m else {}
+        except Exception as e:
+            print(f"  ! meetup {q}: {e}")
+            continue
+        ref = lambda o: ap.get((o or {}).get("__ref", ""), {}) if isinstance(o, dict) else {}
+        for k, e in ap.items():
+            if not k.startswith("Event:") or e.get("id") in seen:
+                continue
+            url, title, start = e.get("eventUrl") or "", (e.get("title") or "").strip(), _iso_tz(e.get("dateTime"))
+            if not (title and start and url.startswith("https://www.meetup.com/")):
+                continue
+            seen.add(e.get("id"))
+            photo = ref(e.get("displayPhoto") or e.get("featuredEventPhoto"))
+            venue = ref(e.get("venue")) if isinstance(e.get("venue"), dict) else {}
+            fee = e.get("feeSettings")
+            out.append({"name": title, "url": url, "start": start, "end": _iso_tz(e.get("endTime")),
+                        "location_type": "online" if e.get("eventType") == "ONLINE" else "offline",
+                        "city": venue.get("city"), "area": venue.get("name"),
+                        "organizer": ref(e.get("group")).get("name"),
+                        "cover": photo.get("highResUrl") or photo.get("standardUrl"),
+                        "is_free": fee is None, "price_text": (f"{fee.get('currency', '')} {fee.get('amount', '')}".strip()
+                                                             if isinstance(fee, dict) else None),
+                        "guests": (e.get("rsvps") or {}).get("totalCount"), "availability": None,
+                        "source": "Meetup"})
+        time.sleep(1)
+    return out
+
+
+def _gdg_events():
+    """Google Developer Groups (gdg.community.dev): the public list of live events, Kenyan chapters only."""
+    r = requests.get("https://gdg.community.dev/api/event/", params={"status": "Live"}, headers=MEETUP_UA, timeout=30)
+    r.raise_for_status()
+    out = []
+    for x in r.json().get("results", []):
+        ch = x.get("chapter") or {}
+        url, title, start = x.get("url") or "", (x.get("title") or "").strip(), _iso_tz(x.get("start_date"))
+        if ch.get("country") != GDG_COUNTRY or not (title and start and url.startswith("https://gdg.community.dev/")):
+            continue
+        online = bool(re.search(r"\b(virtual|online|webinar)\b", title, re.I))
+        out.append({"name": title, "url": url, "start": start, "end": _iso_tz(x.get("end_date")),
+                    "location_type": "online" if online else "offline", "city": ch.get("city"), "area": None,
+                    "organizer": ch.get("title"), "cover": None, "is_free": None, "price_text": None,
+                    "source": "GDG"})
+    return out
+
+
+def _event_key(ev):
+    return (re.sub(r"[^a-z0-9]+", "", ev["name"].lower())[:40], (ev.get("start") or "")[:10])
+
+
+def collect_events():
+    """Upcoming Nairobi tech events from Luma, Meetup and Google Developer Groups, merged and de-duplicated
+    (same title and day). Each source fails on its own; counts per source go in collect_events.counts."""
+    merged, keys = [], set()
+    collect_events.counts = {}
+    for name, fn in (("Luma", _luma_events), ("Meetup", _meetup_events), ("GDG", _gdg_events)):
+        try:
+            evs = fn()
+        except Exception as e:
+            print(f"  ! {name} events: {e}")
+            evs = []
+        collect_events.counts[name] = len(evs)
+        for ev in evs:
+            k = _event_key(ev)
+            if k not in keys:
+                keys.add(k)
+                merged.append(ev)
+    print("  events: " + ", ".join(f"{k} {v}" for k, v in collect_events.counts.items()))
+    return merged
+
+
+collect_events.counts = {}
+
+
 def _sub_of(url):
     m = re.search(r"/r/([^/]+)/", url or "")
     return m.group(1).lower() if m else ""
 
 
-def collect_reddit():
-    """One combined RSS request (avoids 429s), per-sub fallback, then last-good cache."""
+COMMUNITY_CACHE_DAYS = 3   # never show cached posts older than this as today's discussion
+DEVTO_UA = {"User-Agent": "tech-radar-agent/2.1 (personal daily digest)", "Accept": "application/vnd.forem.api-v1+json"}
+
+
+def _devto_posts(tag):
+    """Most-reacted dev.to articles for a tag: the last day first, the last week for quiet tags."""
+    for days in (1, 7):
+        r = requests.get("https://dev.to/api/articles", params={"tag": tag, "top": days, "per_page": 5},
+                         headers=DEVTO_UA, timeout=15)
+        r.raise_for_status()
+        posts = [{"title": a["title"], "url": a["url"], "score": a.get("positive_reactions_count"),
+                  "comments": a.get("comments_count"), "author": (a.get("user") or {}).get("name"),
+                  "published": a.get("published_at")}
+                 for a in r.json() if a.get("title") and str(a.get("url", "")).startswith("https://dev.to/")]
+        if posts:
+            return posts[:5], days
+    return [], None
+
+
+def collect_community():
+    """Top dev.to posts per tag, with a last-good cache no older than COMMUNITY_CACHE_DAYS."""
     cache = {}
-    if REDDIT_CACHE.exists():
+    if COMMUNITY_CACHE.exists():
         try:
-            cache = json.loads(REDDIT_CACHE.read_text(encoding="utf-8"))
+            cache = json.loads(COMMUNITY_CACHE.read_text(encoding="utf-8"))
         except Exception:
             cache = {}
-    headers = {"User-Agent": "Mozilla/5.0 (compatible; TechRadarAgent/1.0; personal use)"}
-    by_sub = defaultdict(list)
-    combined_ok = False
-    try:
-        r = requests.get("https://www.reddit.com/r/" + "+".join(REDDIT_LANGS.values()) + "/top.rss",
-                         params={"t": "day", "limit": 100}, headers=headers, timeout=15)
-        r.raise_for_status()
-        for e in feedparser.parse(r.content).entries:
-            by_sub[_sub_of(e.link)].append({"title": e.title, "url": e.link, "score": None, "comments": None})
-        combined_ok = bool(by_sub)
-    except Exception as e:
-        print(f"  ! reddit combined: {e}")
-
+    oldest = (NOW - timedelta(days=COMMUNITY_CACHE_DAYS)).strftime("%Y-%m-%d")
     out = {}
-    for label, sub in REDDIT_LANGS.items():
-        posts = by_sub.get(sub.lower(), [])[:5]
-        if not posts and combined_ok:                 # combined worked but this sub was too quiet
-            try:
-                time.sleep(4)
-                r = requests.get(f"https://www.reddit.com/r/{sub}/top.rss?t=day", headers=headers, timeout=10)
-                r.raise_for_status()
-                posts = [{"title": e.title, "url": e.link, "score": None, "comments": None}
-                         for e in feedparser.parse(r.content).entries[:5]]
-            except Exception as e:
-                print(f"  ! reddit r/{sub}: {e}")
+    collect_community.cached, collect_community.week = {}, []
+    for label, tag in COMMUNITY_TAGS.items():
+        posts = []
+        try:
+            posts, days = _devto_posts(tag)
+            if days == 7:
+                collect_community.week.append(label)
+        except Exception as e:
+            print(f"  ! dev.to #{tag}: {e}")
         if posts:
-            cache[label] = posts
-        elif cache.get(label):
-            print(f"  ... r/{sub}: using cached posts")
-            posts = cache[label]
+            cache[label] = {"date": TODAY, "posts": posts}
+        else:
+            hit = cache.get(label)
+            if isinstance(hit, dict) and hit.get("date", "") >= oldest and hit.get("posts"):
+                print(f"  ... #{tag}: using posts cached on {hit['date']}")
+                posts = hit["posts"]
+                collect_community.cached[label] = hit["date"]
         out[label] = posts
-    REDDIT_CACHE.write_text(json.dumps(cache), encoding="utf-8")
+        time.sleep(1)
+    cache = {k: v for k, v in cache.items() if isinstance(v, dict) and v.get("date", "") >= oldest}
+    COMMUNITY_CACHE.write_text(json.dumps(cache), encoding="utf-8")
     return out
+
+
+collect_community.cached, collect_community.week = {}, []
 
 
 def reddit_chart(reddit):
@@ -1267,11 +1378,11 @@ def reddit_chart(reddit):
     comments = [sum(p["comments"] or 0 for p in reddit[k]) for k in labels]
     fig, ax = plt.subplots(figsize=(8, 2.8))
     x = range(len(labels))
-    ax.bar([i - 0.2 for i in x], scores, 0.4, color=BLUE, label="Upvotes (top 5)")
+    ax.bar([i - 0.2 for i in x], scores, 0.4, color=BLUE, label="Reactions (top 5)")
     ax.bar([i + 0.2 for i in x], comments, 0.4, color="#F59E0B", label="Comments (top 5)")
     ax.set_xticks(list(x))
     ax.set_xticklabels(labels)
-    ttl(ax, "Reddit buzz by language - today")
+    ttl(ax, "dev.to buzz by topic - today")
     ax.legend(frameon=False, fontsize=8)
     return fig_to_image(fig)
 
@@ -1742,13 +1853,13 @@ def collect_alerts(state):
                     "title": f"{section_name}: {item['title']}",
                     "url": item["url"],
                 })
-    reddit = safe(collect_reddit, {}, "reddit alerts")
+    reddit = safe(collect_community, {}, "dev.to alerts")
     for section_name, items in reddit.items():
         for item in items:
             if any(k in item["title"].lower() for k in ALERT_KEYWORDS):
                 _add_alert(alerts, state, {
-                    "id": f"reddit:{item['url']}",
-                    "title": f"Reddit {section_name}: {item['title']}",
+                    "id": f"devto:{item['url']}",
+                    "title": f"dev.to {section_name}: {item['title']}",
                     "url": item["url"],
                 })
     return alerts
@@ -2215,7 +2326,7 @@ def _events_section(prep):
     evs = sorted(prep.get("events") or [], key=lambda x: x["dt"])
     s = [_anchor("events")]
     s += section("5  Nairobi Technology Events", 60, "events")
-    s.append(P(f"{len(evs)} upcoming event{'s' if len(evs) != 1 else ''} from the connected Luma feed. "
+    s.append(P(f"{len(evs)} upcoming event{'s' if len(evs) != 1 else ''} from Luma, Meetup and Google Developer Groups. "
               "Registration, price and venue are exactly what the event page listed at collection time.",
               CAPTION))
     if not evs:
@@ -2231,14 +2342,14 @@ def _events_section(prep):
             Paragraph(f'<b>{ev["dt"]:%a %d %b %Y}</b><br/>{ev["dt"]:%H:%M} EAT<br/>'
                       f'<font color="{B_MUTED}">{report_html.until(ev["dt"], NOW)}</font>', SMALL),
             Paragraph(_link(ev["name"], ev.get("url", ""), bold=True) +
-                      f'<br/><font color="{B_MUTED}">{escape(latin(ev.get("organizer") or "Luma"))}</font>', TBL),
+                      f'<br/><font color="{B_MUTED}">{escape(latin(ev.get("organizer") or ev.get("source") or "Luma"))}</font>', TBL),
             Paragraph(escape(latin(_event_venue(ev))), SMALL),
             Paragraph(escape(latin(_event_price(ev))), SMALL),
             Paragraph(f'<font color="{color}"><b>{status}</b></font>', SMALL),
         ])
     s.append(_table(["When (EAT)", "Event / organizer", "Venue", "Price", "Registration"], rows,
                    [28, 64, 34, 22, 32]))
-    s.append(P("Source: Luma public Nairobi feed (lu.ma). Instagram, WhatsApp, LinkedIn and Microsoft "
+    s.append(P("Sources: Luma, Meetup and Google Developer Groups public listings for Nairobi. Instagram, WhatsApp, LinkedIn and Microsoft "
               "Events are not connected yet, so no events from those platforms are listed. Verify the "
               "event page before travelling; registration status can change after collection.",
               CAPTION))
@@ -2383,7 +2494,7 @@ def _cover(ctx, prep, brief, page_map):
     items, dup = _dedupe_news((prep or {}).get("items") or [])
     tiles.append(("NEWS STORIES", f"{len(items)}", f"{dup} duplicate(s) removed", None))
     if (prep or {}).get("events"):
-        tiles.append(("UPCOMING EVENTS", f"{len(prep['events'])}", "Luma feed", None))
+        tiles.append(("UPCOMING EVENTS", f"{len(prep['events'])}", "Luma, Meetup, GDG", None))
     else:
         tiles.append(("UPCOMING EVENTS", "0", "no feed data", None))
     strip = kpi_tiles(tiles)
@@ -2402,7 +2513,7 @@ def _cover(ctx, prep, brief, page_map):
         ("5", "Nairobi Technology Events", f"{len((prep or {}).get('events') or [])} upcoming events", "events"),
         ("6", "Global Technology Stocks", f"{len(ctx.get('glob') or [])} quotes, 30-day performance", "global"),
         ("7", "MMFs & Special Funds", f"{len((ctx.get('mmf') or {}).get('watch') or [])} watched, full universe", "mmf"),
-        ("8", "Developer Intelligence & Community", "GitHub activity + Reddit community opinion", "dev"),
+        ("8", "Developer Intelligence & Community", "GitHub activity + dev.to community posts", "dev"),
         ("9", "Opportunities & Watchlist", f"{len((prep or {}).get('ops') or [])} rule-built leads", "ops"),
         ("A", "Appendix", "Data-source status and generation metadata", "appendix"),
     ]
@@ -3097,7 +3208,7 @@ def _dev_section(ctx):
     reddit = ctx.get("reddit") or {}
     s = [_anchor("dev")]
     s += section("8  Developer Intelligence & Community", 80, "dev")
-    s.append(P("GitHub API activity (verified data) and Reddit community discussion (opinion, not fact).",
+    s.append(P("GitHub API activity (verified data) and dev.to community posts (opinion, not fact).",
               CAPTION))
     s.append(P(f"GitHub · {GITHUB_USER}", H3))
     if gh:
@@ -3136,7 +3247,7 @@ def _dev_section(ctx):
                            "languages or pushes are shown; zero is not asserted.", BODY)],
                         B_AMBER, B_SOFT_AMBER))
 
-    s.append(P("Reddit · community opinion (not fact)", H3))
+    s.append(P("dev.to · community opinion (not fact)", H3))
     posts_by = {k: v for k, v in reddit.items() if v}
     if posts_by:
         rows = []
@@ -3144,13 +3255,12 @@ def _dev_section(ctx):
             top = "<br/>".join(_link(p.get("title", ""), p.get("url", "")) for p in posts[:3])
             rows.append([Paragraph(escape(latin(sub)), TBL_B), Paragraph(str(len(posts)), TBL_C),
                          Paragraph(top, SMALL)])
-        s.append(_table(["Subreddit", "Posts (top 5)", "Top discussions"], rows, [36, 28, 116]))
-        s.append(P("Source: Reddit top RSS (last day). The RSS feed supplies titles and links only; scores "
-                  "and comment counts are not provided, so no engagement chart is drawn. These are community "
-                  "opinions, not verified facts.", CAPTION))
+        s.append(_table(["Topic", "Posts (top 5)", "Top posts"], rows, [36, 28, 116]))
+        s.append(P("Source: dev.to API, most-reacted posts per tag in the last day (last week for quiet tags). "
+                  "These are community opinions, not verified facts.", CAPTION))
     else:
-        s.append(callout([P("NO REDDIT POSTS · EMPTY SOURCE", H3),
-                         P("Reddit returned no posts for this run. This is an empty source result, not a claim "
+        s.append(callout([P("NO DEV.TO POSTS · EMPTY SOURCE", H3),
+                         P("dev.to returned no posts for this run. This is an empty source result, not a claim "
                            "that no discussion exists.", BODY)], B_AMBER, B_SOFT_AMBER))
     return s
 
@@ -3189,7 +3299,7 @@ def _ops_section(prep):
     for b in [
         "NSE or global mover beyond your alert threshold (3% by default) or a 30-day move beyond 12%.",
         "News flagged high impact, funding/M&A, or matching your alert keywords; the why is AI only when generated.",
-        "Upcoming tech/hackathon events from the connected Luma feed, nearest first.",
+        "Upcoming tech/hackathon events from Luma, Meetup and GDG, nearest first.",
         "Duplicates by normalised URL/title are removed before the list is shown.",
     ]:
         s.append(bullet(b))
@@ -3220,9 +3330,9 @@ def _appendix_section(ctx, prep):
         ["Events / leads", f"{len(prep.get('events') or [])} events · {len(prep.get('ops') or [])} raw leads"],
         ["Market counters", f"{len(ctx.get('nse_market') or [])} NSE · {len(ctx.get('glob') or [])} global"],
         ["MMF universe", f"{len(mmf.get('mmfs') or [])} MMFs · {len(mmf.get('special') or [])} special-fund rows"],
-        ["GitHub / Reddit", ("GitHub data available" if ctx.get("gh") else "GitHub unavailable")
-                           + f" · {sum(len(v) for v in (ctx.get('reddit') or {}).values())} Reddit posts"],
-        ["Data files", "nse_history.csv · nse_weekly.json · mmf_history.json · news_cache.json · reddit_cache.json"],
+        ["GitHub / dev.to", ("GitHub data available" if ctx.get("gh") else "GitHub unavailable")
+                           + f" · {sum(len(v) for v in (ctx.get('reddit') or {}).values())} dev.to posts"],
+        ["Data files", "nse_history.csv · nse_weekly.json · mmf_history.json · news_cache.json · community_cache.json"],
         ["PDF builder", "agent.py build_pdf() - ReportLab A4 portrait, clickable links, page numbers"],
     ]
     s.append(_table(["Field", "Value"], meta, [45, 135]))
@@ -3672,7 +3782,7 @@ def run_agent():
     glob = safe(global_tech, [], "global tech")
     gh_data = safe(collect_github, None, "github")
     news = safe(collect_news, {}, "news")
-    reddit = safe(collect_reddit, {}, "reddit")
+    reddit = safe(collect_community, {}, "dev.to")
     events = safe(collect_events, [], "luma events")
     mmf = safe(collect_mmfs, {}, "mmf")
     corp = safe(collect_corporate_actions, {}, "corporate actions")
@@ -3694,7 +3804,7 @@ def run_agent():
     if glob:
         context += "US big tech 1d: " + ", ".join(f"{r['sym']} {fmt_pct(r['pct'])}" for r in glob) + "\n"
     if events:
-        context += "Nairobi events (Luma): " + "; ".join(
+        context += "Nairobi events (Luma, Meetup, GDG): " + "; ".join(
             f"{e['name']} on {e['start'][:10]}" for e in events[:5]) + "\n"
     if gh_data:
         context += f"GitHub: {gh_data['total14']} commits in 14 days\n"
@@ -3719,7 +3829,7 @@ def run_agent():
     ctx = {
         "now": NOW, "llm_name": LLM_NAME, "location": LOCATION["name"], "weather": weather, "wmo": WMO,
         "nse": nse, "glob": glob, "gh": gh_data, "github_user": GITHUB_USER, "news": news,
-        "news_take": news_take, "reddit": reddit, "reddit_subs": REDDIT_LANGS, "brief": brief,
+        "news_take": news_take, "reddit": reddit, "reddit_subs": COMMUNITY_TAGS, "brief": brief,
         "market_take": market_take, "events": events, "keywords": ALERT_KEYWORDS,
         "move_threshold": ALERT_MOVE_THRESHOLD, "mmf": mmf, "corporate_actions": corp,
         "weekly": weekly, "nse_source": nse_source,
@@ -3732,9 +3842,13 @@ def run_agent():
             _status("US big tech", glob, f"Yahoo Finance: {len(glob)} stocks", "yfinance unavailable"),
             _status("Tech news (RSS)", news and any(news.values()),
                     f"{sum(len(v) for v in news.values())} stories from {len(news)} desks", "all feeds failed"),
-            _status("Nairobi events (Luma)", events, f"{len(events)} upcoming events", "Luma unavailable"),
-            _status("Reddit", reddit and any(reddit.values()), f"{sum(len(v) for v in reddit.values())} posts",
-                    "blocked / no posts"),
+            _status("Nairobi events", events,
+                    f"{len(events)} upcoming events (" + ", ".join(f"{k} {v}" for k, v in collect_events.counts.items()) + ")",
+                    "Luma, Meetup and GDG unavailable"),
+            _status("dev.to", reddit and any(reddit.values()),
+                    f"{sum(len(v) for v in reddit.values())} posts"
+                    + (f", cached for {', '.join(collect_community.cached)}" if collect_community.cached else ""),
+                    "dev.to returned no posts"),
             _status("GitHub", gh_data, "activity, repos and commits", "GitHub API unavailable"),
             _status("Weather", weather, "Open-Meteo", "Open-Meteo unavailable"),
             _status("AI analysis", brief, LLM_NAME, f"{LLM_NAME} unavailable - reports show data only"),

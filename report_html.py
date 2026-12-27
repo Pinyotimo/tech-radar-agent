@@ -178,8 +178,8 @@ def prepare(ctx):
         if ev["is_tech"] or ev["is_hack"]:
             ops.append({"kind": "Event", "icon": "calendar-check", "title": ev["name"],
                         "why": f"{until(ev['dt'], now)} · {'Free' if ev.get('is_free') else ev.get('price_text') or 'Paid'}"
-                               f"{' · filling up' if ev.get('near_capacity') else ''} · {ev.get('organizer') or 'Luma'}",
-                        "url": ev.get("url"), "source": "Luma"})
+                               f"{' · filling up' if ev.get('near_capacity') else ''} · {ev.get('organizer') or ev.get('source') or 'Luma'}",
+                        "url": ev.get("url"), "source": ev.get("source") or "Luma"})
     for r in ctx.get("nse") or []:
         if r.get("pct") is not None and abs(r["pct"]) >= th:
             ops.append({"kind": "NSE mover", "icon": arrow(r["pct"]), "title": f"{r['sym']} moved {fmt_pct(r['pct'])}",
@@ -430,7 +430,7 @@ BADGE = {
     "verify": ("circle-help", "Needs verification", "Not an official or structured source"),
     "verified": ("badge-check", "Market data", "Prices from a market data source"),
     "ai": ("sparkles", "AI analysis", "Model-generated interpretation, not a fact"),
-    "community": ("users", "Community opinion", "Reddit posts are opinions, not facts"),
+    "community": ("users", "Community opinion", "dev.to posts are opinions, not facts"),
     "free": ("ticket", "Free", "Listed as free on the event page"),
     "paid": ("ticket", "Paid", "Listed as paid on the event page"),
     "online": ("monitor", "Online", ""),
@@ -610,7 +610,7 @@ def s_exec(ctx, P):
     avg_v = f"{avg:.2f}%" if avg is not None else "n/a"
     nxt_v = nxt["dt"].strftime("%a %d %b") if nxt else "None scheduled"
     nxt_note = (f"{e(trunc(nxt['name'], 42))} · {until(nxt['dt'], now)}" if nxt
-                else "Luma returned no upcoming event")
+                else "No upcoming event listed")
     snap_html = "".join([
         snap("NSE best", best_v, f"{best['sym']} · watchlist" if best else "No NSE close yet", "nse",
              "trending-up", "up" if best and best["pct"] > 0 else ("down" if best and best["pct"] < 0 else "")),
@@ -625,7 +625,7 @@ def s_exec(ctx, P):
     jump = ('<nav class="jump" aria-label="Jump to"><span>Jump to</span>'
             + "".join(f'<a href="#{sid}">{e(t)}</a>' for sid, t in (
                 ("news", "Technology News"), ("aidev", "Developer Intelligence"), ("events", "Nairobi Events"),
-                ("stocks", "Global Stocks"), ("mmf", "MMFs & Investments"), ("reddit", "Reddit & Community")))
+                ("stocks", "Global Stocks"), ("mmf", "MMFs & Investments"), ("reddit", "dev.to & Community")))
             + '</nav>')
     gen = now.strftime("%H:%M EAT, %d %b %Y")
     body = (f'<div class="hero"><div class="hero-l"><div class="hero-k">{icon("radar")}Executive briefing · {e(ctx["now"].strftime("%A"))}</div>'
@@ -709,7 +709,7 @@ def s_events(ctx, P):
     cards = "".join(event_card(ev, now) for ev in sorted(evs, key=lambda x: (-x["register_now"], x["dt"])))
     grid = (f'<div class="chips" role="toolbar" aria-label="Filter events">{chips}</div>'
             f'<div class="ev-grid" data-filterable>{cards}</div>' if cards else
-            empty("Luma returned no upcoming Nairobi events this run."))
+            empty("Luma, Meetup and GDG returned no upcoming Nairobi events this run."))
     mentions = P["news_mentions"][:6]
     mm = (f'<h3 class="sub-h">{icon("megaphone")}Event mentions in Kenyan tech news {badge("verify")}</h3>'
           f'<p class="note">Headlines that mention summits, launches or hackathons. Dates and registration are not extracted. Open the article to confirm.</p>'
@@ -717,8 +717,8 @@ def s_events(ctx, P):
     nc = not_connected("Instagram, WhatsApp channels, LinkedIn, Microsoft Events, university & community calendars",
                        "More Nairobi, Kiambu and Thika events with banners, deadlines and registration links.",
                        "These platforms have no public feed. They need an API token, a feed you subscribe to, "
-                       "or forwarding posts to the agent. Until then only Luma is covered.")
-    body = grid + provenance(f"Luma public discover feed for Nairobi · {len(evs)} upcoming in-person events · "
+                       "or forwarding posts to the agent. Until then Luma, Meetup and GDG are covered.")
+    body = grid + provenance(f"Luma, Meetup and Google Developer Groups public listings for Nairobi · {len(evs)} upcoming in-person events · "
                              "free/paid and capacity as published by the host") + mm + nc
     return section(4, "events", "map-pinned", "Nairobi Technology Events",
                    "In-person events near you. Events starting within 3 days or filling up are pinned first.", body, "var(--pink)")
@@ -728,7 +728,7 @@ def s_hacks(ctx, P):
     now = ctx["now"]
     hev = [ev for ev in P["events"] if ev["is_hack"]]
     body = "".join(event_card(ev, now) for ev in hev)
-    body = f'<div class="ev-grid">{body}</div>' if body else empty("No hackathons or competitions listed on Luma Nairobi right now.")
+    body = f'<div class="ev-grid">{body}</div>' if body else empty("No hackathons or competitions listed on Luma, Meetup or GDG for Nairobi right now.")
     if P["hack_news"]:
         body += (f'<h3 class="sub-h">{icon("newspaper")}Hackathons & challenges in the news {badge("verify")}</h3>'
                  + mini_list(P["hack_news"], now, 6))
@@ -748,7 +748,7 @@ def s_global_events(ctx, P):
     body += not_connected("Global & online tech events",
                           "Major conferences (developer keynotes, AI summits), webinars and online workshops.",
                           "An online-events source such as Luma's AI/tech discover categories or conference calendars. "
-                          "Online events from the Nairobi Luma feed appear above when present.")
+                          "Online events from the Nairobi Luma, Meetup and GDG listings appear above when present.")
     return section(6, "global", "globe", "Global Technology Events", "Online and international events worth your time.", body, "var(--teal)")
 
 
@@ -1013,18 +1013,14 @@ def s_reddit(ctx, P):
         lis = "".join(f'<li><a href="{e(p["url"])}" target="_blank" rel="noopener">{e(p["title"])}</a>'
                       f'<span>{icon("message-square")}{e(p["comments"]) if p.get("comments") is not None else "engagement n/a"}</span></li>'
                       for p in posts[:5])
-        cards += (f'<div class="card rd"><div class="rd-h"><span class="sub">r/{e(sub)}</span><span class="muted">{e(label)}</span>'
-                  f'<a href="https://www.reddit.com/r/{e(sub)}/top/?t=day" target="_blank" rel="noopener">{icon("external-link")}</a></div>'
+        cards += (f'<div class="card rd"><div class="rd-h"><span class="sub">#{e(sub)}</span><span class="muted">{e(label)}</span>'
+                  f'<a href="https://dev.to/t/{e(sub)}/top/week" target="_blank" rel="noopener">{icon("external-link")}</a></div>'
                   f'<ul class="mini">{lis}</ul></div>')
-    body = (f'<div class="banner-note">{badge("community")}<span>Reddit posts are opinions. Nothing here is verified financial '
+    body = (f'<div class="banner-note">{badge("community")}<span>dev.to posts are opinions. Nothing here is verified financial '
             f'or technical fact. Market data lives in sections 7 and 8.</span></div>'
-            + (f'<div class="rd-grid">{cards}</div>' if cards else empty("Reddit blocked the request this run (common from cloud IPs)."))
-            + not_connected("Investor subreddits, bull/bear analysis, engagement counts",
-                            "Investing and Kenyan finance threads, main arguments split into bullish and bearish, upvotes and comment counts.",
-                            "Reddit's RSS gives titles only. Arguments and engagement need the Reddit API (free OAuth app) "
-                            "plus an AI pass to summarise both sides of each thread.")
-            + provenance("Reddit top-of-day RSS · cached copy used when Reddit blocks the request"))
-    return section(11, "reddit", "messages-square", "Reddit & Community Sentiment",
+            + (f'<div class="rd-grid">{cards}</div>' if cards else empty("dev.to returned no posts this run."))
+            + provenance("dev.to API · most-reacted posts per tag, last day (last week for quiet tags) · cached copy up to 3 days old if dev.to fails"))
+    return section(11, "reddit", "messages-square", "dev.to & Community",
                    "What developers and investors are discussing.", body, "var(--orange)")
 
 
@@ -1087,7 +1083,7 @@ def s_settings(ctx, P):
             'end-of-day or delayed; stale rows are marked.</span></li>'
             f'<li>{badge("ai")}<span><b>AI analysis.</b> Model-written summaries and interpretation, not facts. '
             'If the model was unavailable, data is shown without commentary.</span></li>'
-            f'<li>{badge("community")}<span><b>Community opinion.</b> Reddit posts are opinions, not verified '
+            f'<li>{badge("community")}<span><b>Community opinion.</b> dev.to posts are opinions, not verified '
             'facts or advice.</span></li>'
             '<li>' + icon("lightbulb") + '<span><b>Opportunities</b> are leads from this report\'s own rules, '
             'not recommendations.</span></li>'
@@ -1105,7 +1101,7 @@ NAV_PRIMARY = [("brief", "sparkles", "Overview"), ("desk", "chart-line", "Invest
                ("news", "newspaper", "Technology News"),
                ("aidev", "cpu", "Developer Intelligence"), ("events", "map-pinned", "Nairobi Events"),
                ("nse", "landmark", "NSE Markets"), ("stocks", "candlestick-chart", "Global Stocks"),
-               ("mmf", "piggy-bank", "MMFs & Investments"), ("reddit", "messages-square", "Reddit & Community"),
+               ("mmf", "piggy-bank", "MMFs & Investments"), ("reddit", "messages-square", "dev.to & Community"),
                ("ops", "lightbulb", "Opportunities"), ("settings", "settings", "Settings")]
 
 NAV_MORE = [("hacks", "trophy", "Hackathons"), ("global", "globe", "Global Technology Events"),

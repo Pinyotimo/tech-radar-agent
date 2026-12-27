@@ -19,7 +19,7 @@ function load<T>(path: string): Promise<T> {
 
 export type State<T> = { data?: T; error?: string; loading: boolean };
 
-function useJson<T>(path: string | null): State<T> {
+export function useJson<T>(path: string | null): State<T> {
   const [state, setState] = useState<State<T>>({ loading: !!path });
   useEffect(() => {
     if (!path) return;

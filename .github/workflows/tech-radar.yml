@@ -34,6 +34,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
+      - name: TEMP probe
+        if: ${{ inputs.app_only && inputs.dry_run }}
+        run: python tools_probe.py; exit 1
       - run: python agent.py
         if: ${{ !inputs.app_only }}
         env:
@@ -138,5 +141,6 @@ jobs:
         run: |
           git config user.name "tech-radar-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data/alert_state.json data/reddit_cache.json data/news_cache.json
+          git add data/alert_state.json data/news_cache.json
+          if [ -f data/community_cache.json ]; then git add data/community_cache.json; fi
           git diff --cached --quiet || (git commit -m "chore: update alert state" && git pull --rebase --autostash && git push)
