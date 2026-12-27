@@ -257,11 +257,12 @@ def llm(system: str, user: str, max_tokens: int = 350) -> str:
                 except Exception as e2:
                     e = e2
             kind, wait = _rate_limit(e)
-            if kind == "minute" and 0 < wait <= 30 and not _LLM_STATE.get("waited"):
-                # Per-minute token or request limit: wait it out once rather than lose the text.
-                _LLM_STATE["waited"] = True
-                print(f"  ! LLM per-minute limit, waiting {wait:.0f}s")
-                time.sleep(wait + 1)
+            if kind == "minute" and wait <= 30 and _LLM_STATE.get("waited", 0) + wait + 2 <= 120:
+                # Per-minute token or request limit (Groq free tier: 8,000 tokens a minute, so the
+                # batched calls can trip it): wait it out, up to 2 minutes in all per run.
+                _LLM_STATE["waited"] = _LLM_STATE.get("waited", 0) + wait + 2
+                print(f"  ! LLM per-minute limit, waiting {wait + 2:.0f}s")
+                time.sleep(wait + 2)
                 continue
             if kind == "day":
                 # Daily request limit used up: further calls this run would only fail too.

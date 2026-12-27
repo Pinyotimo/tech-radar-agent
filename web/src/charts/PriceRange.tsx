@@ -25,7 +25,7 @@ function startFor(r: Range, last: string): string | null {
 }
 
 const fmtTick = (r: Range) => (d: string) =>
-  ["1W", "1M", "3M"].includes(r) ? fmtDay(d) : fmtDay(d, { month: "short", year: "2-digit" });
+  ["1W", "1M", "3M", "6M", "YTD", "1Y"].includes(r) ? fmtDay(d) : `${fmtDay(d, { month: "short" })} '${d.slice(2, 4)}`;
 
 /**
  * Price chart with range filters for one NSE counter. Daily closes come from the stored history; the newest
@@ -43,7 +43,11 @@ export default function PriceRange({ sym, date, fallback = [] }: { sym: string; 
     const rows: { d: string; c: number; v?: number | null }[] = data?.rows?.length
       ? data.rows.map((r) => ({ d: r[0], c: r[4], v: r[5] }))
       : fallback.map(([d, c]) => ({ d, c }));
-    if (q && q.tradeDay && (!rows.length || q.tradeDay > rows[rows.length - 1].d)) rows.push({ d: q.tradeDay, c: q.price, v: q.volume });
+    if (q && q.tradeDay) {
+      const tail = rows[rows.length - 1];
+      if (!tail || q.tradeDay > tail.d) rows.push({ d: q.tradeDay, c: q.price, v: q.volume });
+      else if (q.tradeDay === tail.d) rows[rows.length - 1] = { ...tail, c: q.price, v: q.volume ?? tail.v };
+    }
     return rows;
   }, [data, fallback, q]);
 
@@ -77,7 +81,7 @@ export default function PriceRange({ sym, date, fallback = [] }: { sym: string; 
         ))}
       </div>
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
-        <span className="flex items-center gap-2"><b className="font-mono text-lg">KES {num(last?.c)}</b><Change v={change} /></span>
+        <span className="flex items-center gap-2"><b className="font-mono text-lg">KES {num(q?.price ?? last?.c)}</b><Change v={change} /></span>
         <span className="text-xs text-muted">
           {range === "1D" ? (day?.d ? `Session of ${fmtDay(day.d, { weekday: "short", day: "numeric", month: "short" })}` : "")
             : range === "All" && livePerf !== undefined ? `Chart from ${first ? fmtDay(first.d, { month: "short", year: "numeric" }) : "n/a"} · change since listing`
