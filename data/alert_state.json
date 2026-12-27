@@ -1,10 +1,6 @@
 {
-  "last_run": "2026-12-27T19:46:59.105446+03:00",
+  "last_run": "2026-12-28T00:14:55.673246+03:00",
   "seen": [
-    "notification:27656113449",
-    "news:https://www.theverge.com/gadgets/1045110/best-black-friday-still-happening-2026-deals-tech-gadgets-gift-ideas",
-    "news:https://techcrunch.com/2026/11/28/iran-reportedly-used-starlink-in-military-operations-against-u-s/",
-    "news:https://capitalfm.africa/indonesia-showcases-trade-culture-and-investment-opportunities-at-nairobi-expo/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
     "news:https://capitalfm.africa/kenya-has-no-dedicated-ai-budget-ict-ps-tanui-warns/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
     "global:2026-11-30:AMZN:3.96",
     "global:2026-11-30:META:3.13",
@@ -500,6 +496,10 @@
     "devto:https://dev.to/srijithunni7182/snakes-and-ladders-why-ai-agents-should-earn-their-autonomy-380o",
     "devto:https://dev.to/adminnull0/gazecadence-hands-free-adaptive-reading-strain-aware-accessibility-workspace-smartspectra-2mfh",
     "devto:https://dev.to/owenlan_dev/building-a-256mb-zero-browser-technical-seo-llmstxt-ai-bot-auditor-in-nodejs-4-production-edge-44n0",
-    "devto:https://dev.to/xander-aj3/the-penda-health-ai-consult-trial-what-a-null-patient-outcome-result-means-for-builders-13gf"
+    "devto:https://dev.to/xander-aj3/the-penda-health-ai-consult-trial-what-a-null-patient-outcome-result-means-for-builders-13gf",
+    "nse:2026-12-28:EGAD:5.66",
+    "news:https://devops.com/best-of-2026-spacexais-grok-4-5-undercuts-anthropic-and-openai-on-coding-agent-pricing",
+    "news:https://techcrunch.com/2026/12/27/google-says-its-adding-guardrails-to-prevent-gemini-from-weakening-cryptography/",
+    "devto:https://dev.to/utkarsh212/i-approved-4-of-6-wrong-ai-actions-and-i-knew-the-errors-were-there-4hf9"
   ]
 }
