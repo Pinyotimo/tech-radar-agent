@@ -1,12 +1,11 @@
 {
  "date": "2026-12-27",
  "weekday": "Sunday",
- "generated": "2026-12-27T12:05+03:00",
+ "generated": "2026-12-27T13:03+03:00",
  "brief": [
-  "NVDA, MSFT, GOOGL lead US tech gains (+0.72%, +1.40%, +1.21%); Nairobi NSE sees COOP +0.81%, BKG down -2.79%, EGAD +2.00%.",
-  "Cyber: Orlando Health hit by AI\u2011powered ARTEX attack; Coinbase suffered $80\u202fM crypto theft on Christmas; Kali Linux 2026.4 adds 5 new tools.",
-  "DevOps: Microsoft announces Copilot \u201cSuper App\u201d this year; Atlassian expands AI in Jira agentic workflows; Anthropic pauses Claude Agent SDK billing.",
-  "Attend \u201cFirst Deploy Nairobi\u201d on 2027\u201101\u201109 to network with local devs and explore emerging fintech collaborations."
+  "NVDA, MSFT, GOOGL lead US big\u2011tech gains; Nairobi NSE sees COOP +0.81%, EGAD +2.00%, BKG drop 2.79%, EABL modest +0.28%.",
+  "Cybersecurity alerts: AI\u2011powered ARTEX attack on Orlando Health, Coinbase\u2019s $80M exploit, Kali Linux 2026.4 new tools\u2014review security posture.",
+  "Attend \u201cFirst Deploy Nairobi\u201d on 2027\u201101\u201109 to network with local devs and explore emerging deployment trends."
  ],
  "headlines": [
   {
@@ -43,8 +42,8 @@
  "stories": 29,
  "events_week": 0,
  "mood": {
-  "index": 59,
-  "label": "Mixed"
+  "index": 61,
+  "label": "Upbeat"
  },
  "counters": [
   {
