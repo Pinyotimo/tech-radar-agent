@@ -38,6 +38,12 @@ making predictions about upcoming tech trends and opportunities.
   full MMF table), the NSE book-closure / dividend calendar, and the week's best and worst NSE counters.
 - Configure `GROQ_API_KEY`, `MANSA_API_KEY`, `GMAIL_APP_PASSWORD`, `GH_PAT`, `TELEGRAM_BOT_TOKEN`, and
   `TELEGRAM_CHAT_ID` as repository secrets for unattended delivery (`PORTFOLIO_JSON` is optional).
+- Reddit refuses anonymous requests from GitHub's servers, so the Reddit section needs `REDDIT_CLIENT_ID` and
+  `REDDIT_CLIENT_SECRET` from a Reddit app (reddit.com/prefs/apps). Without them it shows cached posts up to
+  3 days old, then nothing.
+- The website reads live NSE prices in the visitor's browser from TradingView's public scanner (15 minutes
+  delayed): every minute while the exchange trades, every 30 minutes otherwise. Only the newest edition
+  gets them, and the stored closes stay if the request fails. Estimates still come from the edition.
 - Groq uses `openai/gpt-oss-20b` by default (Groq shut down `llama-3.1-8b-instant` on 16 Aug 2026) and falls
   back to `openai/gpt-oss-120b`. Set a `GROQ_MODEL` repository variable to try another model first.
 - Change alert keywords and the market threshold with `ALERT_KEYWORDS` and `ALERT_MOVE_THRESHOLD`.

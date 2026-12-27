@@ -6,6 +6,7 @@ import { compact, isNum, num, pct } from "../lib/format";
 import { Card, Change, Chip, Empty, Provenance, SectionTitle } from "../components/ui";
 import { Diverging, PriceVolume, Spark } from "../charts/Small";
 import { SplitBar } from "../charts/Bits";
+import { LiveBadge, useLive, withLive } from "../lib/live";
 
 function Global({ ed }: { ed: Edition }) {
   const gl = ed.glob;
@@ -56,7 +57,10 @@ function Global({ ed }: { ed: Edition }) {
 }
 
 export default function Markets({ ed }: { ed: Edition }) {
-  const mk = ed.nse_market.filter((r) => isNum(r.pct));
+  const live = useLive(ed.meta.date);
+  const nse = ed.nse.map((r) => withLive(r, live.get(r.sym)));
+  const market = live.applies ? Array.from(live.quotes.values()).map((q) => ({ sym: q.sym, name: q.name, price: q.price, pct: q.pct })) : ed.nse_market;
+  const mk = market.filter((r) => isNum(r.pct));
   const adv = mk.filter((r) => r.pct! > 0).length;
   const dec = mk.filter((r) => r.pct! < 0).length;
   const gain = mk.filter((r) => r.pct! > 0).sort((a, b) => b.pct! - a.pct!).slice(0, 5);
@@ -65,12 +69,13 @@ export default function Markets({ ed }: { ed: Edition }) {
   return (
     <div className="space-y-6">
       <SectionTitle title="Markets" sub="Your NSE watchlist, breadth and movers across the exchange, plus global tech stocks." icon={<Landmark />} />
-      {ed.nse.length ? (
+      <LiveBadge editionDate={ed.meta.date} className="-mt-2" />
+      {nse.length ? (
         <ScrollTable>
           <table className="data">
-            <thead><tr><th>Watchlist</th><th className="num">Last close</th><th className="num">Change</th><th className="num">Volume</th><th>History</th></tr></thead>
+            <thead><tr><th>Watchlist</th><th className="num">{live.applies ? "Last price" : "Last close"}</th><th className="num">Change</th><th className="num">Volume</th><th>History</th></tr></thead>
             <tbody>
-              {ed.nse.map((r) => (
+              {nse.map((r) => (
                 <tr key={r.sym}>
                   <td className="whitespace-nowrap"><span className="tick">{r.sym}</span> <span className="hidden text-muted sm:inline">{r.name}</span></td>
                   {isNum(r.price) ? (
@@ -89,8 +94,8 @@ export default function Markets({ ed }: { ed: Edition }) {
       ) : <Empty>The NSE watchlist is empty for this edition.</Empty>}
       {mk.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2">
-          <Card title={`Market breadth · ${ed.nse_market.length} counters`} icon={<Activity />}>
-            <SplitBar up={adv} flat={ed.nse_market.length - adv - dec} down={dec} labels={["advancing", "unchanged or no trade", "declining"]} />
+          <Card title={`Market breadth · ${market.length} counters`} icon={<Activity />}>
+            <SplitBar up={adv} flat={market.length - adv - dec} down={dec} labels={["advancing", "unchanged or no trade", "declining"]} />
           </Card>
           <Card title="Top gainers & losers, whole NSE" icon={<BarChart3 />}>
             {gain.length + lose.length ? <Diverging rows={[...gain, ...lose].map((r) => ({ label: r.sym, value: r.pct!, note: `${r.name ?? ""} · KES ${num(r.price)}` }))} /> : <Empty>No price changes reported for the last session.</Empty>}
@@ -116,7 +121,7 @@ export default function Markets({ ed }: { ed: Edition }) {
           </ScrollTable>
         </Card>
       )}
-      <Provenance>{ed.meta.nse_source || "NSE end-of-day table"} · end-of-day closes, not live · watchlist history stored since 10 Nov 2026</Provenance>
+      <Provenance>{live.applies ? "Prices, change and breadth: tradingview.com, 15 min delayed, read by your browser" : `${ed.meta.nse_source || "NSE end-of-day table"} · end-of-day closes`} · history and weekly movers from the edition · watchlist history stored since 10 Nov 2026</Provenance>
       <div>
         <h3 className="mb-3 flex items-center gap-2 text-lg font-bold"><CandlestickChart className="size-5 text-accent" />Global tech stocks</h3>
         <Global ed={ed} />

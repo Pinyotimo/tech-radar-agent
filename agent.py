@@ -1216,47 +1216,93 @@ def _sub_of(url):
     return m.group(1).lower() if m else ""
 
 
+REDDIT_CACHE_DAYS = 3   # never show cached posts older than this as today's discussion
+
+
+def _reddit_token():
+    """App-only OAuth token. Reddit refuses anonymous requests from cloud servers such as GitHub's
+    runners (403/429 on .json and .rss), so the feed only works there with REDDIT_CLIENT_ID/SECRET."""
+    cid, secret = os.environ.get("REDDIT_CLIENT_ID"), os.environ.get("REDDIT_CLIENT_SECRET")
+    if not (cid and secret):
+        return None
+    r = requests.post("https://www.reddit.com/api/v1/access_token", auth=(cid, secret), timeout=15,
+                      data={"grant_type": "client_credentials"}, headers={"User-Agent": REDDIT_UA})
+    r.raise_for_status()
+    return r.json().get("access_token")
+
+
+REDDIT_UA = "python:tech-radar-agent:v2.1 (personal daily digest)"
+
+
+def _reddit_posts_oauth(token, sub):
+    r = requests.get(f"https://oauth.reddit.com/r/{sub}/top", params={"t": "day", "limit": 5, "raw_json": 1},
+                     headers={"Authorization": f"bearer {token}", "User-Agent": REDDIT_UA}, timeout=15)
+    r.raise_for_status()
+    out = []
+    for ch in r.json().get("data", {}).get("children", []):
+        d = ch.get("data", {})
+        if d.get("stickied") or not d.get("title"):
+            continue
+        out.append({"title": d["title"], "url": "https://www.reddit.com" + d.get("permalink", ""),
+                    "score": d.get("score"), "comments": d.get("num_comments")})
+    return out[:5]
+
+
+def _reddit_posts_rss(sub):
+    r = requests.get(f"https://www.reddit.com/r/{sub}/top.rss", params={"t": "day"},
+                     headers={"User-Agent": REDDIT_UA}, timeout=10)
+    r.raise_for_status()
+    return [{"title": e.title, "url": e.link, "score": None, "comments": None}
+            for e in feedparser.parse(r.content).entries[:5]]
+
+
 def collect_reddit():
-    """One combined RSS request (avoids 429s), per-sub fallback, then last-good cache."""
+    """Top posts per subreddit: OAuth API when keys are set, else the public RSS feed (works from home
+    networks, usually refused on GitHub's runners). Falls back to cached posts no older than
+    REDDIT_CACHE_DAYS; older ones are dropped rather than shown as today's."""
     cache = {}
     if REDDIT_CACHE.exists():
         try:
             cache = json.loads(REDDIT_CACHE.read_text(encoding="utf-8"))
         except Exception:
             cache = {}
-    headers = {"User-Agent": "Mozilla/5.0 (compatible; TechRadarAgent/1.0; personal use)"}
-    by_sub = defaultdict(list)
-    combined_ok = False
+    oldest = (NOW - timedelta(days=REDDIT_CACHE_DAYS)).strftime("%Y-%m-%d")
+    token = None
     try:
-        r = requests.get("https://www.reddit.com/r/" + "+".join(REDDIT_LANGS.values()) + "/top.rss",
-                         params={"t": "day", "limit": 100}, headers=headers, timeout=15)
-        r.raise_for_status()
-        for e in feedparser.parse(r.content).entries:
-            by_sub[_sub_of(e.link)].append({"title": e.title, "url": e.link, "score": None, "comments": None})
-        combined_ok = bool(by_sub)
+        token = _reddit_token()
     except Exception as e:
-        print(f"  ! reddit combined: {e}")
-
-    out = {}
+        print(f"  ! reddit oauth: {e}")
+    if not token and not os.environ.get("REDDIT_CLIENT_ID"):
+        print("  ... reddit: no REDDIT_CLIENT_ID/SECRET, trying the public feed")
+    out, blocked = {}, False
+    collect_reddit.cached = {}
     for label, sub in REDDIT_LANGS.items():
-        posts = by_sub.get(sub.lower(), [])[:5]
-        if not posts and combined_ok:                 # combined worked but this sub was too quiet
+        posts = []
+        if not blocked:
             try:
-                time.sleep(4)
-                r = requests.get(f"https://www.reddit.com/r/{sub}/top.rss?t=day", headers=headers, timeout=10)
-                r.raise_for_status()
-                posts = [{"title": e.title, "url": e.link, "score": None, "comments": None}
-                         for e in feedparser.parse(r.content).entries[:5]]
+                posts = _reddit_posts_oauth(token, sub) if token else _reddit_posts_rss(sub)
             except Exception as e:
                 print(f"  ! reddit r/{sub}: {e}")
+                code = getattr(getattr(e, "response", None), "status_code", None)
+                blocked = not token and code in (403, 404, 429)   # anonymous access refused: stop asking
+            if not token:
+                time.sleep(2)
         if posts:
-            cache[label] = posts
-        elif cache.get(label):
-            print(f"  ... r/{sub}: using cached posts")
-            posts = cache[label]
+            cache[label] = {"date": TODAY, "posts": posts}
+        else:
+            hit = cache.get(label)
+            if isinstance(hit, dict) and hit.get("date", "") >= oldest and hit.get("posts"):
+                print(f"  ... r/{sub}: using posts cached on {hit['date']}")
+                posts = hit["posts"]
+                collect_reddit.cached[label] = hit["date"]
         out[label] = posts
+    # Drop entries from the old format (no date) and anything past the age limit.
+    cache = {k: v for k, v in cache.items() if isinstance(v, dict) and v.get("date", "") >= oldest}
     REDDIT_CACHE.write_text(json.dumps(cache), encoding="utf-8")
     return out
+
+
+collect_reddit.cached = {}
 
 
 def reddit_chart(reddit):
@@ -3733,8 +3779,11 @@ def run_agent():
             _status("Tech news (RSS)", news and any(news.values()),
                     f"{sum(len(v) for v in news.values())} stories from {len(news)} desks", "all feeds failed"),
             _status("Nairobi events (Luma)", events, f"{len(events)} upcoming events", "Luma unavailable"),
-            _status("Reddit", reddit and any(reddit.values()), f"{sum(len(v) for v in reddit.values())} posts",
-                    "blocked / no posts"),
+            _status("Reddit", reddit and any(reddit.values()),
+                    f"{sum(len(v) for v in reddit.values())} posts"
+                    + (f", cached for {', '.join(collect_reddit.cached)}" if collect_reddit.cached else ""),
+                    "no posts: add REDDIT_CLIENT_ID/SECRET, Reddit refuses GitHub's servers without them"
+                    if not os.environ.get("REDDIT_CLIENT_ID") else "Reddit API returned no posts"),
             _status("GitHub", gh_data, "activity, repos and commits", "GitHub API unavailable"),
             _status("Weather", weather, "Open-Meteo", "Open-Meteo unavailable"),
             _status("AI analysis", brief, LLM_NAME, f"{LLM_NAME} unavailable - reports show data only"),

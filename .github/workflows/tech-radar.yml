@@ -40,6 +40,8 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
           MANSA_API_KEY: ${{ secrets.MANSA_API_KEY }}
+          REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+          REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
           GMAIL_APP_PASSWORD: ${{ !inputs.dry_run && secrets.GMAIL_APP_PASSWORD || '' }}
           GH_PAT: ${{ !inputs.dry_run && secrets.GH_PAT || '' }}
           PORTFOLIO_JSON: ${{ !inputs.dry_run && secrets.PORTFOLIO_JSON || '' }}
@@ -132,6 +134,8 @@ jobs:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+          REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
           ALERT_MOVE_THRESHOLD: "3"
           ALERT_KEYWORDS: "AI,cybersecurity,Kenya startup"
       - name: Persist alert state

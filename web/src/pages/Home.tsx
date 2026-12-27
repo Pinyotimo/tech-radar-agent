@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import { LiveBadge, useLive } from "../lib/live";
 import { Link, useLocation } from "react-router-dom";
 import { Activity, Archive as ArchiveIcon, ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Compass, Gauge, Landmark, Newspaper, Search, Sparkles } from "lucide-react";
 import { SECTIONS, sectionUrl } from "../lib/sections";
@@ -33,7 +34,12 @@ export default function Home() {
     if (wantArchive && data) document.getElementById("archive")?.scrollIntoView({ behavior: "smooth" });
   }, [wantArchive, data, loc.key]);
   const eds = data?.editions ?? [];
-  const latest = eds[eds.length - 1];
+  const live = useLive(eds[eds.length - 1]?.date);
+  const stored = eds[eds.length - 1];
+  // Newest edition with live prices and 1D change laid over it (estimates stay as published).
+  const latest = useMemo(() => stored && live.applies
+    ? { ...stored, counters: stored.counters.map((c) => { const q = live.get(c.sym); return q ? { ...c, price: q.price, chg_1d: q.pct ?? c.chg_1d } : c; }) }
+    : stored, [stored, live.applies, live.get]);
   const months = useMemo(() => {
     const out = new Map<string, typeof eds>();
     const t = q.trim().toLowerCase();
@@ -148,7 +154,10 @@ export default function Home() {
         </Stagger>
       </section>
 
-      <h2 className="mb-3 mt-8 flex items-center gap-2 text-xl font-bold"><Landmark className="size-5 text-accent" />NSE watchlist today</h2>
+      <div className="mb-3 mt-8 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+        <h2 className="flex items-center gap-2 text-xl font-bold"><Landmark className="size-5 text-accent" />NSE watchlist today</h2>
+        <LiveBadge editionDate={latest.date} />
+      </div>
       {latest.counters.length ? (
         <Stagger className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {latest.counters.map((c) => (

@@ -10,8 +10,16 @@ import FanChart, { FanKey } from "../charts/FanChart";
 import SignalBars, { ScoreMeter } from "../charts/SignalBars";
 import { Gauge, RangeBar, SplitBar, ToneChip } from "../charts/Bits";
 import ScrollTable from "../components/ScrollTable";
+import { LiveBadge, useLive, type LiveQuote } from "../lib/live";
 
-export function DeskTable({ counters, compact = false }: { counters: Counter[]; compact?: boolean }) {
+/** Live price and 1D change over the stored counter (the newest edition only). */
+function liveCounter(c: Counter, q?: LiveQuote): Counter {
+  return q ? { ...c, price: q.price, fresh: true, ind: { ...c.ind, chg_1d: q.pct ?? c.ind.chg_1d } } : c;
+}
+
+export function DeskTable({ counters: stored, compact = false, date }: { counters: Counter[]; compact?: boolean; date?: string }) {
+  const live = useLive(date);
+  const counters = stored.map((c) => liveCounter(c, live.get(c.sym)));
   const span = Math.max(1, ...counters.filter((c) => c.fc).map((c) => Math.max(Math.abs(c.fc!.low_pct), Math.abs(c.fc!.high_pct)))) * 1.05;
   return (
     <>
@@ -110,10 +118,11 @@ function Headlines({ items, empty }: { items: NewsItem[]; empty: string }) {
   );
 }
 
-function CounterPanel({ c }: { c: Counter }) {
+function CounterPanel({ c: stored, live }: { c: Counter; live?: LiveQuote }) {
+  const c = liveCounter(stored, live);
   const i = c.ind;
   const kpis: [string, string][] = [
-    ["Last close", kes(c.price)],
+    [live ? "Price now · 15 min delay" : "Last close", kes(c.price)],
     ["20-day avg", num(i.sma20)],
     ["RSI (14)", isNum(i.rsi14) ? i.rsi14.toFixed(0) : "n/a"],
     ["Volatility / yr", isNum(i.vol_ann) ? `${i.vol_ann.toFixed(0)}%` : "n/a"],
@@ -129,6 +138,7 @@ function CounterPanel({ c }: { c: Counter }) {
         </div>
         <div className="flex items-center gap-2"><Change v={i.chg_1d} /><SignalChip score={c.signal?.score} label={c.signal?.label} /></div>
       </div>
+      {live && isNum(stored.price) && <p className="-mt-1 mb-3 text-xs text-muted">Indicators, signal and the 5-day range use the edition's close of KES {num(stored.price)}.</p>}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         {kpis.map(([l, v]) => <Kpi key={l} label={l} value={v} />)}
       </div>
@@ -208,6 +218,7 @@ export default function Desk({ ed }: { ed: Edition }) {
   const priced = d.counters.filter((c) => isNum(c.price));
   const [pick, setPick] = useState<string | null>(null);
   const sel = priced.find((c) => c.sym === (pick ?? params.get("sym"))) ?? priced[0];
+  const live = useLive(ed.meta.date);
   const mn = d.market_news;
   const pos = mn.filter((n) => isNum(n.sentiment) && n.sentiment >= 0.15).length;
   const neg = mn.filter((n) => isNum(n.sentiment) && n.sentiment <= -0.15).length;
@@ -244,7 +255,8 @@ export default function Desk({ ed }: { ed: Edition }) {
           </div>
           <div>
             <h3 className="mb-2 text-base font-bold">Watchlist at a glance</h3>
-            <DeskTable counters={d.counters} />
+            <LiveBadge editionDate={ed.meta.date} className="mb-2" />
+            <DeskTable counters={d.counters} date={ed.meta.date} />
             <p className="mt-2 text-xs text-muted">5-day estimate: the average of three simple methods (no change, half the recent trend, a pull back toward the 20-day average). The 80% range comes from each counter's own recent swings. "Odds up" is the share of that range above the last close.</p>
           </div>
           {sel && (
@@ -261,7 +273,7 @@ export default function Desk({ ed }: { ed: Edition }) {
               </div>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div key={sel.sym} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.25, ease: EASE }}>
-                  <CounterPanel c={sel} />
+                  <CounterPanel c={sel} live={live.get(sel.sym)} />
                 </motion.div>
               </AnimatePresence>
             </div>
