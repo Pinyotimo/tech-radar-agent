@@ -33,14 +33,13 @@ making predictions about upcoming tech trends and opportunities.
 
 - GitHub Actions generates the regular digest three times daily in Africa/Nairobi time.
 - A separate alert run executes every 30 minutes and deduplicates GitHub activity, releases, security notifications,
-  3%+ watchlist moves, and keyword-matching news or Reddit posts in `data/alert_state.json`.
+  3%+ watchlist moves, and keyword-matching news or dev.to posts in `data/alert_state.json`.
 - The digest also collects Kenyan money-market and special-fund yields (Oak, Mansa-X, Arvocap, Cytonn, Etica plus the
   full MMF table), the NSE book-closure / dividend calendar, and the week's best and worst NSE counters.
 - Configure `GROQ_API_KEY`, `MANSA_API_KEY`, `GMAIL_APP_PASSWORD`, `GH_PAT`, `TELEGRAM_BOT_TOKEN`, and
   `TELEGRAM_CHAT_ID` as repository secrets for unattended delivery (`PORTFOLIO_JSON` is optional).
-- Reddit refuses anonymous requests from GitHub's servers, so the Reddit section needs `REDDIT_CLIENT_ID` and
-  `REDDIT_CLIENT_SECRET` from a Reddit app (reddit.com/prefs/apps). Without them it shows cached posts up to
-  3 days old, then nothing.
+- The community section lists the most-reacted dev.to posts per topic (Rust, C#, Java, Node.js, Kenya), no key
+  needed. It replaced Reddit, which refuses requests from GitHub's servers. Cached posts are kept up to 3 days.
 - The website reads live NSE prices in the visitor's browser from TradingView's public scanner (15 minutes
   delayed): every minute while the exchange trades, every 30 minutes otherwise. Only the newest edition
   gets them, and the stored closes stay if the request fails. Estimates still come from the edition.

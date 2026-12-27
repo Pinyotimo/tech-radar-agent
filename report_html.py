@@ -430,7 +430,7 @@ BADGE = {
     "verify": ("circle-help", "Needs verification", "Not an official or structured source"),
     "verified": ("badge-check", "Market data", "Prices from a market data source"),
     "ai": ("sparkles", "AI analysis", "Model-generated interpretation, not a fact"),
-    "community": ("users", "Community opinion", "Reddit posts are opinions, not facts"),
+    "community": ("users", "Community opinion", "dev.to posts are opinions, not facts"),
     "free": ("ticket", "Free", "Listed as free on the event page"),
     "paid": ("ticket", "Paid", "Listed as paid on the event page"),
     "online": ("monitor", "Online", ""),
@@ -625,7 +625,7 @@ def s_exec(ctx, P):
     jump = ('<nav class="jump" aria-label="Jump to"><span>Jump to</span>'
             + "".join(f'<a href="#{sid}">{e(t)}</a>' for sid, t in (
                 ("news", "Technology News"), ("aidev", "Developer Intelligence"), ("events", "Nairobi Events"),
-                ("stocks", "Global Stocks"), ("mmf", "MMFs & Investments"), ("reddit", "Reddit & Community")))
+                ("stocks", "Global Stocks"), ("mmf", "MMFs & Investments"), ("reddit", "dev.to & Community")))
             + '</nav>')
     gen = now.strftime("%H:%M EAT, %d %b %Y")
     body = (f'<div class="hero"><div class="hero-l"><div class="hero-k">{icon("radar")}Executive briefing · {e(ctx["now"].strftime("%A"))}</div>'
@@ -1013,18 +1013,14 @@ def s_reddit(ctx, P):
         lis = "".join(f'<li><a href="{e(p["url"])}" target="_blank" rel="noopener">{e(p["title"])}</a>'
                       f'<span>{icon("message-square")}{e(p["comments"]) if p.get("comments") is not None else "engagement n/a"}</span></li>'
                       for p in posts[:5])
-        cards += (f'<div class="card rd"><div class="rd-h"><span class="sub">r/{e(sub)}</span><span class="muted">{e(label)}</span>'
-                  f'<a href="https://www.reddit.com/r/{e(sub)}/top/?t=day" target="_blank" rel="noopener">{icon("external-link")}</a></div>'
+        cards += (f'<div class="card rd"><div class="rd-h"><span class="sub">#{e(sub)}</span><span class="muted">{e(label)}</span>'
+                  f'<a href="https://dev.to/t/{e(sub)}/top/week" target="_blank" rel="noopener">{icon("external-link")}</a></div>'
                   f'<ul class="mini">{lis}</ul></div>')
-    body = (f'<div class="banner-note">{badge("community")}<span>Reddit posts are opinions. Nothing here is verified financial '
+    body = (f'<div class="banner-note">{badge("community")}<span>dev.to posts are opinions. Nothing here is verified financial '
             f'or technical fact. Market data lives in sections 7 and 8.</span></div>'
-            + (f'<div class="rd-grid">{cards}</div>' if cards else empty("Reddit blocked the request this run (common from cloud IPs)."))
-            + not_connected("Investor subreddits, bull/bear analysis, engagement counts",
-                            "Investing and Kenyan finance threads, main arguments split into bullish and bearish, upvotes and comment counts.",
-                            "Reddit's RSS gives titles only. Arguments and engagement need the Reddit API (free OAuth app) "
-                            "plus an AI pass to summarise both sides of each thread.")
-            + provenance("Reddit top-of-day RSS · cached copy used when Reddit blocks the request"))
-    return section(11, "reddit", "messages-square", "Reddit & Community Sentiment",
+            + (f'<div class="rd-grid">{cards}</div>' if cards else empty("dev.to returned no posts this run."))
+            + provenance("dev.to API · most-reacted posts per tag, last day (last week for quiet tags) · cached copy up to 3 days old if dev.to fails"))
+    return section(11, "reddit", "messages-square", "dev.to & Community",
                    "What developers and investors are discussing.", body, "var(--orange)")
 
 
@@ -1087,7 +1083,7 @@ def s_settings(ctx, P):
             'end-of-day or delayed; stale rows are marked.</span></li>'
             f'<li>{badge("ai")}<span><b>AI analysis.</b> Model-written summaries and interpretation, not facts. '
             'If the model was unavailable, data is shown without commentary.</span></li>'
-            f'<li>{badge("community")}<span><b>Community opinion.</b> Reddit posts are opinions, not verified '
+            f'<li>{badge("community")}<span><b>Community opinion.</b> dev.to posts are opinions, not verified '
             'facts or advice.</span></li>'
             '<li>' + icon("lightbulb") + '<span><b>Opportunities</b> are leads from this report\'s own rules, '
             'not recommendations.</span></li>'
@@ -1105,7 +1101,7 @@ NAV_PRIMARY = [("brief", "sparkles", "Overview"), ("desk", "chart-line", "Invest
                ("news", "newspaper", "Technology News"),
                ("aidev", "cpu", "Developer Intelligence"), ("events", "map-pinned", "Nairobi Events"),
                ("nse", "landmark", "NSE Markets"), ("stocks", "candlestick-chart", "Global Stocks"),
-               ("mmf", "piggy-bank", "MMFs & Investments"), ("reddit", "messages-square", "Reddit & Community"),
+               ("mmf", "piggy-bank", "MMFs & Investments"), ("reddit", "messages-square", "dev.to & Community"),
                ("ops", "lightbulb", "Opportunities"), ("settings", "settings", "Settings")]
 
 NAV_MORE = [("hacks", "trophy", "Hackathons"), ("global", "globe", "Global Technology Events"),

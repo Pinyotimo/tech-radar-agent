@@ -94,7 +94,7 @@ GLOBAL_TECH = {"NVIDIA": "NVDA", "Microsoft": "MSFT", "Apple": "AAPL",
 DATA_DIR = Path("data")
 DATA_DIR.mkdir(exist_ok=True)
 HISTORY_CSV = DATA_DIR / "nse_history.csv"
-REDDIT_CACHE = DATA_DIR / "reddit_cache.json"
+COMMUNITY_CACHE = DATA_DIR / "community_cache.json"
 ALERT_STATE = DATA_DIR / "alert_state.json"
 NEWS_CACHE = DATA_DIR / "news_cache.json"
 NEWS_HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; TechRadarAgent/2.0; personal use)"}
@@ -149,8 +149,9 @@ NEWS_FEEDS = {
         "https://www.capitalfm.co.ke/business/feed/",
     ],
 }
-REDDIT_LANGS = {"Rust": "rust", "C#": "csharp", "Java": "java",
-                "Node.js": "node", "Kenya Tech": "KenyaTech"}
+# dev.to tags for the community section (Reddit refuses GitHub's servers without API keys).
+COMMUNITY_TAGS = {"Rust": "rust", "C#": "csharp", "Java": "java",
+                  "Node.js": "node", "Kenya Tech": "kenya"}
 
 # Luma's public "discover" feed for Nairobi (id taken from https://lu.ma/nairobi).
 LUMA_PLACE_ID = "discplace-YSx1DPerjjIyq7M"
@@ -994,7 +995,7 @@ def github_charts(g):
     return fig_to_image(fig)
 
 
-# ------------------------------------------------------------------ 4. NEWS + REDDIT
+# ------------------------------------------------------------------ 4. NEWS + COMMUNITY (dev.to)
 def _plain(html_text, limit=300):
     """Feed summaries are HTML; keep the publisher's own text, trimmed at a word boundary."""
     txt = unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html_text or ""))).strip()
@@ -1216,93 +1217,60 @@ def _sub_of(url):
     return m.group(1).lower() if m else ""
 
 
-REDDIT_CACHE_DAYS = 3   # never show cached posts older than this as today's discussion
+COMMUNITY_CACHE_DAYS = 3   # never show cached posts older than this as today's discussion
+DEVTO_UA = {"User-Agent": "tech-radar-agent/2.1 (personal daily digest)", "Accept": "application/vnd.forem.api-v1+json"}
 
 
-def _reddit_token():
-    """App-only OAuth token. Reddit refuses anonymous requests from cloud servers such as GitHub's
-    runners (403/429 on .json and .rss), so the feed only works there with REDDIT_CLIENT_ID/SECRET."""
-    cid, secret = os.environ.get("REDDIT_CLIENT_ID"), os.environ.get("REDDIT_CLIENT_SECRET")
-    if not (cid and secret):
-        return None
-    r = requests.post("https://www.reddit.com/api/v1/access_token", auth=(cid, secret), timeout=15,
-                      data={"grant_type": "client_credentials"}, headers={"User-Agent": REDDIT_UA})
-    r.raise_for_status()
-    return r.json().get("access_token")
+def _devto_posts(tag):
+    """Most-reacted dev.to articles for a tag: the last day first, the last week for quiet tags."""
+    for days in (1, 7):
+        r = requests.get("https://dev.to/api/articles", params={"tag": tag, "top": days, "per_page": 5},
+                         headers=DEVTO_UA, timeout=15)
+        r.raise_for_status()
+        posts = [{"title": a["title"], "url": a["url"], "score": a.get("positive_reactions_count"),
+                  "comments": a.get("comments_count"), "author": (a.get("user") or {}).get("name"),
+                  "published": a.get("published_at")}
+                 for a in r.json() if a.get("title") and str(a.get("url", "")).startswith("https://dev.to/")]
+        if posts:
+            return posts[:5], days
+    return [], None
 
 
-REDDIT_UA = "python:tech-radar-agent:v2.1 (personal daily digest)"
-
-
-def _reddit_posts_oauth(token, sub):
-    r = requests.get(f"https://oauth.reddit.com/r/{sub}/top", params={"t": "day", "limit": 5, "raw_json": 1},
-                     headers={"Authorization": f"bearer {token}", "User-Agent": REDDIT_UA}, timeout=15)
-    r.raise_for_status()
-    out = []
-    for ch in r.json().get("data", {}).get("children", []):
-        d = ch.get("data", {})
-        if d.get("stickied") or not d.get("title"):
-            continue
-        out.append({"title": d["title"], "url": "https://www.reddit.com" + d.get("permalink", ""),
-                    "score": d.get("score"), "comments": d.get("num_comments")})
-    return out[:5]
-
-
-def _reddit_posts_rss(sub):
-    r = requests.get(f"https://www.reddit.com/r/{sub}/top.rss", params={"t": "day"},
-                     headers={"User-Agent": REDDIT_UA}, timeout=10)
-    r.raise_for_status()
-    return [{"title": e.title, "url": e.link, "score": None, "comments": None}
-            for e in feedparser.parse(r.content).entries[:5]]
-
-
-def collect_reddit():
-    """Top posts per subreddit: OAuth API when keys are set, else the public RSS feed (works from home
-    networks, usually refused on GitHub's runners). Falls back to cached posts no older than
-    REDDIT_CACHE_DAYS; older ones are dropped rather than shown as today's."""
+def collect_community():
+    """Top dev.to posts per tag, with a last-good cache no older than COMMUNITY_CACHE_DAYS."""
     cache = {}
-    if REDDIT_CACHE.exists():
+    if COMMUNITY_CACHE.exists():
         try:
-            cache = json.loads(REDDIT_CACHE.read_text(encoding="utf-8"))
+            cache = json.loads(COMMUNITY_CACHE.read_text(encoding="utf-8"))
         except Exception:
             cache = {}
-    oldest = (NOW - timedelta(days=REDDIT_CACHE_DAYS)).strftime("%Y-%m-%d")
-    token = None
-    try:
-        token = _reddit_token()
-    except Exception as e:
-        print(f"  ! reddit oauth: {e}")
-    if not token and not os.environ.get("REDDIT_CLIENT_ID"):
-        print("  ... reddit: no REDDIT_CLIENT_ID/SECRET, trying the public feed")
-    out, blocked = {}, False
-    collect_reddit.cached = {}
-    for label, sub in REDDIT_LANGS.items():
+    oldest = (NOW - timedelta(days=COMMUNITY_CACHE_DAYS)).strftime("%Y-%m-%d")
+    out = {}
+    collect_community.cached, collect_community.week = {}, []
+    for label, tag in COMMUNITY_TAGS.items():
         posts = []
-        if not blocked:
-            try:
-                posts = _reddit_posts_oauth(token, sub) if token else _reddit_posts_rss(sub)
-            except Exception as e:
-                print(f"  ! reddit r/{sub}: {e}")
-                code = getattr(getattr(e, "response", None), "status_code", None)
-                blocked = not token and code in (403, 404, 429)   # anonymous access refused: stop asking
-            if not token:
-                time.sleep(2)
+        try:
+            posts, days = _devto_posts(tag)
+            if days == 7:
+                collect_community.week.append(label)
+        except Exception as e:
+            print(f"  ! dev.to #{tag}: {e}")
         if posts:
             cache[label] = {"date": TODAY, "posts": posts}
         else:
             hit = cache.get(label)
             if isinstance(hit, dict) and hit.get("date", "") >= oldest and hit.get("posts"):
-                print(f"  ... r/{sub}: using posts cached on {hit['date']}")
+                print(f"  ... #{tag}: using posts cached on {hit['date']}")
                 posts = hit["posts"]
-                collect_reddit.cached[label] = hit["date"]
+                collect_community.cached[label] = hit["date"]
         out[label] = posts
-    # Drop entries from the old format (no date) and anything past the age limit.
+        time.sleep(1)
     cache = {k: v for k, v in cache.items() if isinstance(v, dict) and v.get("date", "") >= oldest}
-    REDDIT_CACHE.write_text(json.dumps(cache), encoding="utf-8")
+    COMMUNITY_CACHE.write_text(json.dumps(cache), encoding="utf-8")
     return out
 
 
-collect_reddit.cached = {}
+collect_community.cached, collect_community.week = {}, []
 
 
 def reddit_chart(reddit):
@@ -1313,11 +1281,11 @@ def reddit_chart(reddit):
     comments = [sum(p["comments"] or 0 for p in reddit[k]) for k in labels]
     fig, ax = plt.subplots(figsize=(8, 2.8))
     x = range(len(labels))
-    ax.bar([i - 0.2 for i in x], scores, 0.4, color=BLUE, label="Upvotes (top 5)")
+    ax.bar([i - 0.2 for i in x], scores, 0.4, color=BLUE, label="Reactions (top 5)")
     ax.bar([i + 0.2 for i in x], comments, 0.4, color="#F59E0B", label="Comments (top 5)")
     ax.set_xticks(list(x))
     ax.set_xticklabels(labels)
-    ttl(ax, "Reddit buzz by language - today")
+    ttl(ax, "dev.to buzz by topic - today")
     ax.legend(frameon=False, fontsize=8)
     return fig_to_image(fig)
 
@@ -1788,13 +1756,13 @@ def collect_alerts(state):
                     "title": f"{section_name}: {item['title']}",
                     "url": item["url"],
                 })
-    reddit = safe(collect_reddit, {}, "reddit alerts")
+    reddit = safe(collect_community, {}, "dev.to alerts")
     for section_name, items in reddit.items():
         for item in items:
             if any(k in item["title"].lower() for k in ALERT_KEYWORDS):
                 _add_alert(alerts, state, {
-                    "id": f"reddit:{item['url']}",
-                    "title": f"Reddit {section_name}: {item['title']}",
+                    "id": f"devto:{item['url']}",
+                    "title": f"dev.to {section_name}: {item['title']}",
                     "url": item["url"],
                 })
     return alerts
@@ -2448,7 +2416,7 @@ def _cover(ctx, prep, brief, page_map):
         ("5", "Nairobi Technology Events", f"{len((prep or {}).get('events') or [])} upcoming events", "events"),
         ("6", "Global Technology Stocks", f"{len(ctx.get('glob') or [])} quotes, 30-day performance", "global"),
         ("7", "MMFs & Special Funds", f"{len((ctx.get('mmf') or {}).get('watch') or [])} watched, full universe", "mmf"),
-        ("8", "Developer Intelligence & Community", "GitHub activity + Reddit community opinion", "dev"),
+        ("8", "Developer Intelligence & Community", "GitHub activity + dev.to community posts", "dev"),
         ("9", "Opportunities & Watchlist", f"{len((prep or {}).get('ops') or [])} rule-built leads", "ops"),
         ("A", "Appendix", "Data-source status and generation metadata", "appendix"),
     ]
@@ -3143,7 +3111,7 @@ def _dev_section(ctx):
     reddit = ctx.get("reddit") or {}
     s = [_anchor("dev")]
     s += section("8  Developer Intelligence & Community", 80, "dev")
-    s.append(P("GitHub API activity (verified data) and Reddit community discussion (opinion, not fact).",
+    s.append(P("GitHub API activity (verified data) and dev.to community posts (opinion, not fact).",
               CAPTION))
     s.append(P(f"GitHub · {GITHUB_USER}", H3))
     if gh:
@@ -3182,7 +3150,7 @@ def _dev_section(ctx):
                            "languages or pushes are shown; zero is not asserted.", BODY)],
                         B_AMBER, B_SOFT_AMBER))
 
-    s.append(P("Reddit · community opinion (not fact)", H3))
+    s.append(P("dev.to · community opinion (not fact)", H3))
     posts_by = {k: v for k, v in reddit.items() if v}
     if posts_by:
         rows = []
@@ -3190,13 +3158,12 @@ def _dev_section(ctx):
             top = "<br/>".join(_link(p.get("title", ""), p.get("url", "")) for p in posts[:3])
             rows.append([Paragraph(escape(latin(sub)), TBL_B), Paragraph(str(len(posts)), TBL_C),
                          Paragraph(top, SMALL)])
-        s.append(_table(["Subreddit", "Posts (top 5)", "Top discussions"], rows, [36, 28, 116]))
-        s.append(P("Source: Reddit top RSS (last day). The RSS feed supplies titles and links only; scores "
-                  "and comment counts are not provided, so no engagement chart is drawn. These are community "
-                  "opinions, not verified facts.", CAPTION))
+        s.append(_table(["Topic", "Posts (top 5)", "Top posts"], rows, [36, 28, 116]))
+        s.append(P("Source: dev.to API, most-reacted posts per tag in the last day (last week for quiet tags). "
+                  "These are community opinions, not verified facts.", CAPTION))
     else:
-        s.append(callout([P("NO REDDIT POSTS · EMPTY SOURCE", H3),
-                         P("Reddit returned no posts for this run. This is an empty source result, not a claim "
+        s.append(callout([P("NO DEV.TO POSTS · EMPTY SOURCE", H3),
+                         P("dev.to returned no posts for this run. This is an empty source result, not a claim "
                            "that no discussion exists.", BODY)], B_AMBER, B_SOFT_AMBER))
     return s
 
@@ -3266,9 +3233,9 @@ def _appendix_section(ctx, prep):
         ["Events / leads", f"{len(prep.get('events') or [])} events · {len(prep.get('ops') or [])} raw leads"],
         ["Market counters", f"{len(ctx.get('nse_market') or [])} NSE · {len(ctx.get('glob') or [])} global"],
         ["MMF universe", f"{len(mmf.get('mmfs') or [])} MMFs · {len(mmf.get('special') or [])} special-fund rows"],
-        ["GitHub / Reddit", ("GitHub data available" if ctx.get("gh") else "GitHub unavailable")
-                           + f" · {sum(len(v) for v in (ctx.get('reddit') or {}).values())} Reddit posts"],
-        ["Data files", "nse_history.csv · nse_weekly.json · mmf_history.json · news_cache.json · reddit_cache.json"],
+        ["GitHub / dev.to", ("GitHub data available" if ctx.get("gh") else "GitHub unavailable")
+                           + f" · {sum(len(v) for v in (ctx.get('reddit') or {}).values())} dev.to posts"],
+        ["Data files", "nse_history.csv · nse_weekly.json · mmf_history.json · news_cache.json · community_cache.json"],
         ["PDF builder", "agent.py build_pdf() - ReportLab A4 portrait, clickable links, page numbers"],
     ]
     s.append(_table(["Field", "Value"], meta, [45, 135]))
@@ -3718,7 +3685,7 @@ def run_agent():
     glob = safe(global_tech, [], "global tech")
     gh_data = safe(collect_github, None, "github")
     news = safe(collect_news, {}, "news")
-    reddit = safe(collect_reddit, {}, "reddit")
+    reddit = safe(collect_community, {}, "dev.to")
     events = safe(collect_events, [], "luma events")
     mmf = safe(collect_mmfs, {}, "mmf")
     corp = safe(collect_corporate_actions, {}, "corporate actions")
@@ -3765,7 +3732,7 @@ def run_agent():
     ctx = {
         "now": NOW, "llm_name": LLM_NAME, "location": LOCATION["name"], "weather": weather, "wmo": WMO,
         "nse": nse, "glob": glob, "gh": gh_data, "github_user": GITHUB_USER, "news": news,
-        "news_take": news_take, "reddit": reddit, "reddit_subs": REDDIT_LANGS, "brief": brief,
+        "news_take": news_take, "reddit": reddit, "reddit_subs": COMMUNITY_TAGS, "brief": brief,
         "market_take": market_take, "events": events, "keywords": ALERT_KEYWORDS,
         "move_threshold": ALERT_MOVE_THRESHOLD, "mmf": mmf, "corporate_actions": corp,
         "weekly": weekly, "nse_source": nse_source,
@@ -3779,11 +3746,10 @@ def run_agent():
             _status("Tech news (RSS)", news and any(news.values()),
                     f"{sum(len(v) for v in news.values())} stories from {len(news)} desks", "all feeds failed"),
             _status("Nairobi events (Luma)", events, f"{len(events)} upcoming events", "Luma unavailable"),
-            _status("Reddit", reddit and any(reddit.values()),
+            _status("dev.to", reddit and any(reddit.values()),
                     f"{sum(len(v) for v in reddit.values())} posts"
-                    + (f", cached for {', '.join(collect_reddit.cached)}" if collect_reddit.cached else ""),
-                    "no posts: add REDDIT_CLIENT_ID/SECRET, Reddit refuses GitHub's servers without them"
-                    if not os.environ.get("REDDIT_CLIENT_ID") else "Reddit API returned no posts"),
+                    + (f", cached for {', '.join(collect_community.cached)}" if collect_community.cached else ""),
+                    "dev.to returned no posts"),
             _status("GitHub", gh_data, "activity, repos and commits", "GitHub API unavailable"),
             _status("Weather", weather, "Open-Meteo", "Open-Meteo unavailable"),
             _status("AI analysis", brief, LLM_NAME, f"{LLM_NAME} unavailable - reports show data only"),

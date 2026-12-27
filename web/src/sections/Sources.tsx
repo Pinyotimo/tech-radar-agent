@@ -21,7 +21,7 @@ export default function Sources({ ed }: { ed: Edition }) {
           <li><Chip kind="up">Market data</Chip> Prices, closes and yields from the named sources, end-of-day or delayed; stale rows are marked.</li>
           <li><Chip kind="ai">AI analysis</Chip> Model-written summaries and interpretation, not facts. If the model was unavailable, data is shown without commentary.</li>
           <li><Chip kind="amber">Estimates</Chip> Signals and 5-day ranges are simple rules applied to past closes and headlines. They are not investment advice and their track record is shown next to them.</li>
-          <li><Chip>Community</Chip> Reddit posts are opinions, not verified facts.</li>
+          <li><Chip>Community</Chip> dev.to posts are opinions, not verified facts.</li>
         </ul>
         <p className="mt-3 text-xs text-muted">Generated {new Date(ed.meta.generated).toLocaleString("en-GB", { timeZone: "Africa/Nairobi" })} EAT · AI by {ed.meta.model || "n/a"} · personal holdings and private activity are never published here.</p>
       </Card>
