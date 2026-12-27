@@ -40,6 +40,11 @@ making predictions about upcoming tech trends and opportunities.
   `TELEGRAM_CHAT_ID` as repository secrets for unattended delivery (`PORTFOLIO_JSON` is optional).
 - The community section lists the most-reacted dev.to posts per topic (Rust, C#, Java, Node.js, Kenya), no key
   needed. It replaced Reddit, which refuses requests from GitHub's servers. Cached posts are kept up to 3 days.
+- Events come from Luma, Meetup's public Nairobi listings and Google Developer Groups (Kenyan chapters), merged
+  and de-duplicated. Eventbrite is not included: it shows a human check to GitHub's servers.
+- Each publish also writes about 5 years of daily prices per watchlist counter (stockanalysis.com) to
+  `data/history/` on the site, for the chart ranges 1W to 5Y and All. There is no free minute or hourly NSE
+  data, so 1D shows today's open, high, low and last.
 - The website reads live NSE prices in the visitor's browser from TradingView's public scanner (15 minutes
   delayed): every minute while the exchange trades, every 30 minutes otherwise. Only the newest edition
   gets them, and the stored closes stay if the request fails. Estimates still come from the edition.

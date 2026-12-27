@@ -31,7 +31,7 @@ function EventCard({ ev }: { ev: EventItem }) {
   const start = ev.start ? new Date(ev.start) : null;
   const when = start ? start.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" }) : "Date not listed";
   const cover = coverUrl(ev.cover);
-  const where = ev.online ? "Online" : [ev.area, ev.city].filter(Boolean).join(", ") || "Location on request";
+  const where = ev.online ? "Online" : [ev.area, ev.city].filter(Boolean).join(", ") || "Venue on the listing";
   return (
     <article className="card flex min-w-0 flex-col overflow-hidden transition hover:-translate-y-0.5">
       <div className="relative h-36 bg-surface-2 bg-cover bg-center" style={cover ? { backgroundImage: `url("${cover}")` } : { background: "linear-gradient(135deg,#1b2b4a,#db2777)" }}>
