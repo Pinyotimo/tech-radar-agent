@@ -3858,8 +3858,9 @@ def run_agent():
                     f"{sum(1 for w in mmf.get('watch') or [] if w.get('yield') is not None)} of {len(mmf.get('watch') or [])} "
                     f"watched funds · as at {mmf.get('as_of') or 'n/a'}",
                     "Serrari MMF feed unavailable"),
-            _status("NSE book closures", bool(corp.get("upcoming")),
-                    f"{len(corp.get('upcoming') or [])} upcoming · {len(corp.get('recent') or [])} recently closed",
+            _status("NSE book closures", bool(corp.get("upcoming") or corp.get("recent")),
+                    (f"{len(corp.get('upcoming') or [])} upcoming" if corp.get("upcoming") else "none upcoming")
+                    + f" · {len(corp.get('recent') or [])} recently closed",
                     "dividend calendars unavailable"),
             _status("Weekly NSE movers", bool(weekly.get("movers")),
                     f"{weekly.get('count', 0)} counters · as of {weekly.get('as_of') or 'n/a'}",
