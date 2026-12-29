@@ -1,0 +1,124 @@
+{
+ "date": "2026-12-30",
+ "weekday": "Wednesday",
+ "generated": "2026-12-30T02:34+03:00",
+ "brief": [
+  "NVDA drops 1.23% as US big tech slides, while Kenyan NSE sees COOP up 1.06% and EGAD fall 4.67%, highlighting tech volatility and local resilience.",
+  "Oak Multi Asset yields 16.70% and Mansa\u2011X 22.16%, outperforming money\u2011market peers, offering attractive short\u2011term investment options amid market swings.",
+  "Attend \u201cBusiness Central: Manufacturing, Quality & Subcontracting | Productivity with AI\u201d on 2027\u201101\u201125 to network with AI\u2011driven manufacturing leaders and explore automation ROI.",
+  "Light drizzle at 16\u00b0C today; plan indoor coding sessions and consider the upcoming \u201cFirst Deploy Nairobi\u201d event on 2027\u201101\u201109 for deployment best practices."
+ ],
+ "headlines": [
+  {
+   "title": "Trump\u2019s strikes on Cuba put key energy shipping routes at risk",
+   "url": "https://www.theverge.com/news/1063453/cuba-us-strikes-energy-gas-shipping-costs",
+   "source": "The Verge",
+   "desk": "Tech Giants"
+  },
+  {
+   "title": "Meta\u2019s AI chief called humans \u2018stupid\u2019 and predicted a post-AI society where humans don\u2019t work",
+   "url": "https://www.theverge.com/ai-artificial-intelligence/1063402/meta-ai-alexandr-wang-recording",
+   "source": "The Verge",
+   "desk": "Tech Giants"
+  },
+  {
+   "title": "PaperCut patches seven flaws exploited in zero-day attacks",
+   "url": "https://www.bleepingcomputer.com/news/security/papercut-patches-seven-flaws-exploited-in-zero-day-attacks/",
+   "source": "BleepingComputer",
+   "desk": "Cybersecurity"
+  },
+  {
+   "title": "Hackers exploit critical RCE flaw in ByteDance AI agent",
+   "url": "https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-rce-flaw-in-bytedance-ai-agent/",
+   "source": "BleepingComputer",
+   "desk": "Cybersecurity"
+  },
+  {
+   "title": "Best of 2026: Fast-Moving Shai-Hulud Attack Infects npm Packages with 2 Billion Monthly Downloads",
+   "url": "https://devops.com/best-of-2026-fast-moving-shai-hulud-attack-infects-npm-packages-with-2-billion-monthly-downloads",
+   "source": "devops.com",
+   "desk": "DevOps & Cloud"
+  }
+ ],
+ "stories": 28,
+ "events_week": 3,
+ "mood": {
+  "index": 56,
+  "label": "Mixed"
+ },
+ "counters": [
+  {
+   "sym": "COOP",
+   "name": "Co-op Bank",
+   "price": 38.25,
+   "chg_1d": 1.0568,
+   "score": 19,
+   "label": "Neutral",
+   "exp_pct": -0.17147209251405782,
+   "low_pct": -4.086256207857786,
+   "high_pct": 3.9030965757396174,
+   "p_up": 47.80770614670761
+  },
+  {
+   "sym": "SBIC",
+   "name": "Stanbic Holdings",
+   "price": 269.75,
+   "chg_1d": -1.8198,
+   "score": -15,
+   "label": "Neutral",
+   "exp_pct": -0.06523592198190986,
+   "low_pct": -2.0411860134045168,
+   "high_pct": 1.9505715197382534,
+   "p_up": 48.329773246660956
+  },
+  {
+   "sym": "EABL",
+   "name": "EABL",
+   "price": 273.25,
+   "chg_1d": 0,
+   "score": -14,
+   "label": "Neutral",
+   "exp_pct": -0.041086685639835085,
+   "low_pct": -4.556888778316271,
+   "high_pct": 4.688376385594362,
+   "p_up": 49.54550371164096
+  },
+  {
+   "sym": "BKG",
+   "name": "BK Group",
+   "price": 61.0,
+   "chg_1d": -1.6129,
+   "score": -9,
+   "label": "Neutral",
+   "exp_pct": 0.054118307940309585,
+   "low_pct": -5.622388750012575,
+   "high_pct": 6.072048844960043,
+   "p_up": 50.47359990406689
+  },
+  {
+   "sym": "EGAD",
+   "name": "Eaagads",
+   "price": 26.55,
+   "chg_1d": -4.6679,
+   "score": -24,
+   "label": "Neutral",
+   "exp_pct": 0.3509639757123484,
+   "low_pct": -11.755166471354617,
+   "high_pct": 14.117910003034506,
+   "p_up": 51.3930763524509
+  },
+  {
+   "sym": "QMRT",
+   "name": "Quickmart",
+   "price": 7.5,
+   "chg_1d": 0,
+   "score": -25,
+   "label": "Negative",
+   "exp_pct": -0.11864226435915892,
+   "low_pct": -5.671149896498628,
+   "high_pct": 5.760704303812458,
+   "p_up": 48.938932396684955
+  }
+ ],
+ "model": "Groq (openai/gpt-oss-20b)"
+}
