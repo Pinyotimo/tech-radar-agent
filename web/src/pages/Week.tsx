@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { CalendarDays, CalendarRange, ChevronLeft, ChevronRight, Gauge, Landmark, Newspaper } from "lucide-react";
 import Layout, { Loading } from "../components/Layout";
@@ -35,15 +35,37 @@ export default function Week() {
   const i = start ? weeks.indexOf(start) : -1;
   useEffect(() => { document.title = `Week of ${start ? fmtDay(start, { day: "numeric", month: "short", year: "numeric" }) : ""} · TechWatch Daily`; }, [start]);
 
+  // Older archive entries carry no price, so fall back to the daily history close on or before the week's first edition.
+  const [hist0, setHist0] = useState<Record<string, number>>({});
+  useEffect(() => {
+    if (!week.length || !last) return;
+    const first = week[0];
+    const need = last.counters.filter((c) => !isNum(first.counters.find((x) => x.sym === c.sym)?.price)).map((c) => c.sym);
+    if (!need.length) return;
+    let live = true;
+    Promise.all(need.map((sym) => fetch(`data/history/${sym}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)))
+      .then((hs) => {
+        if (!live) return;
+        const out: Record<string, number> = {};
+        hs.forEach((h: { rows?: (string | number)[][] } | null, k) => {
+          const rows = (h?.rows ?? []).filter((row) => String(row[0]) < first.date);
+          const close = rows.length ? Number(rows[rows.length - 1][4]) : NaN;
+          if (Number.isFinite(close)) out[need[k]] = close;
+        });
+        setHist0(out);
+      });
+    return () => { live = false; };
+  }, [week, last]);
+
   const movers = useMemo(() => {
     if (!week.length) return [];
     const first = week[0];
     return (last?.counters ?? []).map((c) => {
-      const p0 = first.counters.find((x) => x.sym === c.sym)?.price;
+      const p0 = first.counters.find((x) => x.sym === c.sym)?.price ?? hist0[c.sym];
       const s0 = first.counters.find((x) => x.sym === c.sym)?.score;
       return { sym: c.sym, name: c.name, price: c.price, chg: isNum(p0) && p0 ? (c.price / p0 - 1) * 100 : undefined, score: c.score, dScore: isNum(s0) && isNum(c.score) ? c.score - s0 : undefined };
     }).sort((a, b) => (b.chg ?? -1e9) - (a.chg ?? -1e9));
-  }, [week, last]);
+  }, [week, last, hist0]);
 
   const stories = useMemo(() => {
     const seen = new Set<string>();
@@ -87,7 +109,7 @@ export default function Week() {
               ))}
             </ul>
           ) : <Empty>No watchlist prices this week.</Empty>}
-          <p className="mt-2 text-xs text-muted">Change from the first to the last edition of the week ({fmtDay(week[0].date)} to {fmtDay(last.date)}).</p>
+          <p className="mt-2 text-xs text-muted">Change from the close before {fmtDay(week[0].date)} to the {fmtDay(last.date)} edition.</p>
         </Card>
         <Card title="Market mood by day" icon={<Gauge />}>
           <HistoryLine points={week.map((e) => ({ d: e.date, v: e.mood?.index }))} label="Mood" domain={[0, 100]} height={200} />
