@@ -76,6 +76,7 @@ class HistoryTest(unittest.TestCase):
             doc = json.loads((Path(d) / "data/history/SCOM.json").read_text())
             self.assertEqual(doc["rows"][0][0], "2026-12-23")
             self.assertEqual(doc["as_of"], "2026-12-24")
+            self.assertEqual(json.loads((Path(d) / "data/history/index.json").read_text())["syms"], ["SCOM"])
             n = site_build.write_history(d, ["SCOM"], fetch=lambda s: Resp(code=503))
             self.assertEqual(n, 0)
             self.assertTrue((Path(d) / "data/history/SCOM.json").exists())
@@ -98,3 +99,12 @@ class KeepAiStatusTest(unittest.TestCase):
         with mock.patch.object(agent.requests, "get", return_value=Resp(text=meetup_html([social]))), \
              mock.patch.object(agent.time, "sleep"):
             self.assertEqual(agent._meetup_events(), [])
+
+
+class WatchSymsTest(unittest.TestCase):
+    def test_watchlist_first_then_market(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "data/days"; p.mkdir(parents=True)
+            (p / "2026-12-29.json").write_text(json.dumps({"desk": {"counters": [{"sym": "COOP"}]},
+                "nse_market": [{"sym": "SCOM"}, {"sym": "COOP"}, {"sym": "bad sym"}]}))
+            self.assertEqual(site_build._watch_syms(d), ["COOP", "SCOM"])

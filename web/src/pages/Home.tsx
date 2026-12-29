@@ -156,7 +156,10 @@ export default function Home() {
 
       <div className="mb-3 mt-8 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
         <h2 className="flex items-center gap-2 text-xl font-bold"><Landmark className="size-5 text-accent" />NSE watchlist today</h2>
-        <LiveBadge editionDate={latest.date} />
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <LiveBadge editionDate={latest.date} />
+          <Link to="/stocks" className="text-xs font-semibold text-accent">All NSE counters →</Link>
+        </span>
       </div>
       {latest.counters.length ? (
         <Stagger className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
