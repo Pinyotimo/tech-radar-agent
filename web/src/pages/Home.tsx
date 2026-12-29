@@ -1,7 +1,8 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { LiveBadge, useLive } from "../lib/live";
+import { saveForOffline } from "../lib/pwa";
 import { Link, useLocation } from "react-router-dom";
-import { Activity, Archive as ArchiveIcon, ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Compass, Gauge, Landmark, Newspaper, Search, Sparkles } from "lucide-react";
+import { Activity, CalendarRange, CandlestickChart, Archive as ArchiveIcon, ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Compass, Gauge, Landmark, Newspaper, Search, Sparkles } from "lucide-react";
 import { SECTIONS, sectionUrl } from "../lib/sections";
 import { useArchive } from "../lib/data";
 import { fmtDay, fmtLong, isNum, num, pct, safeUrl } from "../lib/format";
@@ -34,6 +35,8 @@ export default function Home() {
     if (wantArchive && data) document.getElementById("archive")?.scrollIntoView({ behavior: "smooth" });
   }, [wantArchive, data, loc.key]);
   const eds = data?.editions ?? [];
+  const newest = eds[eds.length - 1]?.date;
+  useEffect(() => saveForOffline(newest), [newest]);
   const live = useLive(eds[eds.length - 1]?.date);
   const stored = eds[eds.length - 1];
   // Newest edition with live prices and 1D change laid over it (estimates stay as published).
@@ -152,6 +155,18 @@ export default function Home() {
             </button>
           </StaggerItem>
         </Stagger>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <Link to="/week" className="card group flex items-center gap-3 p-3.5">
+            <span className="grid size-9 flex-none place-items-center rounded-xl bg-surface-2 text-accent group-hover:bg-[var(--accent)] group-hover:text-white"><CalendarRange className="size-[18px]" /></span>
+            <span className="min-w-0"><b className="block text-[15px]">This week's recap</b><span className="text-xs text-muted">Top stories, watchlist moves and next week's tech events</span></span>
+            <ArrowUpRight className="ml-auto size-4 flex-none text-muted group-hover:text-accent" />
+          </Link>
+          <Link to="/stocks" className="card group flex items-center gap-3 p-3.5">
+            <span className="grid size-9 flex-none place-items-center rounded-xl bg-surface-2 text-accent group-hover:bg-[var(--accent)] group-hover:text-white"><CandlestickChart className="size-[18px]" /></span>
+            <span className="min-w-0"><b className="block text-[15px]">All NSE counters</b><span className="text-xs text-muted">Live prices, 5-year charts and price alerts</span></span>
+            <ArrowUpRight className="ml-auto size-4 flex-none text-muted group-hover:text-accent" />
+          </Link>
+        </div>
       </section>
 
       <div className="mb-3 mt-8 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">

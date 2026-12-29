@@ -108,3 +108,18 @@ class WatchSymsTest(unittest.TestCase):
             (p / "2026-12-29.json").write_text(json.dumps({"desk": {"counters": [{"sym": "COOP"}]},
                 "nse_market": [{"sym": "SCOM"}, {"sym": "COOP"}, {"sym": "bad sym"}]}))
             self.assertEqual(site_build._watch_syms(d), ["COOP", "SCOM"])
+
+
+class FeedTest(unittest.TestCase):
+    def test_feed_is_valid_rss(self):
+        import xml.etree.ElementTree as ET
+        eds = [{"date": "2026-12-28", "weekday": "Mon", "generated": "2026-12-28T20:56+03:00", "brief": ["A <b>", "B"],
+                "headlines": [{"title": "Story & more", "url": "https://example.com/a", "source": "X"}]},
+               {"date": "2026-12-29", "weekday": "Tue", "generated": "2026-12-29T04:52+03:00", "brief": [], "headlines": []}]
+        with tempfile.TemporaryDirectory() as d:
+            site_build.write_feed(d, eds)
+            root = ET.parse(Path(d) / "feed.xml").getroot()
+            items = root.findall("./channel/item")
+            self.assertEqual([i.findtext("link")[-11:-1] for i in items], ["2026-12-29", "2026-12-28"])
+            self.assertIn("Story &amp; more", items[1].findtext("description"))
+            self.assertTrue(items[0].findtext("pubDate").startswith("Tue, 29 Dec 2026 04:52"))

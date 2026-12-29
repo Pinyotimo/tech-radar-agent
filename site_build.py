@@ -258,6 +258,7 @@ def edition_page(meta):
 <meta name="description" content="{_esc(desc)}">
 <link rel="canonical" href="{url}">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="TechWatch Daily" href="../../feed.xml">
 <meta property="og:type" content="article"><meta property="og:site_name" content="TechWatch Daily">
 <meta property="og:title" content="{_esc(title)}"><meta property="og:description" content="{_esc(desc)}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{SITE_URL}og-image.png">
@@ -293,10 +294,51 @@ def write_static(site, eds):
     (site / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n', encoding="utf-8")
+    write_feed(site, eds)
     idx = site / "index.html"
     if idx.exists():
         nf = idx.read_text(encoding="utf-8").replace("<head>", '<head>\n    <meta name="robots" content="noindex" />', 1)
         (site / "404.html").write_text(nf, encoding="utf-8")
+
+
+def _rfc822(iso):
+    try:
+        return datetime.fromisoformat(iso).strftime("%a, %d %b %Y %H:%M:%S %z")
+    except (TypeError, ValueError):
+        return None
+
+
+def write_feed(site, eds, limit=30):
+    """RSS 2.0 feed of the newest editions (feed.xml): the AI briefing and top headlines of each,
+    linking to that day's page. Public data only, like the rest of the site."""
+    items = []
+    for e in reversed(eds[-limit:]):
+        link = f"{SITE_URL}day/{e['date']}/"
+        heads = e.get("headlines") or []
+        title = f"TechWatch Daily · {e.get('weekday', '')} {e['date']}" + (f": {heads[0].get('title')}" if heads else "")
+        parts = []
+        if e.get("brief"):
+            parts.append("<ul>" + "".join(f"<li>{html.escape(str(b))}</li>" for b in e["brief"]) + "</ul>")
+        if heads:
+            parts.append("<p>Top stories:</p><ul>" + "".join(
+                f'<li><a href="{html.escape(h.get("url") or link, quote=True)}">{html.escape(h.get("title") or "")}</a>'
+                + (f" · {html.escape(h.get('source') or '')}" if h.get("source") else "") + "</li>" for h in heads[:5]) + "</ul>")
+        parts.append(f'<p><a href="{link}">Open the full edition</a></p>')
+        pub = _rfc822(e.get("generated"))
+        items.append("<item>"
+                     f"<title>{_esc(title)}</title><link>{_esc(link)}</link>"
+                     f'<guid isPermaLink="true">{_esc(link)}</guid>'
+                     + (f"<pubDate>{pub}</pubDate>" if pub else "")
+                     + f"<description>{_esc(''.join(parts))}</description></item>")
+    last = _rfc822(eds[-1].get("generated")) if eds else None
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+           f"<title>TechWatch Daily</title><link>{_esc(SITE_URL)}</link>"
+           "<description>Daily briefing on technology, the Nairobi tech scene and the Nairobi Securities Exchange.</description>"
+           "<language>en</language>"
+           f'<atom:link href="{_esc(SITE_URL)}feed.xml" rel="self" type="application/rss+xml"/>'
+           + (f"<lastBuildDate>{last}</lastBuildDate>" if last else "")
+           + "".join(items) + "</channel></rss>\n")
+    (Path(site) / "feed.xml").write_text(xml, encoding="utf-8")
 
 
 def install_app(app_dir, site):
