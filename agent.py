@@ -1247,6 +1247,9 @@ def _meetup_events():
             url, title, start = e.get("eventUrl") or "", (e.get("title") or "").strip(), _iso_tz(e.get("dateTime"))
             if not (title and start and url.startswith("https://www.meetup.com/")):
                 continue
+            # Meetup's searches also return social and lifestyle groups; keep only tech ones.
+            if not report_html.TECH_RE.search(f"{title} {ref(e.get('group')).get('name') or ''}"):
+                continue
             seen.add(e.get("id"))
             photo = ref(e.get("displayPhoto") or e.get("featuredEventPhoto"))
             venue = ref(e.get("venue")) if isinstance(e.get("venue"), dict) else {}

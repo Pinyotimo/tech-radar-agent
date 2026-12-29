@@ -21,7 +21,7 @@ class Resp:
 
 
 def meetup_html(events):
-    ap = {"Group:1": {"name": "Nairobi JS"}, "PhotoInfo:9": {"highResUrl": "https://secure.meetupstatic.com/p/9.jpeg"}}
+    ap = {"Group:1": {"name": "Nairobi JS"}, "Group:2": {"name": "Nairobi Sahaja Yoga"}, "PhotoInfo:9": {"highResUrl": "https://secure.meetupstatic.com/p/9.jpeg"}}
     for e in events:
         ap[f"Event:{e['id']}"] = e
     nd = {"props": {"pageProps": {"__APOLLO_STATE__": ap}}}
@@ -83,3 +83,18 @@ class HistoryTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class KeepAiStatusTest(unittest.TestCase):
+    def test_status_follows_kept_text(self):
+        old = {"brief": ["a"], "meta": {"generated": "2026-12-27T12:05+03:00"},
+               "status": [{"name": "AI analysis", "ok": True, "detail": "Groq (m)"}]}
+        new = {"brief": [], "meta": {}, "status": [{"name": "AI analysis", "ok": False, "detail": "unavailable"}]}
+        self.assertTrue(site_build._keep_ai(old, new))
+        self.assertEqual(new["status"][0], {"name": "AI analysis", "ok": True, "detail": "Groq (m) (from the earlier run today)"})
+
+    def test_non_tech_meetup_dropped(self):
+        social = dict(EV, id="3", title="Free Guided Meditation", group={"__ref": "Group:2"})
+        with mock.patch.object(agent.requests, "get", return_value=Resp(text=meetup_html([social]))), \
+             mock.patch.object(agent.time, "sleep"):
+            self.assertEqual(agent._meetup_events(), [])

@@ -6,7 +6,7 @@ import { safeUrl } from "../lib/format";
 
 const FILTERS: [string, string, (e: EventItem) => boolean][] = [
   ["all", "All", () => true],
-  ["tech", "Tech", (e) => !!e.is_tech],
+  ["tech", "Tech", (e) => !!e.is_tech || !!e.is_hack],
   ["inperson", "In person", (e) => !e.online],
   ["online", "Online", (e) => !!e.online],
   ["hack", "Hackathons", (e) => !!e.is_hack],
@@ -69,7 +69,8 @@ function EventCard({ ev }: { ev: EventItem }) {
 }
 
 export default function Events({ ed }: { ed: Edition }) {
-  const [f, setF] = useState("all");
+  // Open on tech events: the city feeds also list social and lifestyle meetups.
+  const [f, setF] = useState(() => (ed.events.some((e) => e.is_tech || e.is_hack) ? "tech" : "all"));
   const test = FILTERS.find((x) => x[0] === f)![2];
   const list = ed.events.filter(test);
   return (
