@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useState } from "react";
-import { Archive, ArrowUp, CandlestickChart, Clock, ExternalLink, FolderGit2, Home, Radar, ShieldAlert } from "lucide-react";
+import { Archive, ArrowUp, CalendarRange, CandlestickChart, Clock, ExternalLink, FolderGit2, Home, Radar, Rss, ShieldAlert } from "lucide-react";
+import { InstallButton } from "@/lib/pwa";
 import { useArchive } from "@/lib/data";
 import { SECTIONS, sectionUrl } from "@/lib/sections";
 import { Button } from "@/components/ui/button";
@@ -47,6 +48,9 @@ export default function SiteFooter() {
             <li><Link to="/" className={link}><Home className="size-4 text-muted" />Home</Link></li>
             <li><Link to="/" state={{ archive: true }} className={link}><Archive className="size-4 text-muted" />All editions</Link></li>
             <li><Link to="/stocks" className={link}><CandlestickChart className="size-4 text-muted" />NSE counters and alerts</Link></li>
+            <li><Link to="/week" className={link}><CalendarRange className="size-4 text-muted" />This week's recap</Link></li>
+            <li><a href="feed.xml" className={link}><Rss className="size-4 text-muted" />RSS feed</a></li>
+            <li><InstallButton className={link} /></li>
             {latest && <li><Link to={sectionUrl(latest, "desk")} className={link}><Radar className="size-4 text-muted" />Today's NSE signals</Link></li>}
             {latest && <li><Link to={sectionUrl(latest, "sources")} className={link}><ShieldAlert className="size-4 text-muted" />Method and sources</Link></li>}
           </ul>

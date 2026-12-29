@@ -48,6 +48,10 @@ making predictions about upcoming tech trends and opportunities.
 - The Stocks page (`#/stocks`) lists every NSE counter live; each counter page (`#/stock/SCOM`) has the day's
   range, period changes, a 5-year chart and price alerts. Alerts are stored in the browser only (localStorage)
   and are checked while a TechWatch tab is open; a browser notification is shown if the visitor allows it.
+- `#/week` shows a weekly recap (top stories, watchlist change, mood by day, next week's tech events), built in
+  the browser from the stored editions. `feed.xml` is an RSS feed of the newest 30 editions.
+- The site installs as an app (manifest + `web/public/sw.js`): pages and data are network-first with a saved copy
+  for offline use, built assets cache-first; live prices always go to the network.
 - The website reads live NSE prices in the visitor's browser from TradingView's public scanner (15 minutes
   delayed): every minute while the exchange trades, every 30 minutes otherwise. Only the newest edition
   gets them, and the stored closes stay if the request fails. Estimates still come from the edition.

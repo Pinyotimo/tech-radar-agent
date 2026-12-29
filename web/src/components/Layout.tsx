@@ -5,6 +5,7 @@ import { Archive, CandlestickChart, Radar } from "lucide-react";
 import ThemePicker from "./ThemePicker";
 import MobileMenu from "./MobileMenu";
 import SiteFooter from "./SiteFooter";
+import { OfflineBar } from "@/lib/pwa";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tip } from "@/components/ui/tooltip";
@@ -65,6 +66,7 @@ export default function Layout({ children, updated }: { children: ReactNode; upd
           </div>
         </div>
         <motion.div className="scroll-progress absolute inset-x-0 bottom-0 h-0.5" style={{ scaleX: progress }} />
+        <OfflineBar />
       </header>
       <main className="mx-auto max-w-[1320px] px-4 pb-6 pt-5 sm:px-6">{children}</main>
       <SiteFooter />
