@@ -1,0 +1,123 @@
+{
+ "date": "2026-12-29",
+ "weekday": "Tuesday",
+ "generated": "2026-12-29T13:45+03:00",
+ "brief": [
+  "NVDA barely up 0.01%, MSFT down 0.62%, AAPL -0.55%, GOOGL -0.94%: US big tech muted, focus on AI security gaps highlighted by CISA.",
+  "NSE movers: SBIC +3.34% (positive signal +33), COOP +0.92% (neutral +15), EABL -1.19% (neutral -12), BKG -0.82% (neutral -8).",
+  "Attend Lean Coffee on 2027\u201101\u201113 to network on policy\u2011as\u2011code and multi\u2011tenant AI inference with Kyverno."
+ ],
+ "headlines": [
+  {
+   "title": "CISA confirms SonicWall auth bypass now exploited in attacks",
+   "url": "https://www.bleepingcomputer.com/news/security/cisa-confirms-sonicwall-auth-bypass-now-exploited-in-attacks/",
+   "source": "BleepingComputer",
+   "desk": "Cybersecurity"
+  },
+  {
+   "title": "Citrix discloses breach, urges customers to rotate credentials",
+   "url": "https://www.bleepingcomputer.com/news/security/citrix-urges-customers-to-rotate-api-keys-access-tokens-after-cloud-breach/",
+   "source": "BleepingComputer",
+   "desk": "Cybersecurity"
+  },
+  {
+   "title": "Hackers Exploit CVSS 10.0 ByteDance UI-TARS Flaw Still Unpatched in 3 npm Packages",
+   "url": "https://thehackernews.com/2026/12/hackers-exploit-cvss-100-bytedance-ui.html",
+   "source": "The Hacker News",
+   "desk": "Cybersecurity"
+  },
+  {
+   "title": "Citrix Says Hacker Stole Customer Data in Endpoint Management Cloud Breach, Urges Credential Rotation",
+   "url": "https://thehackernews.com/2026/12/citrix-says-hacker-stole-customer-data.html",
+   "source": "The Hacker News",
+   "desk": "Cybersecurity"
+  },
+  {
+   "title": "Megaspeed now faces criminal charges in Singapore",
+   "url": "https://techcrunch.com/2026/12/28/megaspeed-now-faces-criminal-charges-in-singapore/",
+   "source": "TechCrunch",
+   "desk": "Tech Giants"
+  }
+ ],
+ "stories": 29,
+ "events_week": 7,
+ "mood": {
+  "index": 58,
+  "label": "Mixed"
+ },
+ "counters": [
+  {
+   "sym": "COOP",
+   "name": "Co-op Bank",
+   "price": 38.2,
+   "chg_1d": 0.9247,
+   "score": 15,
+   "label": "Neutral",
+   "exp_pct": -0.23847208800407138,
+   "low_pct": -4.141585680819137,
+   "high_pct": 3.82356647583848,
+   "p_up": 46.94432292748301
+  },
+  {
+   "sym": "SBIC",
+   "name": "Stanbic Holdings",
+   "price": 278.75,
+   "chg_1d": 3.3364,
+   "score": 33,
+   "label": "Positive",
+   "exp_pct": -0.20584976790666287,
+   "low_pct": -2.0912080345761086,
+   "high_pct": 1.71581346915759,
+   "p_up": 44.4938186284625
+  },
+  {
+   "sym": "EABL",
+   "name": "EABL",
+   "price": 270.0,
+   "chg_1d": -1.1894,
+   "score": -12,
+   "label": "Neutral",
+   "exp_pct": 0.10742916476769171,
+   "low_pct": -4.460100750389495,
+   "high_pct": 4.893321561879671,
+   "p_up": 51.175363912913696
+  },
+  {
+   "sym": "BKG",
+   "name": "BK Group",
+   "price": 60.5,
+   "chg_1d": -0.8197,
+   "score": -8,
+   "label": "Neutral",
+   "exp_pct": 0.13721149177110536,
+   "low_pct": -5.6303057915796035,
+   "high_pct": 6.257217525803571,
+   "p_up": 51.18162738626668
+  },
+  {
+   "sym": "EGAD",
+   "name": "Eaagads",
+   "price": 26.5,
+   "chg_1d": -0.1883,
+   "score": -14,
+   "label": "Neutral",
+   "exp_pct": 0.533296093055613,
+   "low_pct": -12.086409936374876,
+   "high_pct": 14.96451931970193,
+   "p_up": 52.02650581176731
+  },
+  {
+   "sym": "QMRT",
+   "name": "Quickmart",
+   "price": 7.44,
+   "chg_1d": -0.8,
+   "score": -27,
+   "label": "Negative",
+   "exp_pct": -0.10216103702326285,
+   "low_pct": -5.740498131923511,
+   "high_pct": 5.873445453170678,
+   "p_up": 49.100536288488264
+  }
+ ],
+ "model": "Groq (openai/gpt-oss-20b)"
+}
