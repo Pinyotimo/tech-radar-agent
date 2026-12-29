@@ -62,7 +62,7 @@ def edition_meta(ctx):
         "headlines": [{"title": i["title"], "url": i.get("url"), "source": i.get("source") or i["desk"],
                        "desk": i["desk"]} for i in P["items"][:5]],
         "stories": len(P["items"]),
-        "events_week": sum(1 for ev in P["events"] if ev["days"] <= 7),
+        "events_week": sum(1 for ev in P["events"] if ev["days"] <= 7 and (ev.get("is_tech") or ev.get("is_hack"))),
         "mood": {"index": mood["index"], "label": mood["label"]} if mood else None,
         "counters": counters,
         "model": pub.get("llm_name"),
@@ -211,6 +211,12 @@ def _keep_ai(old, new):
             c["note"], kept = notes[c["sym"]], True
     if kept and isinstance(new.get("meta"), dict):
         new["meta"]["ai_from"] = (old.get("meta") or {}).get("generated")
+    if kept:
+        # The status list should say the AI text is there (from the earlier run), not that AI failed.
+        old_ai = next((s for s in old.get("status") or [] if s.get("name") == "AI analysis" and s.get("ok")), None)
+        for s in new.get("status") or []:
+            if s.get("name") == "AI analysis" and not s.get("ok") and old_ai:
+                s.update(ok=True, detail=f"{old_ai.get('detail') or 'AI'} (from the earlier run today)")
     return kept
 
 

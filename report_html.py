@@ -43,7 +43,9 @@ MEETUP_RE = re.compile(r"meetup|meet-up|workshop|masterclass|training|lesson|ses
                        r"study jam|community|summit|conference|forum", re.I)
 TECH_RE = re.compile(r"tech|\bai\b|startup|developer|\bcode|coding|\bdata\b|cloud|cyber|fintech|software|"
                      r"product|hackathon|digital|web3|blockchain|robot|engineer|google|microsoft|aws|gdg|"
-                     r"innovation|machine learning|founder|saas|devops|gaming|creative tech", re.I)
+                     r"innovation|machine learning|founder|saas|devops|gaming|creative tech|agile|scrum|odoo|"
+                     r"\berp\b|dynamics 365|power platform|\bapi\b|gateway|kong|data management|cdmp|\bml\b|"
+                     r"python|javascript|react|linux|azure|deploy|security", re.I)
 
 IMPACT_W = {"high": 40, "medium": 20, "low": 6}
 

@@ -98,7 +98,7 @@ export default function Home() {
               <Button asChild variant="hero" size="lg" className="group">
                 <Link to={dayUrl}>Open today's digest <ArrowRight className="transition-transform group-hover:translate-x-1" /></Link>
               </Button>
-              <span className="flex items-center gap-2 text-xs text-slate-400"><Chip kind="ai">AI analysis</Chip>by {latest.model || "the AI model"}</span>
+              <span className="flex items-center gap-2 text-xs text-slate-400"><Chip kind="ai">AI analysis</Chip>by {latest.model || "the AI model"} · written {new Date(latest.generated).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" })} EAT{live.status === "live" ? ", before today's prices" : ""}</span>
             </div>
           </div>
           <div className="min-w-0 md:grid md:grid-cols-[minmax(0,220px)_1fr] md:items-center md:gap-5 lg:block">

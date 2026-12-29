@@ -57,7 +57,13 @@ export function CountUp({ value, decimals = 0, prefix = "", suffix = "", classNa
     const c = animate(mv, value, { duration: 1.1, ease: EASE });
     return () => c.stop();
   }, [seen, value, reduce, mv]);
-  return <motion.span ref={ref} className={cn("tabular", className)}>{text}</motion.span>;
+  const label = `${prefix}${value.toLocaleString("en-GB", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${suffix}`;
+  return (
+    <span className={cn("tabular", className)}>
+      <span className="sr-only">{label}</span>
+      <motion.span ref={ref} aria-hidden>{text}</motion.span>
+    </span>
+  );
 }
 
 /** Thin bar under the header that fills as the page scrolls. */
