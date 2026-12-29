@@ -9,7 +9,9 @@ import { useAlerts } from "../lib/alerts";
 import { compact, isNum, num } from "../lib/format";
 import { Landmark } from "lucide-react";
 
-type Row = { sym: string; name?: string; price?: number; pct?: number; m1?: number; volume?: number };
+type Row = { sym: string; name?: string; price?: number; pct?: number; m1?: number; volume?: number; noLive?: boolean };
+/** Old tickers that TradingView lists under a new one, so the same company isn't shown twice. */
+export const RENAMED: Record<string, string> = { HFCK: "HFCB" };
 const SORTS = [["chg", "Biggest movers"], ["up", "Top gainers"], ["down", "Top losers"], ["name", "A to Z"], ["vol", "Most traded"]] as const;
 
 /** Every NSE counter: live from TradingView when it answers, else the newest edition's table. */
@@ -25,8 +27,15 @@ export default function Stocks() {
 
   const watch = useMemo(() => new Set((latest?.counters ?? []).map((c) => c.sym)), [latest]);
   const rows: Row[] = useMemo(() => {
-    if (live.quotes.size) return Array.from(live.quotes.values()).map((x) => ({ sym: x.sym, name: x.name, price: x.price, pct: x.pct, m1: x.perf["1M"], volume: x.volume }));
-    return (ed.data?.nse_market ?? []).map((x) => ({ sym: x.sym, name: x.name, price: x.price, pct: x.pct, volume: x.volume }));
+    // Every counter in the newest edition's NSE table, with TradingView's live quote on top where it has one.
+    // TradingView leaves out some counters (suspended, preference shares, no recent trades), so those keep the edition's close.
+    const out = new Map<string, Row>();
+    for (const x of ed.data?.nse_market ?? []) {
+      if (live.quotes.has(RENAMED[x.sym] ?? "")) continue;
+      out.set(x.sym, { sym: x.sym, name: x.name, price: x.price, pct: x.pct, volume: x.volume, noLive: live.quotes.size > 0 });
+    }
+    for (const x of live.quotes.values()) out.set(x.sym, { sym: x.sym, name: x.name, price: x.price, pct: x.pct, m1: x.perf["1M"], volume: x.volume });
+    return Array.from(out.values());
   }, [live.quotes, ed.data]);
 
   const shown = useMemo(() => {
@@ -39,7 +48,7 @@ export default function Stocks() {
       name: (a, b) => (a.name ?? a.sym).localeCompare(b.name ?? b.sym),
       vol: (a, b) => (b.volume ?? 0) - (a.volume ?? 0),
     };
-    return [...f].sort((a, b) => Number(watch.has(b.sym)) - Number(watch.has(a.sym)) || by[sort](a, b));
+    return [...f].sort((a, b) => Number(watch.has(b.sym)) - Number(watch.has(a.sym)) || (sort === "name" ? 0 : Number(!!a.noLive) - Number(!!b.noLive)) || by[sort](a, b));
   }, [rows, q, sort, watch]);
 
   if (loading) return <Layout><Loading what="counters" /></Layout>;
@@ -48,7 +57,7 @@ export default function Stocks() {
       <SectionTitle title="NSE counters" sub="Every counter on the Nairobi Securities Exchange. Open one for its live price, 5-year chart and price alerts." icon={<Landmark />} />
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <LiveBadge editionDate={live.latestDate} />
-        <span className="text-xs text-muted">{rows.length} counters · your watchlist first</span>
+        <span className="text-xs text-muted">{rows.length} counters{rows.some((r) => r.noLive) ? ` · ${rows.filter((r) => !r.noLive).length} with live prices` : ""} · your watchlist first</span>
       </div>
       <div className="mb-4 flex flex-col gap-2 sm:flex-row">
         <label className="card flex flex-1 items-center gap-2 px-3 py-2">
@@ -88,13 +97,13 @@ export default function Stocks() {
               </span>
               <span className="flex-none text-right">
                 <b className="block font-mono text-sm">{isNum(r.price) ? `KES ${num(r.price)}` : "n/a"}</b>
-                <span className="flex items-center justify-end gap-1.5 text-[11px] text-muted">{isNum(r.volume) && <span>{compact(r.volume)}</span>}<Change v={r.pct} /></span>
+                <span className="flex items-center justify-end gap-1.5 text-[11px] text-muted">{r.noLive ? <span title="TradingView has no live price for this counter">{latest ? `close in ${latest.date.slice(8)} ${new Date(`${latest.date}T12:00:00Z`).toLocaleString("en-GB", { month: "short" })} edition` : "edition close"}</span> : <>{isNum(r.volume) && <span>{compact(r.volume)}</span>}<Change v={r.pct} /></>}</span>
               </span>
             </Link>
           ))}
         </div>
       ) : <Empty>No counter matches “{q}”.</Empty>}
-      <Provenance>{live.quotes.size ? "Live prices: tradingview.com, 15 min delayed, read by your browser" : "Prices from the newest edition"} · not investment advice</Provenance>
+      <Provenance>{live.quotes.size ? "Live prices: tradingview.com, 15 min delayed, read by your browser; counters it doesn't list show the newest edition's close" : "Prices from the newest edition"} · not investment advice</Provenance>
     </Layout>
   );
 }
