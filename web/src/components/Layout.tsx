@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { motion, useScroll, useSpring } from "motion/react";
-import { Archive, Radar } from "lucide-react";
+import { Archive, CandlestickChart, Radar } from "lucide-react";
 import ThemePicker from "./ThemePicker";
 import MobileMenu from "./MobileMenu";
 import SiteFooter from "./SiteFooter";
@@ -50,6 +50,11 @@ export default function Layout({ children, updated }: { children: ReactNode; upd
                 Updated {updated}
               </span>
             )}
+            <Tip label="Every NSE counter, live">
+              <Button asChild variant="ghost" className="hidden text-slate-200 hover:bg-white/10 hover:text-white md:inline-flex">
+                <Link to="/stocks"><CandlestickChart /><span>Stocks</span></Link>
+              </Button>
+            </Tip>
             <Tip label="All past editions">
               <Button asChild variant="ghost" className="hidden text-slate-200 hover:bg-white/10 hover:text-white md:inline-flex">
                 <Link to="/" state={{ archive: true }}><Archive /><span className="hidden sm:inline">Archive</span></Link>

@@ -45,6 +45,9 @@ making predictions about upcoming tech trends and opportunities.
 - Each publish also writes about 5 years of daily prices per watchlist counter (stockanalysis.com) to
   `data/history/` on the site, for the chart ranges 1W to 5Y and All. There is no free minute or hourly NSE
   data, so 1D shows today's open, high, low and last.
+- The Stocks page (`#/stocks`) lists every NSE counter live; each counter page (`#/stock/SCOM`) has the day's
+  range, period changes, a 5-year chart and price alerts. Alerts are stored in the browser only (localStorage)
+  and are checked while a TechWatch tab is open; a browser notification is shown if the visitor allows it.
 - The website reads live NSE prices in the visitor's browser from TradingView's public scanner (15 minutes
   delayed): every minute while the exchange trades, every 30 minutes otherwise. Only the newest edition
   gets them, and the stored closes stay if the request fails. Estimates still come from the edition.

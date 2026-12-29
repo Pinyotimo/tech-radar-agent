@@ -16,6 +16,7 @@ import math
 import os
 import shutil
 import sys
+import time
 from datetime import date, datetime
 from pathlib import Path
 
@@ -347,13 +348,18 @@ HISTORY_UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 
 
 
 def _watch_syms(site):
-    """Watchlist tickers from the newest stored edition."""
+    """Watchlist tickers first, then every other NSE counter in the newest stored edition."""
     days = sorted((Path(site) / "data" / "days").glob("*.json"))
     if not days:
         return []
     ed = json.loads(days[-1].read_text(encoding="utf-8"))
     syms = [c.get("sym") for c in (ed.get("desk") or {}).get("counters", [])] or [q.get("sym") for q in ed.get("nse", [])]
-    return [s for s in syms if isinstance(s, str) and re.fullmatch(r"[A-Z0-9]{2,10}", s)]
+    syms += [q.get("sym") for q in ed.get("nse_market") or []]
+    out = []
+    for s in syms:
+        if isinstance(s, str) and re.fullmatch(r"[A-Z0-9]{2,10}", s) and s not in out:
+            out.append(s)
+    return out
 
 
 def write_history(site, syms=None, fetch=None):
@@ -361,10 +367,12 @@ def write_history(site, syms=None, fetch=None):
     site's range filters: data/history/<SYM>.json. A failed fetch keeps the file from the last run."""
     out_dir = Path(site) / "data" / "history"
     out_dir.mkdir(parents=True, exist_ok=True)
+    fetch_default = fetch is None
+    syms = list(syms if syms is not None else _watch_syms(site))
     fetch = fetch or (lambda sym: requests.get(HISTORY_URL.format(sym=sym.lower()), headers=HISTORY_UA, timeout=25,
                                                params={"range": "10Y", "period": "daily"}))
     done = 0
-    for sym in syms if syms is not None else _watch_syms(site):
+    for sym in syms:
         try:
             r = fetch(sym)
             r.raise_for_status()
@@ -382,6 +390,11 @@ def write_history(site, syms=None, fetch=None):
             done += 1
         except Exception as e:
             print(f"  ! price history {sym}: {e}")
+        if fetch_default and len(syms) > 10:
+            time.sleep(0.3)        # gentle on the source when fetching every counter
+    have = sorted(f.stem for f in out_dir.glob("*.json") if f.stem != "index")
+    (out_dir / "index.json").write_text(json.dumps({"updated": datetime.now().isoformat(timespec="minutes"), "syms": have}),
+                                        encoding="utf-8")
     print(f"Site: price history for {done} counter(s)")
     return done
 

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Radio } from "lucide-react";
 import { useArchive } from "./data";
+import { AlertWatcher, activeAlerts } from "./alerts";
 import type { Quote } from "./types";
 
 /**
@@ -94,7 +95,8 @@ export function LiveProvider({ children }: { children: ReactNode }) {
     const ctrl = new AbortController();
     let cancelled = false;
     const run = async () => {
-      if (document.visibilityState === "hidden") return;
+      // A hidden tab keeps checking only when it has price alerts waiting.
+      if (document.visibilityState === "hidden" && !activeAlerts().length) return;
       try {
         const res = await fetchLive(ctrl.signal);
         if (cancelled) return;
@@ -121,7 +123,12 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   }, [tick]);
 
   const value = useMemo(() => ({ ...state, latestDate, refresh }), [state, latestDate, refresh]);
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={value}>
+      {children}
+      <AlertWatcher quotes={state.quotes} />
+    </Ctx.Provider>
+  );
 }
 
 /**
@@ -133,6 +140,11 @@ export function useLive(editionDate?: string) {
   const applies = !!editionDate && editionDate === s.latestDate && s.quotes.size > 0;
   const get = useCallback((sym: string) => (applies ? s.quotes.get(sym) : undefined), [applies, s.quotes]);
   return { ...s, applies, get };
+}
+
+/** Every live quote, whichever page asks (the stock pages are not tied to an edition). */
+export function useLiveAll() {
+  return useContext(Ctx);
 }
 
 /** Overlay live price, change and volume onto a stored quote, keeping its history. */

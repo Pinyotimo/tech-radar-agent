@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, useMatch } from "react-router-dom";
 import { motion } from "motion/react";
-import { Archive, ChevronRight, Home, Menu, Palette, Radar } from "lucide-react";
+import { Archive, CandlestickChart, ChevronRight, Home, Menu, Palette, Radar } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { SECTIONS, sectionUrl } from "@/lib/sections";
@@ -40,6 +40,7 @@ export default function MobileMenu({ updated }: { updated?: string }) {
 
         <nav className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-3" aria-label="Site">
           <Link to="/" onClick={close} className={cn(item, !day && loc.pathname === "/" && "bg-surface-2 text-accent")}><Home className="size-5" />Home</Link>
+          <Link to="/stocks" onClick={close} className={cn(item, loc.pathname.startsWith("/stock") && "bg-surface-2 text-accent")}><CandlestickChart className="size-5" />NSE counters</Link>
           <Link to="/" state={{ archive: true }} onClick={close} className={item}><Archive className="size-5" />Archive</Link>
 
           {date && (
