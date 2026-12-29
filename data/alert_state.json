@@ -1,15 +1,6 @@
 {
-  "last_run": "2026-12-29T05:45:37.785475+03:00",
+  "last_run": "2026-12-29T13:25:13.122938+03:00",
   "seen": [
-    "news:https://techcrunch.com/2026/12/03/huang-explains-why-nvidia-banned-megaspeed-in-june-2025/",
-    "news:https://techcrunch.com/2026/12/03/aikido-quadruples-its-valuation-to-4b-becoming-europes-most-valuable-cybersecurity-startup/",
-    "news:https://www.theverge.com/tech/1049434/amazon-ai-chatbot-toys-removed-safety-concerns",
-    "news:https://www.theverge.com/games/1048807/ea-marvels-iron-man-reveal-trailer",
-    "news:https://techcrunch.com/2026/12/03/apples-iphone-app-of-the-year-is-a-playful-camera-app-that-shuns-ai/",
-    "news:https://techcrunch.com/2026/12/03/dews-new-web-browser-is-an-arc-alternative-featuring-ai-agents/",
-    "news:https://news.google.com/rss/articles/CBMiekFVX3lxTE1BbklYUk5yN1RnY0hEeFUzR0R6QWE5SkRUMkJwNUtOcDh2Y0g4ZDhYa1FQRDJHVERYTE1sMUdIZ1VaZ1BOWV9pYlJ6am44NG96UUVrZnpsMkJVV3RfTjM5Sk1VM2hteC1rRG5yVERQMUxFOHVka2V3UmFR?oc=5",
-    "news:https://news.google.com/rss/articles/CBMitgFBVV95cUxPanpMSHFEeHdmazUwN1pwRDlKMXRFUTVmSFVjOXBGelJEel9RcVpSaHZYSWZwQkFTVFBvaUNMVEdMWlIzM0FUSEs1cURwZ2RwbnFRQllMT293eklJVlFJQjVCbHBDQnl6ZkRYOHpjQTNpRHZPXzdaRi1meGtuYm96NUxEei1NMG9laDJwbUZWMFFIXzNLRFpHVVdGWm9SMnd5MXEzLWo3VkwwZGR4ZmFrWUtPeVR1dw?oc=5",
-    "news:https://capitalfm.africa/nairobi-water-faces-senate-probe-over-sh7-1bn-wage-bill/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
     "news:https://news.google.com/rss/articles/CBMiZkFVX3lxTFBJRW5jOGNTeUZ2dDNoblJxQ2RUMnRlOHp3N0h0RkNseEQzc1dSZTVqaERZaDMyYjhILU9lNjVwUU4tVEVramEyVlZTWkpfMXU4OC1KeExPRkdHeFgwTDlvQ0o4cmRwQQ?oc=5",
     "news:https://capitalfm.africa/omtatah-seeks-probe-into-encroachment-sewage-pollution-at-nairobi-national-park/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
     "news:https://news.google.com/rss/articles/CBMi3wFBVV95cUxNeTFSMUFnMzlaSzU4WDFuTERmQlhJb0xuMngtYUdNdUxQX1VrZUViaVdHajZpUDRKaXh1ZVJLaFJ3NHNvdWF2ZXpGNUZWZ2FlTjJFYWhaM2N1c1I1eERKZExzMWM0S0prN3h2UWN4cnl4Xy1pMDR0ZlFNdTNHaUEyZFpueFBqLUJ3UWotbWxiZmoyVG1ZdV9YdFB6RDl1OVp6THplcmhNYlg4RE1qUzE4dnZRX3haMFZmNlRxUlFBUkE1bkYtNDk4YS02dUtqYmY5RDB5ZGFNQjljT2lHXzBB?oc=5",
@@ -500,6 +491,15 @@
     "news:https://techcrunch.com/2026/12/28/ais-gift-to-workers-in-2027-could-be-more-security-holes-to-patch/",
     "news:https://techcrunch.com/2026/12/28/openai-thinks-perplexity-could-help-put-a-speed-limit-on-ai-researchers-see-some-blind-spots/",
     "news:https://techcrunch.com/2026/12/28/when-openai-ships-your-roadmap-5-lessons-for-ai-founders-in-2027/",
-    "news:https://news.google.com/rss/articles/CBMiO0FVX3lxTFBKcllzR1ZQcVVZOE5WLTZhbmI0aUtuTURNWHdaYmktRTU5eGRoWHF0ODRYTXdmTFZUNnZr?oc=5"
+    "news:https://news.google.com/rss/articles/CBMiO0FVX3lxTFBKcllzR1ZQcVVZOE5WLTZhbmI0aUtuTURNWHdaYmktRTU5eGRoWHF0ODRYTXdmTFZUNnZr?oc=5",
+    "github:25270811375",
+    "github:25269500821",
+    "github:25267492737",
+    "news:https://thehackernews.com/2026/12/papercut-ships-urgent-patches-after.html",
+    "news:https://www.finextra.com/newsarticle/48921/uk-financial-services-workers-are-concerned-about-the-ai-skills-gap---imperial-college-london?utm_medium=rssfinextra&utm_source=finextrafeed",
+    "news:https://capitalfm.africa/ga-communications-wins-multiple-honours-for-government-crisis-campaigns/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
+    "devto:https://dev.to/laolei/from-agent-loop-to-agent-runtime-what-i-learned-building-langchainrust-1e24",
+    "devto:https://dev.to/lyraethyx/evaluating-open-source-ai-data-extraction-schema-driven-extraction-vlms-and-multi-page-business-4ebl",
+    "devto:https://dev.to/pulkitgovrani/json-lines-jsonl-ndjson-explained-when-to-use-it-and-how-to-stream-it-3pmo"
   ]
 }
