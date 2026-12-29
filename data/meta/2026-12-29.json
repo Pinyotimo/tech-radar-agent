@@ -1,0 +1,124 @@
+{
+ "date": "2026-12-29",
+ "weekday": "Tuesday",
+ "generated": "2026-12-29T04:52+03:00",
+ "brief": [
+  "NVDA up 0.72%, MSFT 1.40%, GOOGL 1.21% dominate US tech; Kenyan NSE sees COOP +1.61%, SBIC +1.20%, BKG +1.64% rally.",
+  "First Deploy Nairobi on 2027\u201101\u201109 offers networking for DevOps and cloud professionals; register early.",
+  "Cybersecurity alerts: Japan suspends services after My Number breach; Blackboard outage highlights LMS risks; HaloPSA warns of zero\u2011day attacks.",
+  "Best of 2026: Anthropic Claude token drain crisis; Kyverno policy\u2011as\u2011code for multi\u2011tenant AI inference\u2014read for upcoming infra changes."
+ ],
+ "headlines": [
+  {
+   "title": "Japan suspends some online services after My Number Portal breach",
+   "url": "https://www.bleepingcomputer.com/news/security/japan-suspends-some-online-services-after-my-number-portal-breach/",
+   "source": "BleepingComputer",
+   "desk": "Cybersecurity"
+  },
+  {
+   "title": "Blackboard confirms security breach behind global LMS outage",
+   "url": "https://www.bleepingcomputer.com/news/security/blackboard-confirms-security-breach-behind-global-lms-outage/",
+   "source": "BleepingComputer",
+   "desk": "Cybersecurity"
+  },
+  {
+   "title": "Megaspeed now faces criminal charges in Singapore",
+   "url": "https://techcrunch.com/2026/12/28/megaspeed-now-faces-criminal-charges-in-singapore/",
+   "source": "TechCrunch",
+   "desk": "Tech Giants"
+  },
+  {
+   "title": "Best of 2026: Developers Using Anthropic Claude Code Hit by Token Drain Crisis",
+   "url": "https://devops.com/best-of-2026-claude-code-quota-limits-usage-problems",
+   "source": "devops.com",
+   "desk": "DevOps & Cloud"
+  },
+  {
+   "title": "Kenya sets eyes on regulated crypto trade in major boost to investors",
+   "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNc0UybC1zLUozU29Da1o3MDBSVnFMZDdwZ1U5VWVGdGpKc2NXUmhhcXYyWWNlU1B4dEFiaWFmN0FwVHVFYk9lUlp6OXEwNEF0MnMxaHNNQXZTMzk0b0h1bXpjVUdaMmQwMVpCa1pScGVSU0pSelJ3dEhYMENCdmVnaVc3YW5FbjV4MUlmSXZxZ0s1VDViVHdnQjAwcHc2U3hmMzIxYl83ZW5PY3J2?oc=5",
+   "source": "Business Daily",
+   "desk": "NSE & Kenya Markets"
+  }
+ ],
+ "stories": 28,
+ "events_week": 7,
+ "mood": {
+  "index": 59,
+  "label": "Mixed"
+ },
+ "counters": [
+  {
+   "sym": "COOP",
+   "name": "Co-op Bank",
+   "price": 37.85,
+   "chg_1d": 1.6107,
+   "score": 13,
+   "label": "Neutral",
+   "exp_pct": -0.19254610991902288,
+   "low_pct": -4.064329727929428,
+   "high_pct": 3.8354954290730436,
+   "p_up": 47.51101366298131
+  },
+  {
+   "sym": "SBIC",
+   "name": "Stanbic Holdings",
+   "price": 274.75,
+   "chg_1d": 1.1971,
+   "score": 28,
+   "label": "Positive",
+   "exp_pct": -0.13163288027265851,
+   "low_pct": -1.8771580546351863,
+   "high_pct": 1.644943760536699,
+   "p_up": 46.1864586472689
+  },
+  {
+   "sym": "EABL",
+   "name": "EABL",
+   "price": 273.25,
+   "chg_1d": 0.4596,
+   "score": -8,
+   "label": "Neutral",
+   "exp_pct": 0.04202921418265948,
+   "low_pct": -4.48361136775458,
+   "high_pct": 4.782098157264647,
+   "p_up": 50.46408945536679
+  },
+  {
+   "sym": "BKG",
+   "name": "BK Group",
+   "price": 62.0,
+   "chg_1d": 1.6393,
+   "score": 36,
+   "label": "Positive",
+   "exp_pct": 0.005321072322495013,
+   "low_pct": -5.62402696157005,
+   "high_pct": 5.970449053869609,
+   "p_up": 50.04695642091416
+  },
+  {
+   "sym": "EGAD",
+   "name": "Eaagads",
+   "price": 27.85,
+   "chg_1d": -0.5357,
+   "score": 26,
+   "label": "Positive",
+   "exp_pct": 0.2679510012390862,
+   "low_pct": -12.113864160667397,
+   "high_pct": 14.394174939791405,
+   "p_up": 51.037908343171104
+  },
+  {
+   "sym": "QMRT",
+   "name": "Quickmart",
+   "price": 7.5,
+   "chg_1d": -0.7937,
+   "score": -26,
+   "label": "Negative",
+   "exp_pct": -0.14775677456463354,
+   "low_pct": -5.80550596175613,
+   "high_pct": 5.849822528940973,
+   "p_up": 48.704121852306926
+  }
+ ],
+ "model": "Groq (openai/gpt-oss-20b)"
+}
