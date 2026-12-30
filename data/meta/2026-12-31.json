@@ -1,0 +1,124 @@
+{
+ "date": "2026-12-31",
+ "weekday": "Thursday",
+ "generated": "2026-12-31T02:37+03:00",
+ "brief": [
+  "NVDA drops 2.46% while MSFT barely up 0.07%; US tech slide may pressure local tech valuations.",
+  "NSE: COOP +0.52%, SBIC +1.95%, EABL flat, EGAD down 0.38%; watch COOP (+35) and SBIC (+27) signals.",
+  "Oak Multi Asset yields 16.70%, Mansa\u2011X 22.16%, Arvocap 10.58% \u2013 consider reallocating cash to high\u2011yield MMFs.",
+  "Attend \u201cBusiness Central: Manufacturing, Quality & Subcontracting | Productivity with AI\u201d on 2027\u201101\u201125 for AI\u2011driven ops insights."
+ ],
+ "headlines": [
+  {
+   "title": "NSA confirms weaknesses in ECC, DSA, and Diffie-Hellman cryptography",
+   "url": "https://www.bleepingcomputer.com/news/security/nsa-confirms-weaknesses-in-ecc-dsa-and-diffie-hellman-cryptography/",
+   "source": "BleepingComputer",
+   "desk": "Cybersecurity"
+  },
+  {
+   "title": "Pull once, serve every replica: faster vLLM model loading with MatrixHub",
+   "url": "https://www.cncf.io/blog/2026/12/30/pull-once-serve-every-replica-faster-vllm-model-loading-with-matrixhub/",
+   "source": "Cloud Native Computing Foundation",
+   "desk": "DevOps & Cloud"
+  },
+  {
+   "title": "Is Kalshi stacked against the little guy?",
+   "url": "https://techcrunch.com/2026/12/30/is-kalshi-stacked-against-the-little-guy/",
+   "source": "TechCrunch",
+   "desk": "Tech Giants"
+  },
+  {
+   "title": "Best of 2026: HashiCorp Suspends HCP Terraform Cloud Service After Intrusion",
+   "url": "https://devops.com/best-of-2026-hashicorp-suspends-hcp-terraform-cloud-service-after-intrusion",
+   "source": "devops.com",
+   "desk": "DevOps & Cloud"
+  },
+  {
+   "title": "The worst hacks, breaches, and cyberattacks of 2026",
+   "url": "https://techcrunch.com/2026/12/30/the-worst-hacks-breaches-and-cyberattacks-of-2026/",
+   "source": "TechCrunch",
+   "desk": "Tech Giants"
+  }
+ ],
+ "stories": 29,
+ "events_week": 5,
+ "mood": {
+  "index": 66,
+  "label": "Upbeat"
+ },
+ "counters": [
+  {
+   "sym": "COOP",
+   "name": "Co-op Bank",
+   "price": 38.45,
+   "chg_1d": 0.5229,
+   "score": 35,
+   "label": "Positive",
+   "exp_pct": -0.17243876978572104,
+   "low_pct": -4.0978533258060885,
+   "high_pct": 3.913648721836016,
+   "p_up": 47.801455925064886
+  },
+  {
+   "sym": "SBIC",
+   "name": "Stanbic Holdings",
+   "price": 275.0,
+   "chg_1d": 1.9462,
+   "score": 27,
+   "label": "Positive",
+   "exp_pct": -0.1651206030170771,
+   "low_pct": -2.3366336007747623,
+   "high_pct": 2.054675275756135,
+   "p_up": 46.16376693138091
+  },
+  {
+   "sym": "EABL",
+   "name": "EABL",
+   "price": 273.25,
+   "chg_1d": 0,
+   "score": -3,
+   "label": "Neutral",
+   "exp_pct": 0.09100758087385863,
+   "low_pct": -4.322807431592047,
+   "high_pct": 4.708442311281824,
+   "p_up": 51.03114240045614
+  },
+  {
+   "sym": "BKG",
+   "name": "BK Group",
+   "price": 61.0,
+   "chg_1d": 0,
+   "score": -4,
+   "label": "Neutral",
+   "exp_pct": 0.1072799187457063,
+   "low_pct": -5.556982850480807,
+   "high_pct": 6.111259415446635,
+   "p_up": 50.94111699386693
+  },
+  {
+   "sym": "EGAD",
+   "name": "Eaagads",
+   "price": 26.45,
+   "chg_1d": -0.3766,
+   "score": -27,
+   "label": "Negative",
+   "exp_pct": 0.35205659181920534,
+   "low_pct": -11.593663018127776,
+   "high_pct": 13.911916340031748,
+   "p_up": 51.417435919736135
+  },
+  {
+   "sym": "QMRT",
+   "name": "Quickmart",
+   "price": 7.56,
+   "chg_1d": 0.8,
+   "score": -24,
+   "label": "Neutral",
+   "exp_pct": -0.16524885755765384,
+   "low_pct": -5.6675205198364225,
+   "high_pct": 5.6579620359631155,
+   "p_up": 48.50876338738798
+  }
+ ],
+ "model": "Groq (openai/gpt-oss-20b)"
+}
