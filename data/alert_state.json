@@ -1,7 +1,6 @@
 {
-  "last_run": "2026-12-30T02:51:23.295590+03:00",
+  "last_run": "2026-12-30T07:55:06.298805+03:00",
   "seen": [
-    "news:https://capitalfm.africa/bankers-urge-cbk-to-retain-lending-rate-at-8-75pc-despite-rising-inflation/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
     "news:https://capitalfm.africa/mombasa-ride-hailing-demand-grows-faster-than-nairobis/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
     "nse:2026-12-05:COOP:-5.01",
     "nse:2026-12-05:SBIC:4.56",
@@ -500,6 +499,7 @@
     "nse:2026-12-30:BKG:-3.59",
     "news:https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-rce-flaw-in-bytedance-ai-agent/",
     "news:https://www.theverge.com/ai-artificial-intelligence/1063402/meta-ai-alexandr-wang-recording",
-    "devto:https://dev.to/isai7eja/from-plain-jwts-to-rotating-refresh-tokens-3bp8"
+    "devto:https://dev.to/isai7eja/from-plain-jwts-to-rotating-refresh-tokens-3bp8",
+    "news:https://techcrunch.com/2026/12/29/meta-has-been-selling-a-sunny-story-about-ai-but-in-private-its-chief-ai-officer-painted-a-different-picture/"
   ]
 }
