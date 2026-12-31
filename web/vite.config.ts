@@ -11,6 +11,8 @@ export default defineConfig({
   build: {
     outDir: "dist",
     chunkSizeWarningLimit: 900,
+    // Fonts stay as files: the page's security policy (font-src 'self') blocks inlined data: fonts.
+    assetsInlineLimit: (file: string) => (file.endsWith(".woff2") ? false : undefined),
     rollupOptions: {
       output: {
         // Vendor groups by priority. Recharts and its helpers stay in "charts", which only the

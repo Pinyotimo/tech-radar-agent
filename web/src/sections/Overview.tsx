@@ -18,14 +18,15 @@ export default function Overview({ ed }: { ed: Edition }) {
   const dec = mk.filter((r) => (r.pct ?? 0) < 0).length;
   const gavg = ed.glob.length ? ed.glob.reduce((s, r) => s + (r.pct ?? 0), 0) / ed.glob.length : undefined;
   const high = ed.news.filter((n) => n.flags?.includes("high")).length;
-  const week = ed.events.filter((e) => (e.days ?? 99) <= 7).length;
+  // Tech events and hackathons only, the same count the home page and weekly recap show.
+  const week = ed.events.filter((e) => (e.is_tech || e.is_hack) && (e.days ?? 99) <= 7);
   const tiles = [
     { l: "Best NSE watchlist", v: best ? best.sym : "n/a", s: best ? pct(best.pct) : "no close", t: tone(best?.pct), I: Landmark },
     { l: "Weakest NSE watchlist", v: worst ? worst.sym : "n/a", s: worst ? pct(worst.pct) : "no close", t: tone(worst?.pct), I: Landmark },
     { l: "NSE breadth", v: mk.length ? <span className="inline-flex items-center gap-2"><span className="inline-flex items-center gap-0.5">{adv}<ArrowUp className="size-4 text-green-400" /></span><span className="inline-flex items-center gap-0.5">{dec}<ArrowDown className="size-4 text-red-400" /></span></span> : "n/a", s: `${market.length} counters priced${live.applies ? " · live" : ""}`, t: adv > dec ? "up" : dec > adv ? "down" : "flat", I: Activity },
     { l: "Big tech avg (1D)", v: pct(gavg), s: `${ed.glob.length} stocks`, t: tone(gavg), I: Cpu },
     { l: "High-priority stories", v: String(high), s: `of ${ed.news.length} collected`, t: "flat", I: Flame },
-    { l: "Events this week", v: String(week), s: `${ed.events.filter((e) => e.register_now).length} to register now`, t: "flat", I: CalendarDays },
+    { l: "Events this week", v: String(week.length), s: `${week.filter((e) => e.register_now).length} to register now`, t: "flat", I: CalendarDays },
   ];
   return (
     <div className="space-y-6">
@@ -44,7 +45,7 @@ export default function Overview({ ed }: { ed: Edition }) {
             )}
             <p className="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate-400">
               <Chip kind="ai"><Sparkles className="size-3" />AI analysis</Chip>
-              Written by {ed.meta.model || "the AI model"} from the data in this edition.
+              Written by {ed.meta.model || "the AI model"} from the data in this edition.{live.applies ? " Prices shown on this page are newer and may differ." : ""}
             </p>
           </div>
           <div className="grid grid-cols-2 content-start gap-2.5">

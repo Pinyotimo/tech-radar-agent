@@ -87,7 +87,7 @@ export default function Day() {
       </div>
       <Tabs value={tab.id} onValueChange={go} activationMode="manual">
         <div ref={anchor} />
-        <div ref={tabsBox} className="sticky z-20 -mx-4 mb-5 hidden border-b border-line bg-app/90 backdrop-blur-md sm:-mx-6 md:block" style={{ top: "var(--header-h, 61px)" }}>
+        <div ref={tabsBox} className="sticky z-20 -mx-4 mb-5 border-b border-line bg-app/90 backdrop-blur-md sm:-mx-6" style={{ top: "var(--header-h, 61px)" }}>
           <div ref={bar.ref} className={cn("no-scrollbar relative overflow-x-auto px-4 py-2 sm:px-6", bar.left && "fade-l", bar.right && "fade-r")}>
           <TabsList aria-label="Sections" className="w-max">
             {TABS.map(({ id, label, I }) => (

@@ -3825,6 +3825,8 @@ def run_agent():
     brief = llm("Write a morning executive brief for a Nairobi software engineer who also invests: exactly 5 "
                 "bullet lines ('- '), max 26 words each, most important first. Cover the biggest tech story, "
                 "markets, and any event worth attending. Use only the facts provided; never invent numbers. "
+                "For markets, shares and funds, report what happened or what the yield is. This is not "
+                "investment advice: never tell the reader to buy, sell, invest or diversify. "
                 "No preamble.", context, 320)
 
     nse_source = getattr(get_nse_table, "source", None)

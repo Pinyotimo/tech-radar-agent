@@ -101,7 +101,7 @@ export default function Home() {
               <Button asChild variant="hero" size="lg" className="group">
                 <Link to={dayUrl}>Open today's digest <ArrowRight className="transition-transform group-hover:translate-x-1" /></Link>
               </Button>
-              <span className="flex items-center gap-2 text-xs text-slate-400"><Chip kind="ai">AI analysis</Chip>by {latest.model || "the AI model"} · written {new Date(latest.generated).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" })} EAT{live.status === "live" ? ", before today's prices" : ""}</span>
+              <span className="flex items-center gap-2 text-xs text-slate-400"><Chip kind="ai">AI analysis</Chip>by {latest.model || "the AI model"} · written {new Date(latest.generated).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" })} EAT{live.applies ? ". Prices shown on this page are newer and may differ" : ""}</span>
             </div>
           </div>
           <div className="min-w-0 md:grid md:grid-cols-[minmax(0,220px)_1fr] md:items-center md:gap-5 lg:block">
@@ -125,7 +125,30 @@ export default function Home() {
         <TickerTape items={latest.counters.map((c) => ({ sym: c.sym, price: c.price, chg: c.chg_1d }))} href={(sym) => `${dayUrl}?tab=desk&sym=${sym}`} />
       </Reveal>
 
-      <section aria-labelledby="explore" className="mt-6">
+      <div className="mb-3 mt-6 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+        <h2 className="flex items-center gap-2 text-xl font-bold"><Landmark className="size-5 text-accent" />NSE watchlist today</h2>
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <LiveBadge editionDate={latest.date} />
+          <Link to="/stocks" className="text-xs font-semibold text-accent">All NSE counters →</Link>
+        </span>
+      </div>
+      {latest.counters.length ? (
+        <Stagger className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {latest.counters.map((c) => (
+            <StaggerItem key={c.sym} lift>
+            <Link to={`${dayUrl}?tab=desk&sym=${c.sym}`} className="card flex h-full min-w-0 flex-col gap-1.5 p-3.5">
+              <div className="flex items-center justify-between gap-1"><span className="tick">{c.sym}</span><Change v={c.chg_1d} /></div>
+              <b className="tabular font-mono text-lg">{isNum(c.price) ? <CountUp value={c.price} decimals={2} prefix="KES " /> : `KES ${num(c.price)}`}</b>
+              <div><SignalChip score={c.score} label={c.label} /></div>
+              <span className="font-mono text-[11px] text-muted">{isNum(c.low_pct) ? `5d ${pct(c.low_pct, 1)} to ${pct(c.high_pct, 1)}` : "no estimate"}</span>
+            </Link>
+            </StaggerItem>
+          ))}
+        </Stagger>
+      ) : <Empty>No watchlist prices in this edition.</Empty>}
+      <p className="mt-2 text-xs text-muted">Signals and 5-day ranges are rule-based estimates, not advice. Each card opens the counter's full analysis.</p>
+
+      <section aria-labelledby="explore" className="mt-8">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
           <h2 id="explore" className="flex items-center gap-2 text-xl font-bold"><Compass className="size-5 text-accent" />Explore today's edition</h2>
           <span className="text-xs text-muted">{fmtLong(latest.date)}</span>
@@ -168,29 +191,6 @@ export default function Home() {
           </Link>
         </div>
       </section>
-
-      <div className="mb-3 mt-8 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-        <h2 className="flex items-center gap-2 text-xl font-bold"><Landmark className="size-5 text-accent" />NSE watchlist today</h2>
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <LiveBadge editionDate={latest.date} />
-          <Link to="/stocks" className="text-xs font-semibold text-accent">All NSE counters →</Link>
-        </span>
-      </div>
-      {latest.counters.length ? (
-        <Stagger className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {latest.counters.map((c) => (
-            <StaggerItem key={c.sym} lift>
-            <Link to={`${dayUrl}?tab=desk&sym=${c.sym}`} className="card flex h-full min-w-0 flex-col gap-1.5 p-3.5">
-              <div className="flex items-center justify-between gap-1"><span className="tick">{c.sym}</span><Change v={c.chg_1d} /></div>
-              <b className="tabular font-mono text-lg">{isNum(c.price) ? <CountUp value={c.price} decimals={2} prefix="KES " /> : `KES ${num(c.price)}`}</b>
-              <div><SignalChip score={c.score} label={c.label} /></div>
-              <span className="font-mono text-[11px] text-muted">{isNum(c.low_pct) ? `5d ${pct(c.low_pct, 1)} to ${pct(c.high_pct, 1)}` : "no estimate"}</span>
-            </Link>
-            </StaggerItem>
-          ))}
-        </Stagger>
-      ) : <Empty>No watchlist prices in this edition.</Empty>}
-      <p className="mt-2 text-xs text-muted">Signals and 5-day ranges are rule-based estimates, not advice. Each card opens the counter's full analysis.</p>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <Card title="Top stories" icon={<Newspaper />}>
