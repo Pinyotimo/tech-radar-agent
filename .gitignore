@@ -2,7 +2,10 @@
 .idea/
 output/
 __pycache__/
-tech_digest_*.mdsite-out/
+tech_digest_*.md
+site-out/
+# Private design notes and reference images: keep them local, the repository is public.
+data/docs/
 web/node_modules/
 web/dist/
 web/*.tsbuildinfo
