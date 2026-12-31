@@ -102,7 +102,7 @@ h1, h2, h3, .font-display { font-family: var(--font-display); }
 
 .chip {
   display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
-  font: 600 11.5px/1 var(--font-sans); padding: 5px 9px; border-radius: 999px;
+  font: 600 12px/1 var(--font-sans); padding: 5px 9px; border-radius: 999px;
   background: var(--surface-2); color: var(--muted);
 }
 .chip.up { background: color-mix(in srgb, var(--up) 15%, transparent); color: var(--up-ink); }
@@ -135,7 +135,7 @@ h1, h2, h3, .font-display { font-family: var(--font-display); }
 
 table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 table.data th {
-  text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+  text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
   background: var(--surface-2); padding: 9px 12px; white-space: nowrap;
 }
 table.data td { padding: 9px 12px; border-top: 1px solid var(--border); vertical-align: middle; }
@@ -186,7 +186,7 @@ a.card:hover, .card-hover:hover { border-color: color-mix(in srgb, var(--accent)
 .radar-art { color: #e2e8f0; overflow: visible; }
 @keyframes radar-spin { to { transform: rotate(360deg); } }
 .radar-beam { transform-box: view-box; transform-origin: 100px 100px; animation: radar-spin 6s linear infinite; }
-.radar-label { font: 700 7px var(--font-mono); fill: #e2e8f0; opacity: .85; }
+.radar-label { font: 700 10px var(--font-mono); fill: #e2e8f0; opacity: .85; }
 .hero-grid {
   background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
   background-size: 28px 28px;

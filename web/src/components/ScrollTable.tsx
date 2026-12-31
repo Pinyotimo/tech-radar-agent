@@ -37,7 +37,7 @@ export default function ScrollTable({ children, card = true, stack = true, class
       <div aria-hidden className={cn("pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-black/10 to-transparent transition-opacity dark:from-black/40", stack && "max-sm:hidden", left ? "opacity-100" : "opacity-0")} />
       <div aria-hidden className={cn("pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-black/10 to-transparent transition-opacity dark:from-black/40", stack && "max-sm:hidden", right ? "opacity-100" : "opacity-0")} />
       {right && !left && !stack && (
-        <span className="pointer-events-none absolute bottom-1.5 right-2 inline-flex items-center gap-1 rounded-full bg-surface-2/95 px-2 py-0.5 text-[10.5px] font-semibold text-muted shadow md:hidden">
+        <span className="pointer-events-none absolute bottom-1.5 right-2 inline-flex items-center gap-1 rounded-full bg-surface-2/95 px-2 py-0.5 text-xs font-semibold text-muted shadow md:hidden">
           <ChevronsLeftRight className="size-3" />Swipe for more
         </span>
       )}

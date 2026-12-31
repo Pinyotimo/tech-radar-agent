@@ -39,7 +39,7 @@ function EventCard({ ev }: { ev: EventItem }) {
         {start && (
           <div className="absolute -bottom-5 left-4 rounded-xl bg-surface px-3 py-1.5 text-center leading-none shadow-lg">
             <b className="block font-mono text-xl">{start.toLocaleDateString("en-GB", { day: "2-digit", timeZone: "Africa/Nairobi" })}</b>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-pink-600">{start.toLocaleDateString("en-GB", { month: "short", timeZone: "Africa/Nairobi" })}</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-pink-600">{start.toLocaleDateString("en-GB", { month: "short", timeZone: "Africa/Nairobi" })}</span>
           </div>
         )}
       </div>

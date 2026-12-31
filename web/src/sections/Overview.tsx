@@ -4,6 +4,7 @@ import type { Edition } from "../lib/types";
 import { isNum, pct, tone } from "../lib/format";
 import { Card, Chip, Empty, Out } from "../components/ui";
 import NewsCard from "../components/NewsCard";
+import KeyDates from "../components/KeyDates";
 import { DeskTable } from "./Desk";
 import { useLive, withLive } from "../lib/live";
 
@@ -51,14 +52,16 @@ export default function Overview({ ed }: { ed: Edition }) {
           <div className="grid grid-cols-2 content-start gap-2.5">
             {tiles.map(({ l, v, s, t, I }) => (
               <div key={l} className="min-w-0 rounded-xl border border-white/10 bg-white/5 p-3 backdrop-blur">
-                <div className="flex items-center gap-1.5 truncate text-[11px] uppercase tracking-wide text-slate-400"><I className="size-3.5 flex-none" />{l}</div>
+                <div className="flex items-center gap-1.5 text-xs uppercase leading-tight tracking-wide text-slate-400"><I className="size-3.5 flex-none" />{l}</div>
                 <div className="tabular mt-1 truncate font-mono text-xl font-bold text-white">{v}</div>
-                <div className={`truncate text-xs ${t === "up" ? "text-green-400" : t === "down" ? "text-red-400" : "text-slate-300"}`}>{s}</div>
+                <div className={`text-xs ${t === "up" ? "text-green-400" : t === "down" ? "text-red-400" : "text-slate-300"}`}>{s}</div>
               </div>
             ))}
           </div>
         </div>
       </section>
+
+      <KeyDates ed={ed} from={ed.meta.date} />
 
       <div>
         <div className="mb-3 flex items-center justify-between">
@@ -86,7 +89,7 @@ export default function Overview({ ed }: { ed: Edition }) {
           <ul className="grid gap-3 md:grid-cols-2">
             {ed.ops.map((o, i) => (
               <li key={i} className="rounded-xl bg-surface-2 p-3">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-accent">{o.kind}</div>
+                <div className="text-xs font-bold uppercase tracking-wider text-accent">{o.kind}</div>
                 <Out href={o.url} className="font-semibold text-ink">{o.title}</Out>
                 <p className="mt-0.5 text-[13px] text-muted">{o.why}</p>
               </li>

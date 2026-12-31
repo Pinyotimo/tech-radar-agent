@@ -49,7 +49,7 @@ export default function MobileMenu({ updated }: { updated?: string }) {
 
           {date && (
             <>
-              <div className="mt-4 px-3 pb-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+              <div className="mt-4 px-3 pb-1.5 text-xs font-bold uppercase tracking-[0.12em] text-muted">
                 {day ? "This edition" : "Latest edition"} · {fmtLong(date)}
               </div>
               <ul>
@@ -70,7 +70,7 @@ export default function MobileMenu({ updated }: { updated?: string }) {
             </>
           )}
 
-          <div className="mt-4 flex items-center gap-2 px-3 pb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-muted"><Palette className="size-3.5" />Theme</div>
+          <div className="mt-4 flex items-center gap-2 px-3 pb-2 text-xs font-bold uppercase tracking-[0.12em] text-muted"><Palette className="size-3.5" />Theme</div>
           <div className="px-1"><ThemeOptions scope="-menu" /></div>
         </nav>
       </SheetContent>

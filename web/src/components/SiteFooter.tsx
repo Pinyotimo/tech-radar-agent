@@ -14,7 +14,7 @@ export default function SiteFooter() {
   const arch = useArchive();
   const latest = arch.data?.editions[arch.data.editions.length - 1]?.date;
   const year = new Date().getFullYear();
-  const head = "mb-3 text-[11px] font-bold uppercase tracking-[0.12em] text-muted";
+  const head = "mb-3 text-xs font-bold uppercase tracking-[0.12em] text-muted";
   const link = "inline-flex min-h-9 items-center gap-2 text-sm text-ink-2 transition-colors hover:text-accent";
   return (
     <footer className="mt-12 border-t border-line bg-surface/60">

@@ -35,7 +35,7 @@ export default function SignalBars({ sig }: { sig: Signal }) {
               ) : null;
             }}
           />
-          <Bar dataKey="v" radius={4} isAnimationActive={false} label={{ position: "right", fill: colors.axis, fontSize: 11, formatter: (v: unknown) => `${Number(v) > 0 ? "+" : ""}${v}` }}>
+          <Bar dataKey="v" radius={4} isAnimationActive={false} label={{ position: "right", fill: colors.axis, fontSize: 12, formatter: (v: unknown) => `${Number(v) > 0 ? "+" : ""}${v}` }}>
             {rows.map((r) => (
               <Cell key={r.k} fill={r.v > 0 ? colors.up : r.v < 0 ? colors.down : colors.flat} />
             ))}
@@ -54,7 +54,7 @@ export function ScoreMeter({ score, label }: { score: number; label: string }) {
       <div className="relative h-2.5 rounded-full" style={{ background: "linear-gradient(90deg,var(--down),var(--surface-2) 50%,var(--up))" }}>
         <span className="absolute -top-1 h-[18px] w-1 -translate-x-1/2 rounded bg-[var(--ink)]" style={{ left: `${pos}%` }} />
       </div>
-      <div className="mt-1.5 flex items-center justify-between font-mono text-[11px] text-muted">
+      <div className="mt-1.5 flex items-center justify-between font-mono text-xs text-muted">
         <span>-100</span>
         <span className={`chip ${cls}`}>{label} {score > 0 ? "+" : ""}{score}</span>
         <span>+100</span>

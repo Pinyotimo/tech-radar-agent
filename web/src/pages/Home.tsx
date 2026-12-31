@@ -5,7 +5,8 @@ import { saveForOffline } from "../lib/pwa";
 import { Link, useLocation } from "react-router-dom";
 import { Activity, CalendarRange, CandlestickChart, Archive as ArchiveIcon, ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Compass, Gauge, Landmark, Newspaper, Search, Sparkles } from "lucide-react";
 import { SECTIONS, sectionUrl } from "../lib/sections";
-import { useArchive } from "../lib/data";
+import { useArchive, useEdition } from "../lib/data";
+import KeyDates from "../components/KeyDates";
 import { fmtDay, fmtLong, isNum, pct, safeUrl } from "../lib/format";
 import Layout, { Loading } from "../components/Layout";
 import { Card, Change, Chip, Empty, SignalChip } from "../components/ui";
@@ -45,6 +46,8 @@ export default function Home() {
     ? { ...stored, counters: stored.counters.map((c) => { const q = live.get(c.sym); return q ? { ...c, price: q.price, chg_1d: q.pct ?? c.chg_1d } : c; }) }
     : stored, [stored, live.applies, live.get]);
   const watch = useWatchlist();
+  const edition = useEdition(newest ?? null);
+  const today = new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10); // Nairobi
   // The visitor's own list: signals exist only for the edition's counters, the rest show the live price.
   const mine = watch.syms.map((sym) => {
     const c = latest?.counters.find((x) => x.sym === sym);
@@ -119,9 +122,9 @@ export default function Home() {
             <Stagger className="grid grid-cols-2 content-start gap-2.5">
               {tiles.map(({ l, n, suf, s, I }) => (
                 <StaggerItem key={l} lift className="rounded-xl border border-white/10 bg-white/5 p-3 backdrop-blur-sm">
-                  <div className="flex items-center gap-1.5 truncate text-[11px] uppercase tracking-wide text-slate-400"><I className="size-3.5 flex-none text-blue-300" />{l}</div>
+                  <div className="flex items-center gap-1.5 text-xs uppercase leading-tight tracking-wide text-slate-400"><I className="size-3.5 flex-none text-blue-300" />{l}</div>
                   <div className="mt-1 truncate font-mono text-xl font-bold text-white">{isNum(n) ? <CountUp value={n} suffix={suf} /> : "n/a"}</div>
-                  <div className="truncate text-xs text-slate-300">{s}</div>
+                  <div className="text-xs text-slate-300">{s}</div>
                 </StaggerItem>
               ))}
             </Stagger>
@@ -148,13 +151,15 @@ export default function Home() {
               <div className="flex items-center justify-between gap-1"><span className="tick">{sym}</span><Change v={chg} /></div>
               <b className="tabular font-mono text-lg">{isNum(price) ? <CountUp value={price} decimals={2} prefix="KES " /> : "n/a"}</b>
               {c && <div><SignalChip score={c.score} label={c.label} /></div>}
-              <span className="font-mono text-[11px] text-muted">{c && isNum(c.low_pct) ? `5d ${pct(c.low_pct, 1)} to ${pct(c.high_pct, 1)}` : "no estimate"}</span>
+              <span className="font-mono text-xs text-muted">{c && isNum(c.low_pct) ? `5d ${pct(c.low_pct, 1)} to ${pct(c.high_pct, 1)}` : "no estimate"}</span>
             </Link>
             </StaggerItem>
           ))}
         </Stagger>
       ) : <Empty>Your watchlist is empty. <Link to="/stocks" className="font-semibold text-accent">Star some counters</Link></Empty>}
       <p className="mt-2 text-xs text-muted">Choose your counters with the star on the <Link to="/stocks" className="font-semibold text-accent">NSE counters page</Link>. Signals and 5-day ranges are rule-based estimates, not advice, and cover the site's default list only.</p>
+
+      {edition.data && <KeyDates ed={edition.data} from={today} className="mt-8" />}
 
       <section aria-labelledby="explore" className="mt-8">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
@@ -247,7 +252,7 @@ export default function Home() {
               <Link to={`/day/${e.date}`} className="card flex h-full min-w-0 gap-3.5 p-3.5">
                 <div className="hero-bg grid h-14 w-14 flex-none place-content-center rounded-xl text-center text-white">
                   <b className="font-display text-xl leading-none">{fmtDay(e.date, { day: "numeric" })}</b>
-                  <span className="text-[10px] uppercase tracking-wider text-blue-300">{fmtDay(e.date, { weekday: "short" })}</span>
+                  <span className="text-xs uppercase tracking-wider text-blue-300">{fmtDay(e.date, { weekday: "short" })}</span>
                 </div>
                 <div className="min-w-0">
                   <h4 className="line-clamp-2 text-[15px] font-bold leading-snug">{e.headlines[0]?.title ?? "No headlines collected"}</h4>

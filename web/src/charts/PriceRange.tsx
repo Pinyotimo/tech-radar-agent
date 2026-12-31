@@ -94,7 +94,7 @@ export default function PriceRange({ sym, date, fallback = [] }: { sym: string; 
           <div className="rounded-xl bg-surface-2 p-4">
             <div className="grid grid-cols-4 gap-2 text-center font-mono text-sm">
               {([["Open", day.o], ["High", day.h], ["Low", day.l], ["Last", day.c]] as const).map(([l, v]) => (
-                <div key={l}><div className="text-[11px] uppercase tracking-wide text-muted">{l}</div><b>{num(v)}</b></div>
+                <div key={l}><div className="text-xs uppercase tracking-wide text-muted">{l}</div><b>{num(v)}</b></div>
               ))}
             </div>
             {isNum(day.h) && isNum(day.l) && day.h > day.l && isNum(day.c) && (
@@ -121,8 +121,8 @@ export default function PriceRange({ sym, date, fallback = [] }: { sym: string; 
                 </linearGradient>
               </defs>
               <CartesianGrid stroke={colors.grid} vertical={false} />
-              <XAxis dataKey="d" tickFormatter={fmtTick(range)} tick={{ fill: colors.axis, fontSize: 11 }} tickLine={false} axisLine={false} minTickGap={32} />
-              <YAxis orientation="right" domain={["auto", "auto"]} tick={{ fill: colors.axis, fontSize: 11 }} tickLine={false} axisLine={false} width={52} tickFormatter={(v) => num(v)} />
+              <XAxis dataKey="d" tickFormatter={fmtTick(range)} tick={{ fill: colors.axis, fontSize: 12 }} tickLine={false} axisLine={false} minTickGap={32} />
+              <YAxis orientation="right" domain={["auto", "auto"]} tick={{ fill: colors.axis, fontSize: 12 }} tickLine={false} axisLine={false} width={52} tickFormatter={(v) => num(v)} />
               <Area dataKey="c" stroke={line} strokeWidth={2} fill={`url(#${gid})`} isAnimationActive={false} dot={false} />
               <Tooltip cursor={{ stroke: colors.axis, strokeDasharray: "3 3" }} content={({ active, payload }) => {
                 const r = active && (payload?.[0]?.payload as { d: string; c: number; v?: number | null } | undefined);
@@ -133,7 +133,7 @@ export default function PriceRange({ sym, date, fallback = [] }: { sym: string; 
           </ResponsiveContainer>
         </div>
       )}
-      <p className="mt-1 text-[11px] text-muted">
+      <p className="mt-1 text-xs text-muted">
         Daily closes from {data?.source ?? "the edition's stored history"}{data ? ` (from ${fmtDay(data.rows[0]?.[0] ?? data.as_of, { month: "short", year: "numeric" })})` : ""}
         {q ? " · today's price and range changes live from TradingView" : ""} · {livePerf !== undefined ? "change from TradingView" : range === "1D" ? "change vs previous close" : "change computed from the closes shown"} · {pct(change)}
       </p>

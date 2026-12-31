@@ -30,7 +30,7 @@ export function RangeBar({ lo, hi, mid, span }: { lo?: number; hi?: number; mid?
         <b className="absolute -top-[3px] h-4 w-[3px] -translate-x-1/2 rounded bg-[var(--accent)]" style={{ left: `${x(mid)}%` }} />
         <s className="absolute -inset-y-0.5 left-1/2 w-px bg-[var(--muted)] opacity-60" />
       </div>
-      <div className="mt-1 flex justify-between font-mono text-[11px] text-muted">
+      <div className="mt-1 flex justify-between font-mono text-xs text-muted">
         <span>{lo.toFixed(1)}%</span>
         <span className={mid > 0 ? "text-up" : mid < 0 ? "text-down" : ""}>{mid > 0 ? "+" : ""}{mid.toFixed(1)}%</span>
         <span>{hi > 0 ? "+" : ""}{hi.toFixed(1)}%</span>

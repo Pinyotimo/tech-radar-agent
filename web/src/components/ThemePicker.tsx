@@ -43,7 +43,7 @@ export function ThemeOptions({ scope = "" }: { scope?: string }) {
             );
           })}
         </div>
-        {mode === "system" && <p className="px-1.5 pt-1.5 text-[11.5px] text-muted">Following your device: {dark ? "dark" : "light"} right now.</p>}
+        {mode === "system" && <p className="px-1.5 pt-1.5 text-xs text-muted">Following your device: {dark ? "dark" : "light"} right now.</p>}
         <ul role="radiogroup" aria-label="Finance theme" className="mt-1.5">
           {FAMILIES.map((f, i) => {
             const sw = dark ? f.dark : f.light;

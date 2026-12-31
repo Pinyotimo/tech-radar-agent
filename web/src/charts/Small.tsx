@@ -31,8 +31,8 @@ export function HistoryLine({ points, label, domain, height = 170, signed = fals
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
           <CartesianGrid stroke={colors.grid} vertical={false} />
-          <XAxis dataKey="d" tickFormatter={(d) => fmtDay(d)} tick={{ fill: colors.axis, fontSize: 11 }} tickLine={false} axisLine={false} minTickGap={24} />
-          <YAxis orientation="right" domain={domain ?? ["auto", "auto"]} tick={{ fill: colors.axis, fontSize: 11 }} tickLine={false} axisLine={false} width={36} />
+          <XAxis dataKey="d" tickFormatter={(d) => fmtDay(d)} tick={{ fill: colors.axis, fontSize: 12 }} tickLine={false} axisLine={false} minTickGap={24} />
+          <YAxis orientation="right" domain={domain ?? ["auto", "auto"]} tick={{ fill: colors.axis, fontSize: 12 }} tickLine={false} axisLine={false} width={36} />
           {signed && <ReferenceLine y={0} stroke={colors.axis} />}
           <Tooltip content={({ active, payload }) => {
             const r = active && payload?.[0]?.payload;
@@ -60,7 +60,7 @@ export function Diverging({ rows, height, unit = "%" }: { rows: { label: string;
             const r = active && payload?.[0]?.payload;
             return r ? <TipBox><b>{r.label}</b>{r.note && <> {r.note}</>}<br />{pct(r.value)}</TipBox> : null;
           }} />
-          <Bar dataKey="value" radius={4} isAnimationActive={false} label={{ position: "right", fill: colors.axis, fontSize: 11, formatter: (v: unknown) => `${Number(v) > 0 ? "+" : ""}${Number(v).toFixed(2)}${unit}` }}>
+          <Bar dataKey="value" radius={4} isAnimationActive={false} label={{ position: "right", fill: colors.axis, fontSize: 12, formatter: (v: unknown) => `${Number(v) > 0 ? "+" : ""}${Number(v).toFixed(2)}${unit}` }}>
             {rows.map((r) => <Cell key={r.label} fill={r.value > 0 ? colors.up : r.value < 0 ? colors.down : colors.flat} />)}
           </Bar>
         </BarChart>
@@ -81,8 +81,8 @@ export function PriceVolume({ ohlc, sym, ccy = "$" }: { ohlc: [string, number, n
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
           <CartesianGrid stroke={colors.grid} vertical={false} />
-          <XAxis dataKey="d" tickFormatter={(d) => fmtDay(d)} tick={{ fill: colors.axis, fontSize: 11 }} tickLine={false} axisLine={false} minTickGap={28} />
-          <YAxis yAxisId="p" orientation="right" domain={["auto", "auto"]} tick={{ fill: colors.axis, fontSize: 11 }} tickLine={false} axisLine={false} width={52} />
+          <XAxis dataKey="d" tickFormatter={(d) => fmtDay(d)} tick={{ fill: colors.axis, fontSize: 12 }} tickLine={false} axisLine={false} minTickGap={28} />
+          <YAxis yAxisId="p" orientation="right" domain={["auto", "auto"]} tick={{ fill: colors.axis, fontSize: 12 }} tickLine={false} axisLine={false} width={52} />
           <YAxis yAxisId="v" hide domain={[0, (max: number) => max * 4]} />
           <Bar yAxisId="v" dataKey="v" fill={colors.axis} fillOpacity={0.25} isAnimationActive={false} />
           <Area yAxisId="p" dataKey="c" stroke={line} strokeWidth={2} fill={line} fillOpacity={0.1} dot={false} isAnimationActive={false} />
@@ -110,12 +110,12 @@ export function YieldBars({ rows, avg }: { rows: { label: string; value: number 
         <BarChart data={rows} layout="vertical" margin={{ top: 4, right: 52, bottom: 4, left: 4 }}>
           <XAxis type="number" domain={[0, "dataMax"]} hide />
           <YAxis type="category" dataKey="label" width={110} tick={{ fill: colors.ink, fontSize: 12 }} tickLine={false} axisLine={false} />
-          {avg !== undefined && <ReferenceLine x={avg} stroke={colors.amber} strokeDasharray="5 4" label={{ value: `avg ${avg.toFixed(2)}%`, position: "top", fill: colors.axis, fontSize: 11 }} />}
+          {avg !== undefined && <ReferenceLine x={avg} stroke={colors.amber} strokeDasharray="5 4" label={{ value: `avg ${avg.toFixed(2)}%`, position: "top", fill: colors.axis, fontSize: 12 }} />}
           <Tooltip cursor={{ fill: "transparent" }} content={({ active, payload }) => {
             const r = active && payload?.[0]?.payload;
             return r ? <TipBox><b>{r.label}</b><br />Yield {r.value.toFixed(2)}%</TipBox> : null;
           }} />
-          <Bar dataKey="value" radius={4} fill={colors.blue} isAnimationActive={false} label={{ position: "right", fill: colors.axis, fontSize: 11, formatter: (v: unknown) => `${Number(v).toFixed(2)}%` }} />
+          <Bar dataKey="value" radius={4} fill={colors.blue} isAnimationActive={false} label={{ position: "right", fill: colors.axis, fontSize: 12, formatter: (v: unknown) => `${Number(v).toFixed(2)}%` }} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -143,8 +143,8 @@ export function MultiLine({ series, height = 230, unit = "%" }: { series: { name
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
             <CartesianGrid stroke={colors.grid} vertical={false} />
-            <XAxis dataKey="d" tickFormatter={(d) => fmtDay(d)} tick={{ fill: colors.axis, fontSize: 11 }} tickLine={false} axisLine={false} minTickGap={28} />
-            <YAxis orientation="right" domain={["auto", "auto"]} tick={{ fill: colors.axis, fontSize: 11 }} tickLine={false} axisLine={false} width={44} tickFormatter={(v) => `${v}${unit}`} />
+            <XAxis dataKey="d" tickFormatter={(d) => fmtDay(d)} tick={{ fill: colors.axis, fontSize: 12 }} tickLine={false} axisLine={false} minTickGap={28} />
+            <YAxis orientation="right" domain={["auto", "auto"]} tick={{ fill: colors.axis, fontSize: 12 }} tickLine={false} axisLine={false} width={44} tickFormatter={(v) => `${v}${unit}`} />
             <Tooltip content={({ active, payload, label }) =>
               active && payload?.length ? (
                 <TipBox>

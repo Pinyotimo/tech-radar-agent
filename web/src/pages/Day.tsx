@@ -134,7 +134,7 @@ function SectionPager({ date, current }: { date: string; current: string }) {
   const box = "card group flex min-w-0 flex-1 items-center gap-3 p-3.5 transition-colors hover:border-[var(--accent)]";
   return (
     <nav aria-label="More sections" className="mt-8 border-t border-line pt-5">
-      <div className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Section {i + 1} of {SECTIONS.length}</div>
+      <div className="mb-2.5 text-xs font-bold uppercase tracking-[0.12em] text-muted">Section {i + 1} of {SECTIONS.length}</div>
       <div className="flex flex-col gap-3 sm:flex-row">
         {prev ? (
           <Link to={sectionUrl(date, prev.id)} className={box}>

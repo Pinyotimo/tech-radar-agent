@@ -18,7 +18,7 @@ function AlertBell() {
       <Button asChild variant="ghost" size="icon" className="relative text-slate-200 hover:bg-white/10 hover:text-white">
         <Link to="/alerts" aria-label={unseen ? `Price alerts, ${unseen} new` : "Price alerts"}>
           <Bell />
-          {unseen > 0 && <span aria-hidden className="absolute right-0.5 top-0.5 grid min-w-4 place-items-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-4 text-white">{unseen > 9 ? "9+" : unseen}</span>}
+          {unseen > 0 && <span aria-hidden className="absolute right-0.5 top-0.5 grid min-w-4 place-items-center rounded-full bg-red-600 px-1 text-xs font-bold leading-4 text-white">{unseen > 9 ? "9+" : unseen}</span>}
         </Link>
       </Button>
     </Tip>
@@ -53,7 +53,7 @@ export default function Layout({ children, updated }: { children: ReactNode; upd
             </span>
             <span className="min-w-0">
               <b className="block truncate font-display text-[15px] text-white">TechWatch Daily</b>
-              <span className="hidden text-[10.5px] uppercase tracking-[0.14em] text-slate-400 sm:block">Tech, Nairobi & NSE briefing</span>
+              <span className="hidden text-xs uppercase tracking-[0.14em] text-slate-400 sm:block">Tech, Nairobi & NSE briefing</span>
             </span>
           </Link>
           <div className="ml-auto flex items-center gap-2">

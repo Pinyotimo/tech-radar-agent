@@ -15,7 +15,8 @@ import { Landmark } from "lucide-react";
 type Row = { sym: string; name?: string; price?: number; pct?: number; m1?: number; volume?: number; noLive?: boolean };
 /** Old tickers that TradingView lists under a new one, so the same company isn't shown twice. */
 export const RENAMED: Record<string, string> = { HFCK: "HFCB" };
-const SORTS = [["chg", "Biggest movers"], ["up", "Top gainers"], ["down", "Top losers"], ["name", "A to Z"], ["vol", "Most traded"]] as const;
+const SORTS = [["chg", "Biggest movers"], ["name", "A to Z"], ["vol", "Most traded"]] as const;
+const FILTERS = [["all", "All"], ["mine", "Watchlist"], ["up", "Gainers"], ["down", "Losers"]] as const;
 
 /** Every NSE counter: live from TradingView when it answers, else the newest edition's table. */
 export default function Stocks() {
@@ -27,6 +28,7 @@ export default function Stocks() {
   const { syms: mine, custom, reset } = useWatchlist();
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<(typeof SORTS)[number][0]>("chg");
+  const [filter, setFilter] = useState<(typeof FILTERS)[number][0]>("all");
   useEffect(() => { document.title = "NSE counters · TechWatch Daily"; }, []);
 
   const watch = useMemo(() => new Set(mine), [mine]);
@@ -44,16 +46,22 @@ export default function Stocks() {
 
   const shown = useMemo(() => {
     const t = q.trim().toLowerCase();
-    const f = rows.filter((r) => !t || r.sym.toLowerCase().includes(t) || (r.name ?? "").toLowerCase().includes(t));
+    const keep: Record<string, (r: Row) => boolean> = {
+      all: () => true,
+      mine: (r) => watch.has(r.sym),
+      up: (r) => !r.noLive && (r.pct ?? 0) > 0,
+      down: (r) => !r.noLive && (r.pct ?? 0) < 0,
+    };
+    const f = rows.filter((r) => keep[filter](r) && (!t || r.sym.toLowerCase().includes(t) || (r.name ?? "").toLowerCase().includes(t)));
     const by: Record<string, (a: Row, b: Row) => number> = {
       chg: (a, b) => Math.abs(b.pct ?? 0) - Math.abs(a.pct ?? 0),
-      up: (a, b) => (b.pct ?? -1e9) - (a.pct ?? -1e9),
-      down: (a, b) => (a.pct ?? 1e9) - (b.pct ?? 1e9),
       name: (a, b) => (a.name ?? a.sym).localeCompare(b.name ?? b.sym),
       vol: (a, b) => (b.volume ?? 0) - (a.volume ?? 0),
     };
-    return [...f].sort((a, b) => Number(watch.has(b.sym)) - Number(watch.has(a.sym)) || (sort === "name" ? 0 : Number(!!a.noLive) - Number(!!b.noLive)) || by[sort](a, b));
-  }, [rows, q, sort, watch]);
+    // Gainers and losers are ranked purely by the move; the full list starts with the watchlist.
+    const first = (r: Row) => (filter === "up" || filter === "down" ? 0 : Number(watch.has(r.sym)));
+    return [...f].sort((a, b) => first(b) - first(a) || (sort === "name" ? 0 : Number(!!a.noLive) - Number(!!b.noLive)) || by[sort](a, b));
+  }, [rows, q, sort, filter, watch]);
 
   if (loading) return <Layout><Loading what="counters" /></Layout>;
   return (
@@ -76,6 +84,12 @@ export default function Stocks() {
         </label>
       </div>
 
+      <div role="group" aria-label="Show" className="mb-3 flex flex-wrap gap-1.5">
+        {FILTERS.map(([k, label]) => (
+          <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}
+            className={`min-h-9 rounded-lg border px-3 text-sm font-semibold ${filter === k ? "border-[var(--accent)] bg-surface text-accent" : "border-line text-muted hover:bg-surface-2"}`}>{label}</button>
+        ))}
+      </div>
       <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
         <span>Star a counter to put it on your watchlist; the bell sets an alert.</span>
         <Link to="/alerts" className="inline-flex items-center gap-1 font-semibold text-accent"><BellRing className="size-3.5" />Your alerts · {alerts.filter((a) => !a.fired).length} waiting</Link>
@@ -83,20 +97,20 @@ export default function Stocks() {
       </div>
 
       {shown.length ? (
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-1 sm:grid-cols-2 sm:gap-2 lg:grid-cols-3">
           {shown.map((r) => (
-            <div key={r.sym} className="card flex min-w-0 items-center gap-1 py-1.5 pl-1.5 pr-1">
-            <Link to={`/stock/${r.sym}`} className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-lg p-1.5 hover:bg-surface-2">
+            <div key={r.sym} className="card flex min-w-0 items-center gap-1 py-0.5 pl-1 pr-1 sm:py-1.5 sm:pl-1.5">
+            <Link to={`/stock/${r.sym}`} className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-lg px-1.5 py-1 hover:bg-surface-2 sm:py-1.5">
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5"><span className="tick">{r.sym}</span></span>
                 <span className="block truncate text-xs text-muted">{r.name}</span>
               </span>
               <span className="flex-none text-right">
                 <b className="block font-mono text-sm">{isNum(r.price) ? `KES ${num(r.price)}` : "n/a"}</b>
-                <span className="flex items-center justify-end gap-1.5 text-[11px] text-muted">{r.noLive ? <span title="TradingView has no live price for this counter">{latest ? `close in ${latest.date.slice(8)} ${new Date(`${latest.date}T12:00:00Z`).toLocaleString("en-GB", { month: "short" })} edition` : "edition close"}</span> : <>{isNum(r.volume) && <span>{compact(r.volume)}</span>}<Change v={r.pct} /></>}</span>
+                <span className="flex items-center justify-end gap-1.5 text-xs text-muted">{r.noLive ? <span title="TradingView has no live price for this counter">{latest ? `close ${Number(latest.date.slice(8))} ${new Date(`${latest.date}T12:00:00Z`).toLocaleString("en-GB", { month: "short" })}` : "edition close"}</span> : <>{isNum(r.volume) && <span className="hidden sm:inline">{compact(r.volume)}</span>}<Change v={r.pct} /></>}</span>
               </span>
             </Link>
-            <span className="flex flex-none flex-col">
+            <span className="flex flex-none sm:flex-col">
               <WatchStar sym={r.sym} />
               {!r.noLive && (
                 <Popover>
@@ -108,7 +122,7 @@ export default function Stocks() {
             </div>
           ))}
         </div>
-      ) : <Empty>No counter matches “{q}”.</Empty>}
+      ) : <Empty>{q ? <>No counter matches “{q}”.</> : filter === "mine" ? "Your watchlist is empty. Star a counter to add it." : "No counter to show here right now."}</Empty>}
       <Provenance>{live.quotes.size ? "Live prices: tradingview.com, 15 min delayed, read by your browser; counters it doesn't list show the newest edition's close" : "Prices from the newest edition"} · not investment advice</Provenance>
     </Layout>
   );

@@ -38,10 +38,10 @@ export function DeskTable({ counters: stored, compact = false, date }: { counter
                 <SignalChip score={c.signal?.score} label={c.signal?.label} />
               </div>
               <div>
-                <div className="mb-1 flex justify-between text-[11px] text-muted"><span>5-day estimate · 80% range</span><span>Odds up {isNum(c.fc?.p_up) ? `${c.fc!.p_up!.toFixed(0)}%` : "n/a"}</span></div>
+                <div className="mb-1 flex justify-between text-xs text-muted"><span>5-day estimate · 80% range</span><span>Odds up {isNum(c.fc?.p_up) ? `${c.fc!.p_up!.toFixed(0)}%` : "n/a"}</span></div>
                 <RangeBar lo={c.fc?.low_pct} hi={c.fc?.high_pct} mid={c.fc?.exp_pct} span={span} />
               </div>
-              {!compact && <div className="flex gap-3 font-mono text-[11.5px] text-muted"><span>20D {pct(c.ind.chg_20d)}</span><span>RSI {isNum(c.ind.rsi14) ? c.ind.rsi14.toFixed(0) : "n/a"}</span></div>}
+              {!compact && <div className="flex gap-3 font-mono text-xs text-muted"><span>20D {pct(c.ind.chg_20d)}</span><span>RSI {isNum(c.ind.rsi14) ? c.ind.rsi14.toFixed(0) : "n/a"}</span></div>}
             </>
           ) : <span className="text-sm text-muted">No price this run</span>}
         </Link>
@@ -111,7 +111,7 @@ function Headlines({ items, empty }: { items: NewsItem[]; empty: string }) {
           <div className="min-w-0">
             <Out href={it.url} className="font-semibold text-ink">{it.title}</Out>
             <span className="text-muted"> · {it.source}</span>
-            {(it.tickers || []).map((t) => <span key={t} className="tick ml-1 text-[11px]">{t}</span>)}
+            {(it.tickers || []).map((t) => <span key={t} className="tick ml-1 text-xs">{t}</span>)}
           </div>
         </li>
       ))}
@@ -190,7 +190,7 @@ function Corr({ syms = [], matrix = [] }: { syms?: string[]; matrix?: (number | 
   return (
     <Card title="How the counters move together" icon={<Grid3x3 />}>
       <ScrollTable card={false} stack={false}>
-        <table className="w-full font-mono text-[10.5px] sm:text-xs">
+        <table className="w-full font-mono text-xs sm:text-xs">
           <thead><tr><th /> {syms.map((s) => <th key={s} className="px-0.5 py-1.5 text-muted sm:px-2">{s}</th>)}</tr></thead>
           <tbody>
             {syms.map((s, r) => (
