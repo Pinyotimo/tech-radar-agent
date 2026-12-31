@@ -1,0 +1,124 @@
+{
+ "date": "2027-01-01",
+ "weekday": "Friday",
+ "generated": "2027-01-01T02:34+03:00",
+ "brief": [
+  "NVDA, MSFT, AAPL, GOOGL, AMZN, META all fell 0.28\u20111.33% in the US; Kenyan NSE: COOP +1.17%, SBIC +0.18%, EABL +0.18%, BKG -1.64%, EGAD +6.24%, QMRT +1.59%.",
+  "Oak Multi Asset yields 16.70%, Mansa\u2011X 22.16%, Arvocap 10.58%, Etica 10.52% in the MMF/special\u2011fund market.",
+  "Virginia declares a state of emergency over AI cyberattacks; Anthropic confirms failed attacks amid a Google breach; Vail Resorts exposed 8.9\u202fmillion guest records.",
+  "Attend \u201cFirst Deploy Nairobi\u201d on 2027\u201101\u201109 and \u201cBusiness Central: Manufacturing, Quality & Subcontracting | Productivity with AI\u201d on 2027\u201101\u201125."
+ ],
+ "headlines": [
+  {
+   "title": "Virginia declares state of emergency over escalating AI cyberattacks",
+   "url": "https://www.bleepingcomputer.com/news/security/virginia-declares-state-of-emergency-over-escalating-ai-cyberattacks/",
+   "source": "BleepingComputer",
+   "desk": "Cybersecurity"
+  },
+  {
+   "title": "AI is coming up with math that even experts find strange",
+   "url": "https://techcrunch.com/2026/12/31/ai-is-coming-up-with-math-that-even-experts-find-strange/",
+   "source": "TechCrunch",
+   "desk": "Tech Giants"
+  },
+  {
+   "title": "Best of 2026: Security Flaws in Anthropic\u2019s Claude Code Risk Stolen Data, System Takeover",
+   "url": "https://devops.com/best-of-2026-security-flaws-in-anthropics-claude-code-risk-stolen-data-system-takeover",
+   "source": "devops.com",
+   "desk": "DevOps & Cloud"
+  },
+  {
+   "title": "The next wave of fusion power startups promises to do it cheaper and faster",
+   "url": "https://techcrunch.com/2026/12/31/the-next-wave-of-fusion-power-startups-promise-to-do-it-cheaper-and-faster/",
+   "source": "TechCrunch",
+   "desk": "Tech Giants"
+  },
+  {
+   "title": "Nearly 190 new unicorns were minted in 2026 \u2014 here they are",
+   "url": "https://techcrunch.com/2026/12/31/nearly-190-new-unicorns-were-minted-in-2026-here-they-are/",
+   "source": "TechCrunch",
+   "desk": "Tech Giants"
+  }
+ ],
+ "stories": 28,
+ "events_week": 5,
+ "mood": {
+  "index": 69,
+  "label": "Upbeat"
+ },
+ "counters": [
+  {
+   "sym": "COOP",
+   "name": "Co-op Bank",
+   "price": 38.9,
+   "chg_1d": 1.1704,
+   "score": 23,
+   "label": "Neutral",
+   "exp_pct": -0.2290656481191089,
+   "low_pct": -4.198046895062535,
+   "high_pct": 3.9043466112206326,
+   "p_up": 47.11410126095004
+  },
+  {
+   "sym": "SBIC",
+   "name": "Stanbic Holdings",
+   "price": 275.5,
+   "chg_1d": 0.1818,
+   "score": 28,
+   "label": "Positive",
+   "exp_pct": -0.17452344554876875,
+   "low_pct": -2.3479033974479036,
+   "high_pct": 2.047228027082193,
+   "p_up": 45.949747853483935
+  },
+  {
+   "sym": "EABL",
+   "name": "EABL",
+   "price": 273.75,
+   "chg_1d": 0.183,
+   "score": -3,
+   "label": "Neutral",
+   "exp_pct": 0.08117086968468801,
+   "low_pct": -4.3339799179029415,
+   "high_pct": 4.700088433191363,
+   "p_up": 50.91937873368185
+  },
+  {
+   "sym": "BKG",
+   "name": "BK Group",
+   "price": 60.0,
+   "chg_1d": -1.6393,
+   "score": -10,
+   "label": "Neutral",
+   "exp_pct": 0.19827966645336037,
+   "low_pct": -5.527497420991246,
+   "high_pct": 6.271083903175501,
+   "p_up": 51.72062761449987
+  },
+  {
+   "sym": "EGAD",
+   "name": "Eaagads",
+   "price": 28.1,
+   "chg_1d": 6.2382,
+   "score": 23,
+   "label": "Neutral",
+   "exp_pct": 0.028748461990968366,
+   "low_pct": -12.230271648094003,
+   "high_pct": 14.000016939268288,
+   "p_up": 50.1124093641375
+  },
+  {
+   "sym": "QMRT",
+   "name": "Quickmart",
+   "price": 7.68,
+   "chg_1d": 1.5873,
+   "score": 1,
+   "label": "Neutral",
+   "exp_pct": -0.250098053261294,
+   "low_pct": -5.882633491267242,
+   "high_pct": 5.719521353806312,
+   "p_up": 47.798370582945914
+  }
+ ],
+ "model": "Groq (openai/gpt-oss-20b)"
+}
