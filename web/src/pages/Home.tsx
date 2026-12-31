@@ -3,7 +3,7 @@ import { LiveBadge, useLive } from "../lib/live";
 import { useWatchlist } from "../lib/watchlist";
 import { saveForOffline } from "../lib/pwa";
 import { Link, useLocation } from "react-router-dom";
-import { Activity, CalendarRange, CandlestickChart, Archive as ArchiveIcon, ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Compass, Gauge, Landmark, Newspaper, Search, Sparkles } from "lucide-react";
+import { Activity, CalendarRange, CandlestickChart, Archive as ArchiveIcon, ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Compass, Gauge, Globe, Landmark, Newspaper, Search, Sparkles } from "lucide-react";
 import { SECTIONS, sectionUrl } from "../lib/sections";
 import { useArchive, useEdition } from "../lib/data";
 import KeyDates from "../components/KeyDates";
@@ -191,10 +191,15 @@ export default function Home() {
             </button>
           </StaggerItem>
         </Stagger>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <Link to="/week" className="card group flex items-center gap-3 p-3.5">
             <span className="grid size-9 flex-none place-items-center rounded-xl bg-surface-2 text-accent group-hover:bg-[var(--accent)] group-hover:text-white"><CalendarRange className="size-[18px]" /></span>
             <span className="min-w-0"><b className="block text-[15px]">This week's recap</b><span className="text-xs text-muted">Top stories, watchlist moves and next week's tech events</span></span>
+            <ArrowUpRight className="ml-auto size-4 flex-none text-muted group-hover:text-accent" />
+          </Link>
+          <Link to="/economy" className="card group flex items-center gap-3 p-3.5">
+            <span className="grid size-9 flex-none place-items-center rounded-xl bg-surface-2 text-accent group-hover:bg-[var(--accent)] group-hover:text-white"><Globe className="size-[18px]" /></span>
+            <span className="min-w-0"><b className="block text-[15px]">Inflation and currencies</b><span className="text-xs text-muted">The shilling against African and major currencies</span></span>
             <ArrowUpRight className="ml-auto size-4 flex-none text-muted group-hover:text-accent" />
           </Link>
           <Link to="/stocks" className="card group flex items-center gap-3 p-3.5">

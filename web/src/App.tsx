@@ -11,6 +11,7 @@ const Stocks = lazy(() => import("./pages/Stocks"));
 const Stock = lazy(() => import("./pages/Stock"));
 const Week = lazy(() => import("./pages/Week"));
 const Alerts = lazy(() => import("./pages/Alerts"));
+const Economy = lazy(() => import("./pages/Economy"));
 import Layout, { Loading } from "./components/Layout";
 import { Card } from "./components/ui";
 
@@ -58,6 +59,7 @@ export default function App() {
           <Route path="/stocks" element={<Suspense fallback={<Layout><Loading what="counters" /></Layout>}><Stocks /></Suspense>} />
           <Route path="/stock/:sym" element={<Suspense fallback={<Layout><Loading what="counter" /></Layout>}><Stock /></Suspense>} />
           <Route path="/alerts" element={<Suspense fallback={<Layout><Loading what="alerts" /></Layout>}><Alerts /></Suspense>} />
+          <Route path="/economy" element={<Suspense fallback={<Layout><Loading what="figures" /></Layout>}><Economy /></Suspense>} />
           <Route path="/week" element={<Suspense fallback={<Layout><Loading what="week" /></Layout>}><Week /></Suspense>} />
           <Route path="/week/:start" element={<Suspense fallback={<Layout><Loading what="week" /></Layout>}><Week /></Suspense>} />
           <Route path="*" element={<NotFound />} />

@@ -21,18 +21,19 @@ export function Spark({ values, width = 110, height = 32 }: { values: number[]; 
 }
 
 /** One value per edition (mood, a signal score) over time. */
-export function HistoryLine({ points, label, domain, height = 170, signed = false }: { points: { d: string; v: number | null | undefined }[]; label: string; domain?: [number, number]; height?: number; signed?: boolean }) {
+export function HistoryLine({ points, label, domain, height = 170, signed = false, riseIsBad = false, axisWidth = 36 }: { points: { d: string; v: number | null | undefined }[]; label: string; domain?: [number, number]; height?: number; signed?: boolean; riseIsBad?: boolean; axisWidth?: number }) {
   const { colors } = useThemeCtx();
   const data = points.filter((p) => typeof p.v === "number");
   if (data.length < 2) return <p className="py-6 text-center text-sm text-muted">The chart fills in as daily editions build up ({data.length} so far).</p>;
-  const c = (data[data.length - 1].v as number) >= (data[0].v as number) ? colors.up : colors.down;
+  const rose = (data[data.length - 1].v as number) >= (data[0].v as number);
+  const c = rose !== riseIsBad ? colors.up : colors.down;
   return (
     <div style={{ height }} className="w-full">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
           <CartesianGrid stroke={colors.grid} vertical={false} />
           <XAxis dataKey="d" tickFormatter={(d) => fmtDay(d)} tick={{ fill: colors.axis, fontSize: 12 }} tickLine={false} axisLine={false} minTickGap={24} />
-          <YAxis orientation="right" domain={domain ?? ["auto", "auto"]} tick={{ fill: colors.axis, fontSize: 12 }} tickLine={false} axisLine={false} width={36} />
+          <YAxis orientation="right" domain={domain ?? ["auto", "auto"]} tick={{ fill: colors.axis, fontSize: 12 }} tickLine={false} axisLine={false} width={axisWidth} />
           {signed && <ReferenceLine y={0} stroke={colors.axis} />}
           <Tooltip content={({ active, payload }) => {
             const r = active && payload?.[0]?.payload;

@@ -24,6 +24,7 @@ import re
 
 import requests
 
+import economy
 import report_html
 
 # Public address of the site, for canonical links, social cards and the sitemap.
@@ -381,6 +382,7 @@ def publish(edition_dir, site, app_dir=None):
     if app_dir:
         install_app(app_dir, site)
     write_history(site)
+    economy.write_economy(site)
     write_static(site, eds)
     print(f"Site: published {meta['date']} · {len(eds)} edition(s) in {site}")
 
@@ -447,6 +449,7 @@ def refresh_app(site, app_dir):
     install_app(app_dir, site)
     eds = build_archive(site)
     write_history(site)
+    economy.write_economy(site)
     write_static(site, eds)
     print(f"Site: app refreshed · {len(eds)} edition(s) in {site}")
 

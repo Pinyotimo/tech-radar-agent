@@ -50,6 +50,8 @@ making predictions about upcoming tech trends and opportunities.
   daily-move alerts; the bell in the header opens `#/alerts`, with waiting alerts and history. Both are stored in
   the browser only (localStorage). Alerts are checked while a TechWatch tab is open; a browser notification is
   shown if the visitor allows it.
+- `#/economy` shows the shilling against African and major currencies (12 months, with a converter) and yearly
+  inflation by country. `economy.py` writes `data/economy.json` on each publish (no keys needed).
 - `#/week` shows a weekly recap (top stories, watchlist change, mood by day, next week's tech events), built in
   the browser from the stored editions. `feed.xml` is an RSS feed of the newest 30 editions.
 - The site installs as an app (manifest + `web/public/sw.js`): pages and data are network-first with a saved copy

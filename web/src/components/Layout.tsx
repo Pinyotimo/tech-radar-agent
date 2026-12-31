@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { motion, useScroll, useSpring } from "motion/react";
-import { Archive, Bell, CandlestickChart, Radar } from "lucide-react";
+import { Archive, Bell, CandlestickChart, Globe, Radar } from "lucide-react";
 import ThemePicker from "./ThemePicker";
 import { useAlertLog } from "@/lib/alerts";
 import MobileMenu from "./MobileMenu";
@@ -69,6 +69,11 @@ export default function Layout({ children, updated }: { children: ReactNode; upd
             <Tip label="Every NSE counter, live">
               <Button asChild variant="ghost" className="hidden text-slate-200 hover:bg-white/10 hover:text-white md:inline-flex">
                 <Link to="/stocks"><CandlestickChart /><span>Stocks</span></Link>
+              </Button>
+            </Tip>
+            <Tip label="Inflation and currencies">
+              <Button asChild variant="ghost" className="hidden text-slate-200 hover:bg-white/10 hover:text-white md:inline-flex">
+                <Link to="/economy"><Globe /><span>Economy</span></Link>
               </Button>
             </Tip>
             <Tip label="All past editions">

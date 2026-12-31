@@ -1,0 +1,151 @@
+"""Exchange rates and inflation for the site's Economy page: <site-dir>/data/economy.json.
+
+Fetched once per publish by the workflow, so visitors read a static file and make no API calls.
+No keys needed:
+  - exchange rates: fawazahmed0/exchange-api (daily, with dated snapshots for history)
+  - inflation: World Bank (published yearly averages) and IMF DataMapper (estimate for this year)
+A source that fails keeps its section from the last run.
+
+Preview locally: python economy.py web/public
+"""
+import json
+import sys
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+import requests
+
+FX_URLS = ("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@{tag}/v1/currencies/usd.json",
+           "https://{tag}.currency-api.pages.dev/v1/currencies/usd.json")
+WORLD_BANK = "https://api.worldbank.org/v2/country/{codes}/indicator/FP.CPI.TOTL.ZG"
+IMF = "https://www.imf.org/external/datamapper/api/v1/PCPIPCH"
+
+CURRENCIES = {
+    "major": {"USD": "US dollar", "EUR": "Euro", "GBP": "British pound", "CNY": "Chinese yuan", "JPY": "Japanese yen",
+              "CHF": "Swiss franc", "INR": "Indian rupee", "AED": "UAE dirham", "SAR": "Saudi riyal",
+              "CAD": "Canadian dollar", "AUD": "Australian dollar"},
+    "africa": {"UGX": "Ugandan shilling", "TZS": "Tanzanian shilling", "RWF": "Rwandan franc", "BIF": "Burundian franc",
+               "ETB": "Ethiopian birr", "SSP": "South Sudanese pound", "CDF": "Congolese franc", "NGN": "Nigerian naira",
+               "GHS": "Ghanaian cedi", "XOF": "West African CFA franc", "XAF": "Central African CFA franc",
+               "ZAR": "South African rand", "BWP": "Botswana pula", "ZMW": "Zambian kwacha", "MUR": "Mauritian rupee",
+               "EGP": "Egyptian pound", "MAD": "Moroccan dirham"},
+}
+
+# World Bank / IMF country code -> (name, group). IMF writes the euro area as EURO.
+COUNTRIES = {
+    "KEN": ("Kenya", "africa"), "UGA": ("Uganda", "africa"), "TZA": ("Tanzania", "africa"), "RWA": ("Rwanda", "africa"),
+    "ETH": ("Ethiopia", "africa"), "NGA": ("Nigeria", "africa"), "GHA": ("Ghana", "africa"),
+    "ZAF": ("South Africa", "africa"), "EGY": ("Egypt", "africa"), "MAR": ("Morocco", "africa"),
+    "ZMB": ("Zambia", "africa"), "BWA": ("Botswana", "africa"), "MUS": ("Mauritius", "africa"),
+    "USA": ("United States", "major"), "EMU": ("Euro area", "major"), "GBR": ("United Kingdom", "major"),
+    "CHN": ("China", "major"), "JPN": ("Japan", "major"), "IND": ("India", "major"),
+}
+IMF_CODES = {"EMU": "EURO"}
+
+
+def _get(url, **kw):
+    r = requests.get(url, timeout=30, **kw)
+    r.raise_for_status()
+    return r.json()
+
+
+def _rates(tag, get):
+    """{'KES': units per US dollar, ...} for one day ('latest' or YYYY-MM-DD)."""
+    error = None
+    for url in FX_URLS:
+        try:
+            doc = get(url.format(tag=tag))
+            usd = {k.upper(): v for k, v in doc["usd"].items() if isinstance(v, (int, float)) and v > 0}
+            if "KES" not in usd:
+                raise ValueError("no KES rate")
+            return doc["date"], usd
+        except Exception as e:  # the next mirror may still answer
+            error = e
+    raise error
+
+
+def month_ends(today, months=12):
+    """The last day of each of the previous `months` months, oldest first."""
+    out, first = [], today.replace(day=1)
+    for _ in range(months):
+        last = first - timedelta(days=1)
+        out.append(last.isoformat())
+        first = last.replace(day=1)
+    return out[::-1]
+
+
+def build_fx(get=_get, today=None):
+    """KES per one unit of each currency: today and at each of the last 12 month ends."""
+    as_of, latest = _rates("latest", get)
+    points = {}
+    for day in month_ends(today or date.fromisoformat(as_of)):
+        try:
+            points[day] = _rates(day, get)[1]
+        except Exception as e:
+            print(f"  ! exchange rates {day}: {e}")
+    points[as_of] = latest
+    days = sorted(points)
+    currencies = []
+    for group, names in CURRENCIES.items():
+        for code, name in names.items():
+            series = [[d, float(f"{points[d]['KES'] / points[d][code]:.6g}")] for d in days if code in points[d]]
+            if series and series[-1][0] == as_of:
+                currencies.append({"code": code, "name": name, "group": group, "series": series})
+    if not currencies:
+        raise ValueError("no currencies")
+    return {"as_of": as_of, "source": "fawazahmed0 exchange-api", "currencies": currencies}
+
+
+def build_inflation(get=_get, year=None):
+    """Yearly consumer price inflation per country: published figures and this year's IMF estimate."""
+    year = year or date.today().year
+    rows = {c: {"code": c, "name": n, "group": g, "history": []} for c, (n, g) in COUNTRIES.items()}
+    try:
+        doc = get(WORLD_BANK.format(codes=";".join(COUNTRIES)), params={"format": "json", "mrv": 6, "per_page": 200})
+        for x in doc[1]:
+            code, value = x.get("countryiso3code"), x.get("value")
+            if code in rows and isinstance(value, (int, float)):
+                rows[code]["history"].append([int(x["date"]), round(value, 2)])
+    except Exception as e:
+        print(f"  ! World Bank inflation: {e}")
+    try:
+        values = get(IMF)["values"]["PCPIPCH"]
+        for code, row in rows.items():
+            v = (values.get(IMF_CODES.get(code, code)) or {}).get(str(year))
+            if isinstance(v, (int, float)):
+                row["estimate"] = {"year": year, "value": round(v, 2)}
+    except Exception as e:
+        print(f"  ! IMF inflation: {e}")
+    out = []
+    for row in rows.values():
+        row["history"].sort()
+        if row["history"] or row.get("estimate"):
+            out.append(row)
+    if not out:
+        raise ValueError("no inflation figures")
+    return {"source": "World Bank, IMF", "rows": out}
+
+
+def write_economy(site, get=_get):
+    path = Path(site) / "data" / "economy.json"
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        doc = {}
+    for key, build in (("fx", build_fx), ("inflation", build_inflation)):
+        try:
+            doc[key] = build(get)
+        except Exception as e:
+            print(f"  ! economy {key}: {e}")
+    if not doc:
+        return False
+    doc["updated"] = datetime.now().astimezone().isoformat(timespec="minutes")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc, separators=(",", ":"), allow_nan=False), encoding="utf-8")
+    print(f"Site: economy data · {len((doc.get('fx') or {}).get('currencies', []))} currencies, "
+          f"{len((doc.get('inflation') or {}).get('rows', []))} inflation rows")
+    return True
+
+
+if __name__ == "__main__":
+    write_economy(sys.argv[1] if len(sys.argv) > 1 else "web/public")

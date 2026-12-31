@@ -12,6 +12,7 @@ from test_render_smoke import desk_ctx
 
 # Keep site_build off the network in tests (price history has its own test below).
 site_build.write_history = (lambda real: (lambda site, syms=None, fetch=None: real(site, [] if syms is None else syms, fetch)))(site_build.write_history)
+site_build.economy = type("NoEconomy", (), {"write_economy": staticmethod(lambda site: False)})  # no network in these tests
 
 LEAKS = ("secret-repo", "my-private-keyword", "987654", "commits to GitHub", "portfolio", "Your GitHub")
 
