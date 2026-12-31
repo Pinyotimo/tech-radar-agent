@@ -67,6 +67,10 @@
   --logo-a: #10b981; --logo-b: #84cc16;
   color-scheme: dark;
 }
+/* Chart series, in fixed order; checked for colour-blind separation on each theme's card colour. */
+:root { --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600; --series-5: #ee7fac; }
+.dark { --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05; --series-5: #e24d8b; }
+
 @utility bg-app { background: var(--bg); }
 @utility bg-surface { background: var(--surface); }
 @utility bg-surface-2 { background: var(--surface-2); }

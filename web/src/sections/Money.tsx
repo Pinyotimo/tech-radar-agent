@@ -22,7 +22,7 @@ export default function Money({ ed }: { ed: Edition }) {
       <SectionTitle title="Money markets & dividends" sub="Published yields for the funds you watch, and NSE dividends." icon={<PiggyBank />} />
       {watch.length ? (
         <>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {watch.map((w) => (
               <div key={fundName(w)} className="card p-4">
                 <div className="flex items-start justify-between gap-2"><b className="font-display leading-tight">{fundName(w)}</b><span className="text-xs text-muted">{w.kind}</span></div>

@@ -35,7 +35,7 @@ export default function SignalBars({ sig }: { sig: Signal }) {
               ) : null;
             }}
           />
-          <Bar dataKey="v" radius={4} isAnimationActive={false} label={{ position: "right", fill: colors.axis, fontSize: 12, formatter: (v: unknown) => `${Number(v) > 0 ? "+" : ""}${v}` }}>
+          <Bar dataKey="v" barSize={16} radius={[0, 4, 4, 0]} isAnimationActive={false} label={{ position: "right", fill: colors.axis, fontSize: 12, formatter: (v: unknown) => `${Number(v) > 0 ? "+" : ""}${v}` }}>
             {rows.map((r) => (
               <Cell key={r.k} fill={r.v > 0 ? colors.up : r.v < 0 ? colors.down : colors.flat} />
             ))}

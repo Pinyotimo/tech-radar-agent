@@ -40,7 +40,7 @@ export function savedChoice(): { family: string; mode: Mode } {
 
 export type ChartColors = {
   up: string; down: string; flat: string; grid: string; axis: string; ink: string;
-  blue: string; amber: string; band: string; surface: string;
+  blue: string; amber: string; band: string; surface: string; series: string[];
 };
 
 /** Chart colours read from the active theme's CSS variables, so Recharts follows the theme. */
@@ -52,5 +52,6 @@ export function readChartColors(): ChartColors {
     up: v("--up", "#16a36a"), down: v("--down", "#e05252"), flat: v("--flat", "#94a3b8"),
     grid: v("--border", "#dce4ef"), axis: v("--muted", "#64748b"), ink: v("--ink", "#0f172a"),
     blue: accent, amber: v("--avg", "#f59e0b"), band: `color-mix(in srgb, ${accent} 20%, transparent)`, surface: v("--surface", "#ffffff"),
+    series: [1, 2, 3, 4, 5].map((n) => v(`--series-${n}`, accent)),
   };
 }

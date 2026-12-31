@@ -112,7 +112,7 @@ export default function Markets({ ed }: { ed: Edition }) {
       ) : <Empty>The NSE watchlist is empty for this edition.</Empty>}
       <WatchChart ed={ed} />
       {mk.length > 0 && (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid items-start gap-4 md:grid-cols-2">
           <Card title={`Market breadth · ${market.length} counters`} icon={<Activity />}>
             <SplitBar up={adv} flat={market.length - adv - dec} down={dec} labels={["advancing", "unchanged or no trade", "declining"]} />
           </Card>

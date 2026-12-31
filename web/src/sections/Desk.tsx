@@ -235,7 +235,7 @@ export default function Desk({ ed }: { ed: Edition }) {
       </div>
       {!d.counters.length ? <Empty>No watchlist prices were available, so there is nothing to analyse in this edition.</Empty> : (
         <>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid items-start gap-4 md:grid-cols-2">
             <Card title="Market mood" icon={<GaugeIcon />}>
               {d.mood ? (
                 <>
