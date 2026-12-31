@@ -4,3 +4,4 @@ openai
 yfinance
 matplotlib
 reportlab
+pypdfium2

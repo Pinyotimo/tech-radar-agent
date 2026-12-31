@@ -4,14 +4,15 @@ import Layout, { Loading } from "../components/Layout";
 import { Card, Change, Empty, Provenance, SectionTitle } from "../components/ui";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useJson } from "../lib/data";
-import { fmtDay, num, pct } from "../lib/format";
+import { fmtDay, num, pct, safeUrl } from "../lib/format";
 
 const HistoryLine = lazy(() => import("../charts/Small").then((m) => ({ default: m.HistoryLine })));
 
 /** `series` holds shillings per one unit of the currency, at month ends and on the latest day. */
 type Currency = { code: string; name: string; group: "major" | "africa"; series: [string, number][] };
 type Inflation = { code: string; name: string; group: "major" | "africa"; history: [number, number][]; estimate?: { year: number; value: number } };
-type Economy = { updated: string; fx?: { as_of: string; source: string; currencies: Currency[] }; inflation?: { source: string; rows: Inflation[] } };
+type Monthly = { month: string; value: number; source: string; url?: string | null; history: [string, number][] };
+type Economy = { updated: string; kenya?: Monthly; fx?: { as_of: string; source: string; currencies: Currency[] }; inflation?: { source: string; rows: Inflation[] } };
 
 const GROUPS = [["africa", "Africa"], ["major", "Major currencies"]] as const;
 /** Enough digits for both 172.35 shillings to a pound and 0.0352 to a Ugandan shilling. */
@@ -96,6 +97,32 @@ function Rates({ fx }: { fx: NonNullable<Economy["fx"]> }) {
   );
 }
 
+const monthName = (ym: string, month: "short" | "long" = "long", year?: "numeric") => fmtDay(`${ym}-15`, { month, year });
+
+/** The latest month's year-on-year rate, with the months before it. */
+function KenyaNow({ data }: { data: Monthly }) {
+  const top = Math.max(...data.history.map(([, v]) => v), 1);
+  return (
+    <Card title="Kenya inflation now" icon={<Percent />}>
+      <p className="tabular font-mono text-4xl font-bold">{data.value.toFixed(1)}%</p>
+      <p className="mt-1 text-sm text-muted">
+        Prices in {monthName(data.month, "long", "numeric")} compared with a year earlier ·{" "}
+        {data.url ? <a href={safeUrl(data.url)} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent">{data.source} report</a> : data.source}
+      </p>
+      <ol className="no-scrollbar mt-4 flex items-end gap-1 overflow-x-auto" aria-label="Monthly inflation">
+        {data.history.map(([m, v], i) => (
+          // Phones show the latest seven months; wider screens the full year.
+          <li key={m} className={`min-w-9 flex-1 flex-col items-center gap-1 ${i < data.history.length - 7 ? "hidden sm:flex" : "flex"}`}>
+            <span className="tabular font-mono text-xs">{v.toFixed(1)}</span>
+            <span className={`w-full max-w-10 rounded-t ${m === data.month ? "bg-[var(--accent)]" : "bg-[var(--accent)] opacity-40"}`} style={{ height: `${Math.max(4, (v / top) * 72)}px` }} aria-hidden />
+            <span className="text-xs text-muted">{monthName(m, "short")}</span>
+          </li>
+        ))}
+      </ol>
+    </Card>
+  );
+}
+
 function InflationTable({ data }: { data: NonNullable<Economy["inflation"]> }) {
   const [group, setGroup] = useState<Inflation["group"]>("africa");
   const kenya = data.rows.find((r) => r.code === "KEN");
@@ -104,7 +131,7 @@ function InflationTable({ data }: { data: NonNullable<Economy["inflation"]> }) {
   const rows = data.rows.filter((r) => r.group === group || r.code === "KEN").sort((a, b) => sortKey(b) - sortKey(a));
   const top = Math.max(...rows.map(sortKey), 1);
   return (
-    <Card title="Inflation (consumer prices, yearly average)" icon={<Percent />}>
+    <Card title="Inflation by country (yearly averages)" icon={<Percent />}>
       {kenya && (
         <p className="mb-3 text-sm">
           Kenya: {kenya.estimate && <><b className="font-mono">{kenya.estimate.value.toFixed(1)}%</b> expected for {kenya.estimate.year} (IMF estimate)</>}
@@ -124,7 +151,7 @@ function InflationTable({ data }: { data: NonNullable<Economy["inflation"]> }) {
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-muted">Yearly averages, not monthly readings. Estimates are IMF forecasts and can be revised.</p>
+      <p className="mt-2 text-xs text-muted">These are averages over a whole year, so they differ from the latest monthly rate. Estimates are IMF forecasts and can be revised.</p>
     </Card>
   );
 }
@@ -136,8 +163,9 @@ export default function EconomyPage() {
   return (
     <Layout>
       <SectionTitle title="Inflation and currencies" sub="The Kenyan shilling against African and major currencies, and how fast prices are rising." icon={<Globe />} />
-      {data?.fx || data?.inflation ? (
+      {data?.fx || data?.inflation || data?.kenya ? (
         <div className="space-y-4">
+          {data.kenya && <KenyaNow data={data.kenya} />}
           {data.fx && <Rates fx={data.fx} />}
           {data.inflation && <InflationTable data={data.inflation} />}
           <Provenance>

@@ -4,21 +4,31 @@ Fetched once per publish by the workflow, so visitors read a static file and mak
 No keys needed:
   - exchange rates: fawazahmed0/exchange-api (daily, with dated snapshots for history)
   - inflation: World Bank (published yearly averages) and IMF DataMapper (estimate for this year)
+  - Kenya month by month: the KNBS monthly CPI report (newest months) over the IMF CPI series (earlier ones)
 A source that fails keeps its section from the last run.
 
 Preview locally: python economy.py web/public
 """
 import json
+import re
 import sys
+import tempfile
 from datetime import date, datetime, timedelta
+from functools import lru_cache
 from pathlib import Path
 
+import certifi
 import requests
 
 FX_URLS = ("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@{tag}/v1/currencies/usd.json",
            "https://{tag}.currency-api.pages.dev/v1/currencies/usd.json")
 WORLD_BANK = "https://api.worldbank.org/v2/country/{codes}/indicator/FP.CPI.TOTL.ZG"
 IMF = "https://www.imf.org/external/datamapper/api/v1/PCPIPCH"
+IMF_MONTHLY = "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI/KEN.CPI._T.YOY_PCH_PA_PT.M"
+KNBS_MEDIA = "https://www.knbs.or.ke/wp-json/wp/v2/media"
+KNBS_FILES = "https://www.knbs.or.ke/wp-content/uploads/"
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+          "November", "December")
 
 CURRENCIES = {
     "major": {"USD": "US dollar", "EUR": "Euro", "GBP": "British pound", "CNY": "Chinese yuan", "JPY": "Japanese yen",
@@ -126,15 +136,112 @@ def build_inflation(get=_get, year=None):
     return {"source": "World Bank, IMF", "rows": out}
 
 
-def write_economy(site, get=_get):
+@lru_cache(maxsize=None)
+def _knbs_bundle():
+    """The usual trusted roots plus the intermediates the KNBS server leaves out."""
+    extra = Path(__file__).with_name("certs") / "knbs-chain.pem"
+    with tempfile.NamedTemporaryFile("w", suffix=".pem", delete=False, encoding="ascii") as f:
+        f.write(Path(certifi.where()).read_text(encoding="ascii") + "\n" + extra.read_text(encoding="ascii"))
+    return f.name
+
+
+def _fetch(url, **kw):
+    if url.startswith("https://www.knbs.or.ke/"):
+        kw["verify"] = _knbs_bundle()
+    r = requests.get(url, timeout=60, **kw)
+    r.raise_for_status()
+    return r
+
+
+def _pdf_text(content, pages=6):
+    import pypdfium2
+    doc = pypdfium2.PdfDocument(content)
+    try:
+        text = " ".join(doc[i].get_textpage().get_text_range() for i in range(min(len(doc), pages)))
+    finally:
+        doc.close()
+    return " ".join(text.replace("\ufffe", "-").split())
+
+
+def headline_rate(text, month, year):
+    """Year-on-year inflation for `month` as a KNBS report states it, or None."""
+    name = MONTHS[month - 1]
+    found = re.search(rf"inflation (?:was|stood at|is|rose to|increased to|eased to|declined to|remained at) "
+                      rf"(\d{{1,2}}(?:\.\d+)?) per ?cent in {name},? {year}", text, re.I)
+    # Table 1 ends "Total 100.0000 <month on month> <year on year>".
+    found = found or re.search(r"Total 100(?:\.0+)? -?\d+\.\d+ (-?\d{1,2}\.\d+)", text)
+    return float(found.group(1)) if found else None
+
+
+def knbs_reports(fetch=_fetch):
+    """{'YYYY-MM': pdf url} for the monthly CPI reports listed on the KNBS site."""
+    listing = fetch(KNBS_MEDIA, params={"search": "Consumer Price Indices and Inflation", "orderby": "date",
+                                        "per_page": 24, "_fields": "source_url"}).json()
+    out = {}
+    for item in listing:
+        url = str(item.get("source_url") or "")
+        found = re.search(rf"Inflation-Rates-({'|'.join(MONTHS)})-(\d{{4}})[^/]*\.pdf$", url, re.I)
+        if found and url.startswith(KNBS_FILES):
+            key = f"{found.group(2)}-{MONTHS.index(found.group(1).title()) + 1:02d}"
+            out.setdefault(key, url)  # newest upload first, so a corrected report wins
+    return out
+
+
+def build_kenya_monthly(fetch=_fetch, today=None, read_pdf=_pdf_text):
+    """Kenya's year-on-year inflation for the latest 13 months, newest from KNBS itself."""
+    today = today or date.today()
+    values, report = {}, None
+    try:
+        xml = fetch(IMF_MONTHLY, params={"startPeriod": f"{today.year - 2}-01"}).text
+        for period, value in re.findall(r'TIME_PERIOD="(\d{4}-M\d{2})"[^>]*?OBS_VALUE="([-\d.]+)"', xml):
+            values[period.replace("-M", "-")] = (round(float(value), 1), "IMF")
+    except Exception as e:
+        print(f"  ! IMF monthly inflation: {e}")
+    try:
+        reports = knbs_reports(fetch)
+        newest_imf = max(values, default="")
+        # Only the months the IMF does not have yet, and always the newest report.
+        wanted = sorted(reports)[-13:]
+        wanted = [k for k in wanted if k > newest_imf][-6:] or wanted[-1:]
+        for key in wanted:
+            try:
+                content = fetch(reports[key]).content
+                if len(content) > 15_000_000:
+                    raise ValueError("report too large")
+                rate = headline_rate(read_pdf(content), int(key[5:]), int(key[:4]))
+                if rate is None or not -20 < rate < 100:
+                    raise ValueError("no headline figure found")
+                values[key] = (rate, "KNBS")
+                report = max(report or (key, reports[key]), (key, reports[key]))
+            except Exception as e:
+                print(f"  ! KNBS report {key}: {e}")
+    except Exception as e:
+        print(f"  ! KNBS inflation: {e}")
+    if not values:
+        raise ValueError("no monthly figures")
+    months = sorted(values)[-13:]
+    latest = months[-1]
+    return {"month": latest, "value": values[latest][0], "source": values[latest][1],
+            "url": report[1] if report and report[0] == latest else None,
+            "history": [[m, values[m][0]] for m in months]}
+
+
+def write_economy(site, get=_get, fetch=_fetch):
     path = Path(site) / "data" / "economy.json"
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         doc = {}
-    for key, build in (("fx", build_fx), ("inflation", build_inflation)):
+    builds = (("fx", lambda: build_fx(get)), ("inflation", lambda: build_inflation(get)),
+              ("kenya", lambda: build_kenya_monthly(fetch)))
+    for key, build in builds:
         try:
-            doc[key] = build(get)
+            new = build()
+            old = doc.get(key) or {}
+            # A fallback source must not push an already published month backwards.
+            if key == "kenya" and old.get("month", "") > new["month"]:
+                continue
+            doc[key] = new
         except Exception as e:
             print(f"  ! economy {key}: {e}")
     if not doc:
