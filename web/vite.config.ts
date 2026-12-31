@@ -17,7 +17,7 @@ export default defineConfig({
       output: {
         // Vendor groups by priority. Recharts and its helpers stay in "charts", which only the
         // day pages and the history charts load, so the home page doesn't download it up front.
-        advancedChunks: {
+        codeSplitting: {
           groups: [
             { name: "react", test: /node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|use-sync-external-store)[\\/]/, priority: 30 },
             { name: "motion", test: /node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/, priority: 20 },
