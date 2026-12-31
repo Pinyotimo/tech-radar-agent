@@ -1,49 +1,49 @@
 {
  "date": "2026-12-31",
  "weekday": "Thursday",
- "generated": "2026-12-31T18:28+03:00",
+ "generated": "2026-12-31T22:59+03:00",
  "brief": [
-  "NVDA, MSFT, AAPL, GOOGL, AMZN, META all fell 0.4\u20110.9% in the US, while Kenyan NSE saw EGAD surge 6.24% and BKG drop 1.64%.",
-  "Cyber breach: Zoho compromised employee accounts; Anthropic suffered a similar attack that mirrored Google\u2019s Gemini 4 code theft, highlighting rising AI security risks.",
-  "Invest now: Oak Multi Asset yields 16.70%, Mansa\u2011X 22.16%, Arvocap 10.58%, Etica 10.52%; consider diversifying into high\u2011yield MMFs.",
-  "Attend \u201cBusiness Central: Manufacturing, Quality & Subcontracting | Productivity with AI\u201d on 2027\u201101\u201125 to network and learn AI\u2011driven productivity hacks."
+  "NVDA, MSFT, AAPL, GOOGL, AMZN, META all fell 0.58\u20111.53% in the US big tech index, signalling a weak tech day.",
+  "NSE movers: COOP +1.17%, SBIC +0.18%, EABL +0.18%, BKG -1.64%, EGAD +6.24%, QMRT +1.59%; Oak Multi Asset yields 16.70%, Mansa\u2011X 22.16%.",
+  "Cybersecurity alerts: Anthropic confirms failed attacks after Google AI breach; Vail Resorts exposed 8.9\u202fmillion guest records; ZeroTier urges network recreation after zero\u2011day breach.",
+  "Attend First Deploy Nairobi on 2027\u201101\u201109 and Business Central: Manufacturing, Quality & Subcontracting | Productivity with AI on 2027\u201101\u201125."
  ],
  "headlines": [
   {
-   "title": "Best of 2026: GitHub Faces Scaling Issues as AI Development Surges",
-   "url": "https://devops.com/best-of-2026-github-faces-scaling-issues-as-ai-development-surges",
+   "title": "AI is coming up with math that even experts find strange",
+   "url": "https://techcrunch.com/2026/12/31/ai-is-coming-up-with-math-that-even-experts-find-strange/",
+   "source": "TechCrunch",
+   "desk": "Tech Giants"
+  },
+  {
+   "title": "The AI graveyard: a running list of projects and startups that didn\u2019t make it",
+   "url": "https://techcrunch.com/2026/12/31/the-ai-graveyard-a-running-list-of-projects-and-startups-that-didnt-make-it/",
+   "source": "TechCrunch",
+   "desk": "Tech Giants"
+  },
+  {
+   "title": "Best of 2026: Security Flaws in Anthropic\u2019s Claude Code Risk Stolen Data, System Takeover",
+   "url": "https://devops.com/best-of-2026-security-flaws-in-anthropics-claude-code-risk-stolen-data-system-takeover",
    "source": "devops.com",
    "desk": "DevOps & Cloud"
   },
   {
-   "title": "Kenya and Ghana Lead Year of Record IPOs in Africa",
-   "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBEWlVoZHA1U3ZYcFdmejhza1J3N2FYZzctWDVxMkJSZGx6cUo1ZWYyblZoU2k4R0FzTVJmX3VtaUpqV09hSFBxUFMxeDFISThtX2YxZFlTQkxrQWl0bW44eWxFcnFJUUFscWZLMHcxYi1fekY0SFVKWUMyQWthVUU?oc=5",
-   "source": "Tech Labari",
-   "desk": "NSE & Kenya Markets"
-  },
-  {
-   "title": "2026\u2019s biggest power play",
-   "url": "https://www.theverge.com/report/1057753/ai-tech-data-center-influence-energy-electricity-grids",
-   "source": "The Verge",
+   "title": "The next wave of fusion power startups promise to do it cheaper and faster",
+   "url": "https://techcrunch.com/2026/12/31/the-next-wave-of-fusion-power-startups-promise-to-do-it-cheaper-and-faster/",
+   "source": "TechCrunch",
    "desk": "Tech Giants"
   },
   {
-   "title": "GitHub Rushes to Fix Flaw That Could Compromise CI/CD Workflows, Temporarily Disrupting Actions",
-   "url": "https://thehackernews.com/2026/12/github-rushes-to-fix-flaw-that-could.html",
-   "source": "The Hacker News",
-   "desk": "Cybersecurity"
-  },
-  {
-   "title": "UK cyberattacks hit record high in 2026 \u2013 FT",
-   "url": "https://www.finextra.com/newsarticle/48925/uk-cyberattacks-hit-record-high-in-2026--ft?utm_medium=rssfinextra&utm_source=finextrafeed",
-   "source": "Finextra Research Headlines",
-   "desk": "Fintech"
+   "title": "Nearly 190 new unicorns were minted in 2026 \u2014 here they are",
+   "url": "https://techcrunch.com/2026/12/31/nearly-190-new-unicorns-were-minted-in-2026-here-they-are/",
+   "source": "TechCrunch",
+   "desk": "Tech Giants"
   }
  ],
- "stories": 29,
+ "stories": 28,
  "events_week": 5,
  "mood": {
-  "index": 70,
+  "index": 68,
   "label": "Upbeat"
  },
  "counters": [
@@ -52,7 +52,7 @@
    "name": "Co-op Bank",
    "price": 38.9,
    "chg_1d": 1.1704,
-   "score": 26,
+   "score": 32,
    "label": "Positive",
    "exp_pct": -0.2290656481191089,
    "low_pct": -4.198046895062535,
