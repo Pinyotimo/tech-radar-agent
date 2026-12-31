@@ -46,8 +46,10 @@ making predictions about upcoming tech trends and opportunities.
   `data/history/` on the site, for the chart ranges 1W to 5Y and All. There is no free minute or hourly NSE
   data, so 1D shows today's open, high, low and last.
 - The Stocks page (`#/stocks`) lists every NSE counter live; each counter page (`#/stock/SCOM`) has the day's
-  range, period changes, a 5-year chart and price alerts. Alerts are stored in the browser only (localStorage)
-  and are checked while a TechWatch tab is open; a browser notification is shown if the visitor allows it.
+  range, period changes and a 5-year chart. Visitors star counters to make their own watchlist and set price or
+  daily-move alerts; the bell in the header opens `#/alerts`, with waiting alerts and history. Both are stored in
+  the browser only (localStorage). Alerts are checked while a TechWatch tab is open; a browser notification is
+  shown if the visitor allows it.
 - `#/week` shows a weekly recap (top stories, watchlist change, mood by day, next week's tech events), built in
   the browser from the stored editions. `feed.xml` is an RSS feed of the newest 30 editions.
 - The site installs as an app (manifest + `web/public/sw.js`): pages and data are network-first with a saved copy

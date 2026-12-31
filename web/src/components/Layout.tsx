@@ -1,14 +1,29 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { motion, useScroll, useSpring } from "motion/react";
-import { Archive, CandlestickChart, Radar } from "lucide-react";
+import { Archive, Bell, CandlestickChart, Radar } from "lucide-react";
 import ThemePicker from "./ThemePicker";
+import { useAlertLog } from "@/lib/alerts";
 import MobileMenu from "./MobileMenu";
 import SiteFooter from "./SiteFooter";
 import { OfflineBar } from "@/lib/pwa";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tip } from "@/components/ui/tooltip";
+
+function AlertBell() {
+  const { unseen } = useAlertLog();
+  return (
+    <Tip label="Price alerts">
+      <Button asChild variant="ghost" size="icon" className="relative text-slate-200 hover:bg-white/10 hover:text-white">
+        <Link to="/alerts" aria-label={unseen ? `Price alerts, ${unseen} new` : "Price alerts"}>
+          <Bell />
+          {unseen > 0 && <span aria-hidden className="absolute right-0.5 top-0.5 grid min-w-4 place-items-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-4 text-white">{unseen > 9 ? "9+" : unseen}</span>}
+        </Link>
+      </Button>
+    </Tip>
+  );
+}
 
 export default function Layout({ children, updated }: { children: ReactNode; updated?: string }) {
   const { scrollYProgress } = useScroll();
@@ -61,6 +76,7 @@ export default function Layout({ children, updated }: { children: ReactNode; upd
                 <Link to="/" state={{ archive: true }}><Archive /><span className="hidden sm:inline">Archive</span></Link>
               </Button>
             </Tip>
+            <AlertBell />
             <div className="hidden md:block"><ThemePicker /></div>
             <MobileMenu updated={updated} />
           </div>

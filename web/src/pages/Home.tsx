@@ -1,11 +1,12 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { LiveBadge, useLive } from "../lib/live";
+import { useWatchlist } from "../lib/watchlist";
 import { saveForOffline } from "../lib/pwa";
 import { Link, useLocation } from "react-router-dom";
 import { Activity, CalendarRange, CandlestickChart, Archive as ArchiveIcon, ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Compass, Gauge, Landmark, Newspaper, Search, Sparkles } from "lucide-react";
 import { SECTIONS, sectionUrl } from "../lib/sections";
 import { useArchive } from "../lib/data";
-import { fmtDay, fmtLong, isNum, num, pct, safeUrl } from "../lib/format";
+import { fmtDay, fmtLong, isNum, pct, safeUrl } from "../lib/format";
 import Layout, { Loading } from "../components/Layout";
 import { Card, Change, Chip, Empty, SignalChip } from "../components/ui";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -43,6 +44,13 @@ export default function Home() {
   const latest = useMemo(() => stored && live.applies
     ? { ...stored, counters: stored.counters.map((c) => { const q = live.get(c.sym); return q ? { ...c, price: q.price, chg_1d: q.pct ?? c.chg_1d } : c; }) }
     : stored, [stored, live.applies, live.get]);
+  const watch = useWatchlist();
+  // The visitor's own list: signals exist only for the edition's counters, the rest show the live price.
+  const mine = watch.syms.map((sym) => {
+    const c = latest?.counters.find((x) => x.sym === sym);
+    const q = live.quotes.get(sym);
+    return { sym, price: c?.price ?? q?.price, chg: c ? c.chg_1d : q?.pct, c };
+  });
   const months = useMemo(() => {
     const out = new Map<string, typeof eds>();
     const t = q.trim().toLowerCase();
@@ -126,27 +134,27 @@ export default function Home() {
       </Reveal>
 
       <div className="mb-3 mt-6 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-        <h2 className="flex items-center gap-2 text-xl font-bold"><Landmark className="size-5 text-accent" />NSE watchlist today</h2>
+        <h2 className="flex items-center gap-2 text-xl font-bold"><Landmark className="size-5 text-accent" />Your watchlist today</h2>
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <LiveBadge editionDate={latest.date} />
           <Link to="/stocks" className="text-xs font-semibold text-accent">All NSE counters →</Link>
         </span>
       </div>
-      {latest.counters.length ? (
+      {mine.length ? (
         <Stagger className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {latest.counters.map((c) => (
-            <StaggerItem key={c.sym} lift>
-            <Link to={`${dayUrl}?tab=desk&sym=${c.sym}`} className="card flex h-full min-w-0 flex-col gap-1.5 p-3.5">
-              <div className="flex items-center justify-between gap-1"><span className="tick">{c.sym}</span><Change v={c.chg_1d} /></div>
-              <b className="tabular font-mono text-lg">{isNum(c.price) ? <CountUp value={c.price} decimals={2} prefix="KES " /> : `KES ${num(c.price)}`}</b>
-              <div><SignalChip score={c.score} label={c.label} /></div>
-              <span className="font-mono text-[11px] text-muted">{isNum(c.low_pct) ? `5d ${pct(c.low_pct, 1)} to ${pct(c.high_pct, 1)}` : "no estimate"}</span>
+          {mine.map(({ sym, price, chg, c }) => (
+            <StaggerItem key={sym} lift>
+            <Link to={c ? `${dayUrl}?tab=desk&sym=${sym}` : `/stock/${sym}`} className="card flex h-full min-w-0 flex-col gap-1.5 p-3.5">
+              <div className="flex items-center justify-between gap-1"><span className="tick">{sym}</span><Change v={chg} /></div>
+              <b className="tabular font-mono text-lg">{isNum(price) ? <CountUp value={price} decimals={2} prefix="KES " /> : "n/a"}</b>
+              {c && <div><SignalChip score={c.score} label={c.label} /></div>}
+              <span className="font-mono text-[11px] text-muted">{c && isNum(c.low_pct) ? `5d ${pct(c.low_pct, 1)} to ${pct(c.high_pct, 1)}` : "no estimate"}</span>
             </Link>
             </StaggerItem>
           ))}
         </Stagger>
-      ) : <Empty>No watchlist prices in this edition.</Empty>}
-      <p className="mt-2 text-xs text-muted">Signals and 5-day ranges are rule-based estimates, not advice. Each card opens the counter's full analysis.</p>
+      ) : <Empty>Your watchlist is empty. <Link to="/stocks" className="font-semibold text-accent">Star some counters</Link></Empty>}
+      <p className="mt-2 text-xs text-muted">Choose your counters with the star on the <Link to="/stocks" className="font-semibold text-accent">NSE counters page</Link>. Signals and 5-day ranges are rule-based estimates, not advice, and cover the site's default list only.</p>
 
       <section aria-labelledby="explore" className="mt-8">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">

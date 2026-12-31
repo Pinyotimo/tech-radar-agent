@@ -10,6 +10,7 @@ const Day = lazy(() => import("./pages/Day"));
 const Stocks = lazy(() => import("./pages/Stocks"));
 const Stock = lazy(() => import("./pages/Stock"));
 const Week = lazy(() => import("./pages/Week"));
+const Alerts = lazy(() => import("./pages/Alerts"));
 import Layout, { Loading } from "./components/Layout";
 import { Card } from "./components/ui";
 
@@ -47,8 +48,8 @@ export default function App() {
     <ThemeProvider>
       <MotionConfig reducedMotion="user">
       <TooltipProvider delayDuration={200}>
-      <LiveProvider>
       <HashRouter>
+      <LiveProvider>
         <ScrollToTop />
         <Routes>
           <Route path="/" element={<Home />} />
@@ -56,12 +57,13 @@ export default function App() {
           <Route path="/day/:date" element={<Suspense fallback={<Layout><Loading /></Layout>}><Day /></Suspense>} />
           <Route path="/stocks" element={<Suspense fallback={<Layout><Loading what="counters" /></Layout>}><Stocks /></Suspense>} />
           <Route path="/stock/:sym" element={<Suspense fallback={<Layout><Loading what="counter" /></Layout>}><Stock /></Suspense>} />
+          <Route path="/alerts" element={<Suspense fallback={<Layout><Loading what="alerts" /></Layout>}><Alerts /></Suspense>} />
           <Route path="/week" element={<Suspense fallback={<Layout><Loading what="week" /></Layout>}><Week /></Suspense>} />
           <Route path="/week/:start" element={<Suspense fallback={<Layout><Loading what="week" /></Layout>}><Week /></Suspense>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
-      </HashRouter>
       </LiveProvider>
+      </HashRouter>
       </TooltipProvider>
       </MotionConfig>
     </ThemeProvider>
