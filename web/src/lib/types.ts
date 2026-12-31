@@ -149,6 +149,10 @@ export interface Fund {
   min?: number | string;
   aum?: number | string;
   rank?: number;
+  company?: string;
+  lock?: string;
+  risk?: string;
+  change30?: number | null;
 }
 
 export interface Edition {
@@ -166,7 +170,7 @@ export interface Edition {
   weekly: { movers?: { sym: string; name?: string; price: number; week: number; month?: number }[]; as_of?: string; count?: number; stale?: boolean };
   glob: Quote[];
   corporate_actions: { upcoming: Record<string, any>[]; recent: Record<string, any>[] };
-  mmf: { as_of?: string; market_avg?: number; watch?: Fund[]; mmfs?: Fund[]; history?: Record<string, { date: string; yield?: number; net?: number }[]>; source_url?: string };
+  mmf: { as_of?: string; market_avg?: number; watch?: Fund[]; mmfs?: Fund[]; special?: Fund[]; macro?: { cbr?: number; inflation?: number; usdkes?: number }; history?: Record<string, { date: string; yield?: number; net?: number }[]>; source_url?: string };
   reddit: Record<string, { title: string; url: string; comments?: number; score?: number }[]>;
   desk: {
     counters: Counter[];

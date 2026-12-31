@@ -1,4 +1,6 @@
 import ScrollTable from "../components/ScrollTable";
+import FundTools from "../components/FundTools";
+import Dividends from "../components/Dividends";
 import { CalendarRange, PiggyBank } from "lucide-react";
 import type { Edition, Fund } from "../lib/types";
 import { isNum } from "../lib/format";
@@ -17,7 +19,7 @@ export default function Money({ ed }: { ed: Edition }) {
   const ca = ed.corporate_actions;
   return (
     <div className="space-y-6">
-      <SectionTitle title="Money markets & dividends" sub="Published yields for the funds you watch, and NSE book closures." icon={<PiggyBank />} />
+      <SectionTitle title="Money markets & dividends" sub="Published yields for the funds you watch, and NSE dividends." icon={<PiggyBank />} />
       {watch.length ? (
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -30,6 +32,13 @@ export default function Money({ ed }: { ed: Edition }) {
                   {isNum(m.market_avg) && <span className={w.yield! >= m.market_avg ? "text-up" : "text-down"}>{(w.yield! - m.market_avg) >= 0 ? "+" : ""}{(w.yield! - m.market_avg).toFixed(2)} vs avg</span>}
                   {w.fee !== undefined && <span>Fee {String(w.fee)}</span>}
                   {w.min !== undefined && <span>Min {String(w.min)}</span>}
+                  {w.aum && <span>Size {String(w.aum)}</span>}
+                  {w.lock && <span>Lock-in {w.lock}</span>}
+                  {w.risk && <span>Risk {w.risk}</span>}
+                  {isNum(w.change30) && <span>30 days <b className={`font-mono ${w.change30 > 0 ? "text-up" : w.change30 < 0 ? "text-down" : "text-ink-2"}`}>{w.change30 > 0 ? "+" : ""}{w.change30.toFixed(2)}</b></span>}
+                </div>
+                <div className="mt-1 text-xs text-muted">
+                  {w.manager}
                 </div>
               </div>
             ))}
@@ -45,6 +54,7 @@ export default function Money({ ed }: { ed: Edition }) {
           <Provenance>Each manager's own published figure as republished by Serrari · as at {m.as_of || "n/a"} · missing yields are never estimated</Provenance>
         </>
       ) : <Empty>MMF yields were unavailable for this edition.</Empty>}
+      <FundTools mmf={m} />
       <Card title="Dividend & book closure calendar" icon={<CalendarRange />}>
         {ca.upcoming.length ? (
           <ScrollTable card={false}>
@@ -68,6 +78,7 @@ export default function Money({ ed }: { ed: Edition }) {
         )}
         <p className="mt-2 text-xs text-muted">Official corporate actions only. Dates are never inferred.</p>
       </Card>
+      <Dividends />
     </div>
   );
 }

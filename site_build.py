@@ -24,6 +24,7 @@ import re
 
 import requests
 
+import dividends
 import economy
 import report_html
 
@@ -141,7 +142,7 @@ def edition_data(ctx):
         "weekly": pub.get("weekly") or {},
         "glob": [_pick(r, ("sym", "name", "price", "pct", "pct30", "ohlc")) for r in pub.get("glob") or []],
         "corporate_actions": {"upcoming": corp.get("upcoming") or [], "recent": corp.get("recent") or []},
-        "mmf": _pick(mmf, ("as_of", "market_avg", "watch", "mmfs", "history", "macro", "source_url")),
+        "mmf": _pick(mmf, ("as_of", "market_avg", "watch", "mmfs", "special", "history", "macro", "source_url")),
         "reddit": pub.get("reddit") or {},
         "desk": {"counters": counters, "mood": desk.get("mood"),
                  "market_news": [_pick(it, NEWS_KEYS) for it in desk.get("market_news") or []],
@@ -383,6 +384,7 @@ def publish(edition_dir, site, app_dir=None):
         install_app(app_dir, site)
     write_history(site)
     economy.write_economy(site)
+    dividends.write_dividends(site)
     write_static(site, eds)
     print(f"Site: published {meta['date']} · {len(eds)} edition(s) in {site}")
 
@@ -450,6 +452,7 @@ def refresh_app(site, app_dir):
     eds = build_archive(site)
     write_history(site)
     economy.write_economy(site)
+    dividends.write_dividends(site)
     write_static(site, eds)
     print(f"Site: app refreshed · {len(eds)} edition(s) in {site}")
 
