@@ -59,5 +59,5 @@ self.addEventListener("message", (e) => {
 /* Price alerts raised while the page is in the background show through here on some phones. */
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: "window" }).then((cs) => (cs[0] ? cs[0].focus() : self.clients.openWindow("./#/stocks"))));
+  e.waitUntil(self.clients.matchAll({ type: "window" }).then((cs) => (cs[0] ? cs[0].focus() : self.clients.openWindow("./#/alerts"))));
 });
