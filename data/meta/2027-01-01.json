@@ -1,42 +1,43 @@
 {
  "date": "2027-01-01",
  "weekday": "Friday",
- "generated": "2027-01-01T13:54+03:00",
+ "generated": "2027-01-01T18:54+03:00",
  "brief": [
-  "NVDA, MSFT, AAPL, GOOGL, AMZN, META all fell 0.28\u20111.33% today, while Kenyan NSE saw EGAD jump 6.24% and BKG slide 1.64%.",
-  "Cyber alerts: Anthropic shares Claude titles with fraud firm, Foxit breach urges Entra users to revoke secrets, Zapier exposed customer data and API keys.",
-  "Attend First Deploy Nairobi on Jan\u202f9 for cloud\u2011native insights; Game Night on Jan\u202f6 offers networking for developers."
+  "NVDA, MSFT, AAPL, GOOGL, AMZN, META all fell 0.28\u20111.33% in the US tech market today.",
+  "NSE movers: EGAD +6.24%, COOP +1.17%, SBIC +0.18%, EABL +0.18%, QMRT +1.59%, BKG -1.64%.",
+  "MMF yields: Oak Multi Asset 16.70%, Mansa\u2011X 22.16%, Arvocap 10.58%, Etica 10.58%.",
+  "Attend First Deploy Nairobi on 2027\u201101\u201109 for AI\u2011driven DevOps insights and networking."
  ],
  "headlines": [
+  {
+   "title": "Kenyan firm plans Sh2bn fertiliser factory after India agricultural deal",
+   "url": "https://capitalfm.africa/kenyan-firm-plans-sh2bn-fertiliser-factory-after-india-agricultural-deal/?utm_source=rss&utm_medium=feed&utm_campaign=feed-business",
+   "source": "Business \u2013 Capital FM",
+   "desk": "NSE & Kenya Markets"
+  },
+  {
+   "title": "New iOS exploit kit \"d0wnp0ur\" targets iPhones to steal session cookies",
+   "url": "https://www.bleepingcomputer.com/news/security/new-ios-exploit-kit-d0wnp0ur-targets-iphones-to-steal-session-cookies/",
+   "source": "BleepingComputer",
+   "desk": "Cybersecurity"
+  },
+  {
+   "title": "Meet the new tech laws of 2027",
+   "url": "https://www.theverge.com/policy/1062472/state-tech-ai-laws-2027",
+   "source": "The Verge",
+   "desk": "Tech Giants"
+  },
+  {
+   "title": "ProjectDiscovery\u2019s Own AI Agents Push Credential-Stealing Code Into Nuclei Templates",
+   "url": "https://thehackernews.com/2027/01/projectdiscoverys-own-ai-agents-push.html",
+   "source": "The Hacker News",
+   "desk": "Cybersecurity"
+  },
   {
    "title": "Foxit Confirms Admin Console Breach, Urges Microsoft Entra Users to Revoke App Secrets",
    "url": "https://thehackernews.com/2027/01/foxit-confirms-admin-console-breach.html",
    "source": "The Hacker News",
    "desk": "Cybersecurity"
-  },
-  {
-   "title": "Zapier Breach Exposes Customer Records and May Have Compromised API Keys and Access Tokens",
-   "url": "https://thehackernews.com/2027/01/zapier-breach-exposes-customer-records.html",
-   "source": "The Hacker News",
-   "desk": "Cybersecurity"
-  },
-  {
-   "title": "CISA Orders Federal Agencies to Patch HaloPSA by January 3 Amid Active Exploitation",
-   "url": "https://thehackernews.com/2027/01/cisa-orders-federal-agencies-to-patch.html",
-   "source": "The Hacker News",
-   "desk": "Cybersecurity"
-  },
-  {
-   "title": "AI is coming up with math that even experts find strange",
-   "url": "https://techcrunch.com/2026/12/31/ai-is-coming-up-with-math-that-even-experts-find-strange/",
-   "source": "TechCrunch",
-   "desk": "Tech Giants"
-  },
-  {
-   "title": "The AI graveyard: a running list of projects and startups that didn\u2019t make it",
-   "url": "https://techcrunch.com/2026/12/31/the-ai-graveyard-a-running-list-of-projects-and-startups-that-didnt-make-it/",
-   "source": "TechCrunch",
-   "desk": "Tech Giants"
   }
  ],
  "stories": 28,
@@ -51,8 +52,8 @@
    "name": "Co-op Bank",
    "price": 38.9,
    "chg_1d": 1.1704,
-   "score": 22,
-   "label": "Neutral",
+   "score": 31,
+   "label": "Positive",
    "exp_pct": -0.2290656481191089,
    "low_pct": -4.198046895062535,
    "high_pct": 3.9043466112206326,
