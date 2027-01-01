@@ -1,9 +1,6 @@
 {
-  "last_run": "2027-01-01T01:28:44.658461+03:00",
+  "last_run": "2027-01-01T06:05:03.573352+03:00",
   "seen": [
-    "news:https://www.theverge.com/ai-artificial-intelligence/1051081/apple-ai-agent-app-store",
-    "global:2026-12-07:NVDA:-6.70",
-    "global:2026-12-07:META:4.05",
     "news:https://thehackernews.com/2026/12/ai-assisted-hacker-breaches-apereo-cas.html",
     "news:https://thehackernews.com/2026/12/weekly-recap-exchange-0-day-iphone.html",
     "news:https://www.bleepingcomputer.com/news/security/doordash-hack-allegedly-exposed-274-million-email-addresses/",
@@ -500,6 +497,9 @@
     "nse:2027-01-01:QMRT:3.13",
     "news:https://www.bleepingcomputer.com/news/security/virginia-declares-state-of-emergency-over-escalating-ai-cyberattacks/",
     "news:https://techcrunch.com/2026/12/31/ai-is-coming-up-with-math-that-even-experts-find-strange/",
-    "news:https://techcrunch.com/2026/12/31/the-ai-graveyard-a-running-list-of-projects-and-startups-that-didnt-make-it/"
+    "news:https://techcrunch.com/2026/12/31/the-ai-graveyard-a-running-list-of-projects-and-startups-that-didnt-make-it/",
+    "news:https://thehackernews.com/2027/01/threatsday-fbi-data-breach-record.html",
+    "devto:https://dev.to/codenameone/ai-built-uis-that-dont-look-ai-built-2lfa",
+    "devto:https://dev.to/shappy0/how-i-stop-ai-agents-from-burning-money-in-a-loop-45f6"
   ]
 }
