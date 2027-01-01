@@ -1,9 +1,6 @@
 {
-  "last_run": "2027-01-01T06:05:03.573352+03:00",
+  "last_run": "2027-01-01T14:38:18.377381+03:00",
   "seen": [
-    "news:https://thehackernews.com/2026/12/ai-assisted-hacker-breaches-apereo-cas.html",
-    "news:https://thehackernews.com/2026/12/weekly-recap-exchange-0-day-iphone.html",
-    "news:https://www.bleepingcomputer.com/news/security/doordash-hack-allegedly-exposed-274-million-email-addresses/",
     "news:https://thehackernews.com/2026/12/the-detection-gap-ai-driven-attackers.html",
     "news:https://www.bleepingcomputer.com/news/security/teamviewer-urges-customers-to-patch-max-severity-rce-chain/",
     "news:https://www.cncf.io/blog/2026/12/07/choosing-a-vendor-neutral-ai-coding-harness/",
@@ -500,6 +497,9 @@
     "news:https://techcrunch.com/2026/12/31/the-ai-graveyard-a-running-list-of-projects-and-startups-that-didnt-make-it/",
     "news:https://thehackernews.com/2027/01/threatsday-fbi-data-breach-record.html",
     "devto:https://dev.to/codenameone/ai-built-uis-that-dont-look-ai-built-2lfa",
-    "devto:https://dev.to/shappy0/how-i-stop-ai-agents-from-burning-money-in-a-loop-45f6"
+    "devto:https://dev.to/shappy0/how-i-stop-ai-agents-from-burning-money-in-a-loop-45f6",
+    "news:https://thehackernews.com/2027/01/ai-powered-autonomous-pentesting-in.html",
+    "news:https://thehackernews.com/2027/01/projectdiscoverys-own-ai-agents-push.html",
+    "devto:https://dev.to/lincpa/ai-programming-stable-apis-are-the-starting-point-not-the-end-a-review-of-infoq-java-trends-jdn"
   ]
 }
