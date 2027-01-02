@@ -272,7 +272,8 @@ def build_energy(old=None, fetch=_fetch, read_pdf=_pdf_text):
         # The newest report is read again if KNBS replaces it.
         fresh = key == latest and old.get("url") != reports[key]
         # Each report also gives the month before, so most months need no download of their own.
-        if not fresh and (key in read or all(key in series.get(k, {}) for k, _, _ in ENERGY.values())):
+        if not fresh and (key in read or all(m in series.get(k, {}) for k, _, _ in ENERGY.values()
+                                            for m in (key, _shift(key, -1)))):
             continue
         if downloads == 8:  # KNBS is slow and the publish job has a time limit
             break
