@@ -1,15 +1,20 @@
 {
  "date": "2027-01-02",
  "weekday": "Saturday",
- "generated": "2027-01-02T02:34+03:00",
+ "generated": "2027-01-02T13:10+03:00",
  "brief": [
-  "NVDA, MSFT, AAPL, GOOGL, AMZN, META all fell 0.28\u20111.33% in the US; Kenyan NSE saw EGAD surge 6.24%, BKG drop 1.64%.",
-  "Oak Multi Asset yields 16.70%, Mansa\u2011X 22.16%, Arvocap & Etica Money Market Funds 10.58% each.",
-  "New iOS exploit kit \u201cd0wnp0ur\u201d steals session cookies; ProjectDiscovery pushes credential\u2011stealing code into Nuclei templates.",
-  "Claude Code Remote Control and Meta\u2019s Confucius Code Agent lead 2026 AI\u2011powered engineering stories.",
-  "Attend First Deploy Nairobi on 2027\u201101\u201109 and Business Central: Manufacturing, Quality & Subcontracting | Productivity with AI on 2027\u201101\u201125."
+  "NVDA, MSFT, AAPL, GOOGL, AMZN, META all fell 0.28\u20131.33\u202f% in the US big\u2011tech index today.",
+  "NSE movers: EGAD +6.24\u202f%, COOP +1.17\u202f%, SBIC +0.18\u202f%, EABL +0.18\u202f%, QMRT +1.59\u202f%, BKG \u20131.64\u202f%.",
+  "MMF yields: Oak Multi Asset 16.70\u202f%, Mansa\u2011X 22.16\u202f%, Arvocap & Etica Money Market 10.58\u202f% each.",
+  "Attend \u201cFirst Deploy Nairobi\u201d on 2027\u201101\u201109 for AI\u2011driven DevOps insights and networking."
  ],
  "headlines": [
+  {
+   "title": "New d0wnp0ur Exploit Kit Targets iOS 27 Users Through Hacked Websites Without User Interaction",
+   "url": "https://thehackernews.com/2027/01/new-d0wnp0ur-exploit-kit-targets-ios-27.html",
+   "source": "The Hacker News",
+   "desk": "Cybersecurity"
+  },
   {
    "title": "Plaud says a hacker may have accessed your private recordings and conversations",
    "url": "https://www.theverge.com/tech/1064085/plaud-data-breach-december-2026-ai-recorder",
@@ -31,12 +36,6 @@
   {
    "title": "ProjectDiscovery\u2019s Own AI Agents Push Credential-Stealing Code Into Nuclei Templates",
    "url": "https://thehackernews.com/2027/01/projectdiscoverys-own-ai-agents-push.html",
-   "source": "The Hacker News",
-   "desk": "Cybersecurity"
-  },
-  {
-   "title": "Foxit Confirms Admin Console Breach, Urges Microsoft Entra Users to Revoke App Secrets",
-   "url": "https://thehackernews.com/2027/01/foxit-confirms-admin-console-breach.html",
    "source": "The Hacker News",
    "desk": "Cybersecurity"
   }
