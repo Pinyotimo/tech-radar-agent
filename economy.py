@@ -1,10 +1,12 @@
-"""Exchange rates and inflation for the site's Economy page: <site-dir>/data/economy.json.
+"""Exchange rates, inflation and energy prices for the site's Economy page: <site-dir>/data/economy.json.
 
 Fetched once per publish by the workflow, so visitors read a static file and make no API calls.
 No keys needed:
   - exchange rates: fawazahmed0/exchange-api (daily, with dated snapshots for history)
   - inflation: World Bank (published yearly averages) and IMF DataMapper (estimate for this year)
   - Kenya month by month: the KNBS monthly CPI report (newest months) over the IMF CPI series (earlier ones)
+  - fuel, cooking gas and electricity: the average retail price table in the same KNBS reports
+  - what makes up a litre of fuel: data/fuel_pricing.json, copied by hand from EPRA's monthly notice (a scan)
 A source that fails keeps its section from the last run.
 
 Preview locally: python economy.py web/public
@@ -29,6 +31,15 @@ KNBS_MEDIA = "https://www.knbs.or.ke/wp-json/wp/v2/media"
 KNBS_FILES = "https://www.knbs.or.ke/wp-content/uploads/"
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
           "November", "December")
+# Row of the KNBS average retail price table -> (key, name, unit).
+ENERGY = {
+    "Petrol 1 Litre": ("petrol", "Petrol", "a litre"),
+    "Diesel 1 Litre": ("diesel", "Diesel", "a litre"),
+    "Kerosene/Paraffin 1 Litre": ("kerosene", "Kerosene", "a litre"),
+    "Gas/LPG 13 Kg": ("lpg", "Cooking gas", "13 kg refill"),
+    "Electricity 50 kWh": ("power50", "Electricity", "50 kWh"),
+    "Electricity 200 kWh": ("power200", "Electricity", "200 kWh"),
+}
 
 CURRENCIES = {
     "major": {"USD": "US dollar", "EUR": "Euro", "GBP": "British pound", "CNY": "Chinese yuan", "JPY": "Japanese yen",
@@ -226,6 +237,79 @@ def build_kenya_monthly(fetch=_fetch, today=None, read_pdf=_pdf_text):
             "history": [[m, values[m][0]] for m in months]}
 
 
+def _shift(key, months):
+    """'YYYY-MM' moved by a number of months."""
+    y, m = divmod(int(key[:4]) * 12 + int(key[5:]) - 1 + months, 12)
+    return f"{y}-{m + 1:02d}"
+
+
+def energy_prices(text, key):
+    """{item: {'YYYY-MM': KSh}} from one report: its own month, the month before and a year before."""
+    months = (_shift(key, -12), _shift(key, -1), key)
+    out = {}
+    for label, (item, _, _) in ENERGY.items():
+        # Some reports write "Electricity-200 kWh 200 kWh" or "1 ,280.96". Rows marked "(Nairobi)" do not match.
+        row = re.escape(label).replace(r"Electricity\ ", "Electricity[ -]")
+        if item.startswith("power"):
+            row += rf"(?: {label.split(' ', 1)[1]})?"
+        found = re.search(row + r" (\d{1,3}(?: ?,\d{3})*\.\d\d)" * 3, text, re.I)
+        if found:
+            out[item] = {m: float(v.replace(",", "").replace(" ", "")) for m, v in zip(months, found.groups())}
+    return out
+
+
+def build_energy(old=None, fetch=_fetch, read_pdf=_pdf_text):
+    """Average retail energy prices for the latest 13 months. Reports are downloaded only to fill missing months."""
+    reports = knbs_reports(fetch)
+    wanted = sorted(reports)[-13:]
+    if not wanted:
+        raise ValueError("no reports listed")
+    latest, old = wanted[-1], old or {}
+    series = {i["key"]: dict(i["history"]) for i in old.get("items", [])}
+    read = set(old.get("read", []))
+    downloads = 0
+    for key in reversed(wanted):  # newest first: an older report only fills gaps
+        # The newest report is read again if KNBS replaces it.
+        fresh = key == latest and old.get("url") != reports[key]
+        # Each report also gives the month before, so most months need no download of their own.
+        if not fresh and (key in read or all(key in series.get(k, {}) for k, _, _ in ENERGY.values())):
+            continue
+        if downloads == 8:  # KNBS is slow and the publish job has a time limit
+            break
+        downloads += 1
+        try:
+            content = fetch(reports[key]).content
+            if len(content) > 15_000_000:
+                raise ValueError("report too large")
+            read.add(key)  # a report without a readable table is not downloaded again
+            found = energy_prices(read_pdf(content, 30), key)
+            if not found:
+                raise ValueError("no price table found")
+            for item, values in found.items():
+                have = series.setdefault(item, {})
+                for month, value in values.items():
+                    if fresh or month not in have:
+                        have[month] = value
+        except Exception as e:
+            print(f"  ! KNBS energy prices {key}: {e}")
+    if not downloads:
+        return old
+    items = []
+    for item, name, unit in ENERGY.values():
+        values = series.get(item) or {}
+        history = [[m, values[m]] for m in sorted(values) if _shift(latest, -12) <= m <= latest]
+        if history and history[-1][0] == latest:
+            items.append({"key": item, "name": name, "unit": unit, "history": history})
+    if not items:
+        raise ValueError("no prices for the latest month")
+    return {"month": latest, "source": "KNBS", "url": reports[latest], "items": items,
+            "read": sorted(read & set(wanted))}
+
+
+def build_fuel(path=Path(__file__).with_name("data") / "fuel_pricing.json"):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def write_economy(site, get=_get, fetch=_fetch):
     path = Path(site) / "data" / "economy.json"
     try:
@@ -233,7 +317,9 @@ def write_economy(site, get=_get, fetch=_fetch):
     except (OSError, ValueError):
         doc = {}
     builds = (("fx", lambda: build_fx(get)), ("inflation", lambda: build_inflation(get)),
-              ("kenya", lambda: build_kenya_monthly(fetch)))
+              ("kenya", lambda: build_kenya_monthly(fetch)),
+              ("energy", lambda: build_energy(doc.get("energy"), fetch)),
+              ("fuel", build_fuel))
     for key, build in builds:
         try:
             new = build()

@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
+from unittest import mock
 
 import economy
 
@@ -77,6 +78,37 @@ class EconomyTest(unittest.TestCase):
         self.assertEqual(economy.headline_rate("Total 100.0000 0.7 7.7", 12, 2026), 7.7)
         self.assertIsNone(economy.headline_rate("inflation was 4.0 per cent in June 2026", 12, 2026))
 
+    def test_energy_prices_are_read_once(self):
+        read = []
+
+        def pdf(content, pages):
+            read.append(content)
+            return "Petrol 1 Litre 185.59 227.85 224.85 -1.3 21.2 Electricity 200 kWh 5,530.12 5,630.56 5,600.30"
+
+        first = economy.build_energy(None, fake_fetch, pdf)
+        rows = {i["key"]: i for i in first["items"]}
+        self.assertEqual(first["month"], "2026-12")
+        self.assertEqual(rows["petrol"]["history"][0], ["2025-12", 185.59])
+        self.assertEqual(rows["power200"]["history"][-1], ["2026-12", 5600.3])
+        self.assertNotIn("diesel", rows)
+        full = {"url": first["url"], "read": first["read"], "items": [{"key": k, "history": [[m, 1.0] for m in ("2026-10", "2026-11", "2026-12")]}
+                                               for k, _, _ in economy.ENERGY.values()]}
+        read.clear()
+        self.assertIs(economy.build_energy(full, fake_fetch, pdf), full)
+        self.assertEqual(read, [])
+
+    def test_energy_table_variants(self):
+        text = ("Electricity-200 kWh 200 kWh 5 ,656.22 5,476.34 5,648.30 3.1 "
+                "Petrol (Nairobi) 1 Litre 186.31 214.25 214.03")
+        found = economy.energy_prices(text, "2026-07")
+        self.assertEqual(found, {"power200": {"2025-07": 5656.22, "2026-06": 5476.34, "2026-07": 5648.3}})
+
+    def test_fuel_parts_add_up_to_the_pump_price(self):
+        fuel = economy.build_fuel()
+        for i, f in enumerate(fuel["fuels"]):
+            parts = sum(item[i + 1] for g in fuel["groups"] for item in g["items"])
+            self.assertAlmostEqual(parts, f["total"], delta=0.025, msg=f["name"])
+
     def test_failed_fetch_keeps_last_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertTrue(economy.write_economy(tmp, fake_get, down))
@@ -88,7 +120,8 @@ class EconomyTest(unittest.TestCase):
 
     def test_nothing_fetched_writes_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
-            self.assertFalse(economy.write_economy(tmp, down, down))
+            with mock.patch.object(economy, "build_fuel", side_effect=OSError("missing")):
+                self.assertFalse(economy.write_economy(tmp, down, down))
             self.assertFalse((Path(tmp) / "data" / "economy.json").exists())
 
 

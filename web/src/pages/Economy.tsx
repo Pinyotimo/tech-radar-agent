@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from "react";
-import { ArrowLeftRight, Globe, Percent, TrendingUp } from "lucide-react";
+import { ArrowLeftRight, Fuel, Globe, Percent, TrendingUp } from "lucide-react";
 import Layout, { Loading } from "../components/Layout";
 import { Card, Change, Empty, Provenance, SectionTitle } from "../components/ui";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,7 +12,15 @@ const HistoryLine = lazy(() => import("../charts/Small").then((m) => ({ default:
 type Currency = { code: string; name: string; group: "major" | "africa"; series: [string, number][] };
 type Inflation = { code: string; name: string; group: "major" | "africa"; history: [number, number][]; estimate?: { year: number; value: number } };
 type Monthly = { month: string; value: number; source: string; url?: string | null; history: [string, number][] };
-type Economy = { updated: string; kenya?: Monthly; fx?: { as_of: string; source: string; currencies: Currency[] }; inflation?: { source: string; rows: Inflation[] } };
+type EnergyItem = { key: string; name: string; unit: string; history: [string, number][] };
+type Energy = { month: string; source: string; url?: string | null; items: EnergyItem[] };
+type Fuel = {
+  from: string; to: string; town: string; url: string; usd_rate: number; landed_months: string[];
+  fuels: { key: string; name: string; total: number; landed_usd: [number, number] }[];
+  /** Each item is a label then KES a litre, in the order of `fuels`. */
+  groups: { name: string; items: [string, ...number[]][] }[];
+};
+type Economy = { updated: string; fuel?: Fuel; energy?: Energy; kenya?: Monthly; fx?: { as_of: string; source: string; currencies: Currency[] }; inflation?: { source: string; rows: Inflation[] } };
 
 const GROUPS = [["africa", "Africa"], ["major", "Major currencies"]] as const;
 /** Enough digits for both 172.35 shillings to a pound and 0.0352 to a Ugandan shilling. */
@@ -123,6 +131,107 @@ function KenyaNow({ data }: { data: Monthly }) {
   );
 }
 
+/** Percent change in a price from `months` before its latest month. */
+function priceChange(history: [string, number][], months: number) {
+  const [latest, now] = history[history.length - 1];
+  const [y, m] = latest.split("-").map(Number);
+  const then = new Date(Date.UTC(y, m - 1 - months, 1)).toISOString().slice(0, 7);
+  const before = history.find(([d]) => d === then)?.[1];
+  return before ? (now / before - 1) * 100 : undefined;
+}
+
+/** A price change, coloured for the buyer: a rise is bad news. */
+function PriceMove({ v, label }: { v?: number; label: string }) {
+  if (v === undefined) return null;
+  const flat = Math.abs(v) < 0.05;
+  return (
+    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+      <span className={`chip tabular font-mono ${flat ? "" : v > 0 ? "down" : "up"}`}>{pct(flat ? 0 : v, 1)}</span>
+      <span className="text-xs text-muted">{label}</span>
+    </span>
+  );
+}
+
+function EnergyCosts({ data }: { data: Energy }) {
+  const [key, setKey] = useState("petrol");
+  const picked = data.items.find((i) => i.key === key) ?? data.items[0];
+  return (
+    <Card title="Fuel, electricity and cooking gas" icon={<Fuel />}>
+      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {data.items.map((i) => (
+          <li key={i.key}>
+            <button type="button" aria-pressed={i.key === picked.key} onClick={() => setKey(i.key)}
+              className={`w-full rounded-xl border bg-surface-2 px-3 py-2.5 text-left ${i.key === picked.key ? "border-[var(--accent)]" : "border-transparent hover:border-line"}`}>
+              <span className="block text-sm"><b>{i.name}</b> <span className="text-muted">· {i.unit}</span></span>
+              <span className="tabular block font-mono text-2xl font-bold">KES {num(i.history[i.history.length - 1][1])}</span>
+              <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1"><PriceMove v={priceChange(i.history, 1)} label="1 month" /><PriceMove v={priceChange(i.history, 12)} label="1 year" /></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="mb-1 mt-4 text-sm font-semibold">{picked.name}, KES for {picked.unit}</p>
+      <Suspense fallback={<Skeleton style={{ height: 180 }} className="w-full" />}>
+        <HistoryLine key={picked.key} points={picked.history.map(([m, v]) => ({ d: `${m}-15`, v }))} label="KES" height={180} riseIsBad axisWidth={56} />
+      </Suspense>
+      <p className="mt-2 text-xs text-muted">
+        National averages for {monthName(data.month, "long", "numeric")} from the{" "}
+        {data.url ? <a href={safeUrl(data.url)} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent">{data.source} report</a> : `${data.source} report`}
+        . Prices where you live can differ.
+      </p>
+    </Card>
+  );
+}
+
+/** Where each shilling of a litre goes, from the regulator's monthly notice. */
+function FuelBreakdown({ data }: { data: Fuel }) {
+  const [key, setKey] = useState(data.fuels[0].key);
+  const at = Math.max(0, data.fuels.findIndex((f) => f.key === key));
+  const fuel = data.fuels[at];
+  const groups = data.groups.map((g) => {
+    const items = g.items.map((i) => [i[0], i[at + 1] as number] as const).filter(([, v]) => v !== 0);
+    return { name: g.name, items, sum: items.reduce((a, [, v]) => a + v, 0) };
+  }).filter((g) => g.items.length);
+  const top = Math.max(...groups.map((g) => Math.abs(g.sum)));
+  const day = (d: string) => fmtDay(d, { day: "numeric", month: "short", year: "numeric" });
+  const [before, after] = fuel.landed_usd;
+  const old = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Nairobi" }) > data.to;
+  return (
+    <Card title="What makes up a litre of fuel" icon={<Fuel />}>
+      {old && <p className="mb-3 text-sm font-semibold down" role="status">This period has ended. The figures below are the last ones added here, not today's prices.</p>}
+      <Toggle label="Fuel" options={data.fuels.map((f) => [f.key, f.name] as const)} value={fuel.key} onChange={setKey} />
+      <p className="tabular mt-3 font-mono text-3xl font-bold">KES {num(fuel.total)}</p>
+      <p className="text-sm text-muted">Maximum {data.town} pump price, {day(data.from)} to {day(data.to)}</p>
+      <ul className="mt-4 space-y-4">
+        {groups.map((g) => (
+          <li key={g.name}>
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <b>{g.name}</b>
+              <span className="tabular whitespace-nowrap font-mono"><b>{g.sum < 0 ? "−" : ""}{num(Math.abs(g.sum))}</b> <span className="text-xs text-muted">{g.sum < 0 ? "off the price" : `${((g.sum / fuel.total) * 100).toFixed(0)}%`}</span></span>
+            </div>
+            <div className="mt-1 h-2 rounded-full bg-surface-2" aria-hidden>
+              <div className={`h-2 rounded-full ${g.sum < 0 ? "bg-[var(--muted)]" : "bg-[var(--accent)]"}`} style={{ width: `${(Math.abs(g.sum) / top) * 100}%` }} />
+            </div>
+            {g.items.length > 1 && (
+              <dl className="mt-1.5 grid gap-x-6 text-sm text-muted sm:grid-cols-2">
+                {g.items.map(([label, v]) => (
+                  <div key={label} className="flex justify-between gap-3 py-0.5"><dt>{label}</dt><dd className="tabular font-mono">{num(v)}</dd></div>
+                ))}
+              </dl>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-sm">
+        <b>Why it moved:</b> imported {fuel.name.toLowerCase()} cost US${num(after)} per 1,000 litres in {monthName(data.landed_months[1], "long", "numeric")},{" "}
+        {after < before ? "down" : "up"} from US${num(before)} the month before ({pct((after / before - 1) * 100, 1)}). The notice converts dollars at about KES {num(data.usd_rate)}.
+      </p>
+      <p className="mt-2 text-xs text-muted">
+        KES a litre, from the <a href={safeUrl(data.url)} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent">EPRA price notice</a>. Kenya imports all its refined fuel. Parts may differ from the total by a cent because of rounding.
+      </p>
+    </Card>
+  );
+}
+
 function InflationTable({ data }: { data: NonNullable<Economy["inflation"]> }) {
   const [group, setGroup] = useState<Inflation["group"]>("africa");
   const kenya = data.rows.find((r) => r.code === "KEN");
@@ -162,10 +271,12 @@ export default function EconomyPage() {
   if (loading) return <Layout><Loading what="figures" /></Layout>;
   return (
     <Layout>
-      <SectionTitle title="Inflation and currencies" sub="The Kenyan shilling against African and major currencies, and how fast prices are rising." icon={<Globe />} />
-      {data?.fx || data?.inflation || data?.kenya ? (
+      <SectionTitle title="Inflation and currencies" sub="How fast prices are rising, what fuel and power cost, and the shilling against African and major currencies." icon={<Globe />} />
+      {data?.fx || data?.inflation || data?.kenya || data?.energy || data?.fuel ? (
         <div className="space-y-4">
           {data.kenya && <KenyaNow data={data.kenya} />}
+          {data.energy && <EnergyCosts data={data.energy} />}
+          {data.fuel && <FuelBreakdown data={data.fuel} />}
           {data.fx && <Rates fx={data.fx} />}
           {data.inflation && <InflationTable data={data.inflation} />}
           <Provenance>

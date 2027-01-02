@@ -51,7 +51,10 @@ making predictions about upcoming tech trends and opportunities.
   the browser only (localStorage). Alerts are checked while a TechWatch tab is open; a browser notification is
   shown if the visitor allows it.
 - `#/economy` shows the shilling against African and major currencies (12 months, with a converter) and yearly
-  inflation by country, plus Kenya's latest monthly rate from the KNBS report. `economy.py` writes `data/economy.json` on each publish (no keys needed).
+  inflation by country, plus Kenya's latest monthly rate and national average petrol, diesel, kerosene, cooking gas and electricity prices
+  from the KNBS report. `economy.py` writes `data/economy.json` on each publish (no keys needed).
+  The fuel price breakdown is `data/fuel_pricing.json`: after EPRA's review on the 14th of each month, copy Annex II and
+  the landed costs from its notice into that file. The page says when the period has ended.
 - `#/week` shows a weekly recap (top stories, watchlist change, mood by day, next week's tech events), built in
   the browser from the stored editions. `feed.xml` is an RSS feed of the newest 30 editions.
 - The site installs as an app (manifest + `web/public/sw.js`): pages and data are network-first with a saved copy

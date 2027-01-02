@@ -1,0 +1,38 @@
+{
+  "from": "2026-12-15",
+  "to": "2027-01-14",
+  "town": "Nairobi",
+  "url": "https://www.epra.go.ke/maximum-retail-petroleum-prices-kenya-period-15th-december-2026-14th-january-2027",
+  "usd_rate": 130.46,
+  "landed_months": ["2026-10", "2026-11"],
+  "fuels": [
+    {"key": "petrol", "name": "Petrol", "total": 223.96, "landed_usd": [1037.30, 975.53]},
+    {"key": "diesel", "name": "Diesel", "total": 224.76, "landed_usd": [1137.09, 1076.81]},
+    {"key": "kerosene", "name": "Kerosene", "total": 195.24, "landed_usd": [1106.11, 928.43]}
+  ],
+  "groups": [
+    {"name": "Imported fuel (landed cost)", "items": [["Landed cost", 127.17, 140.57, 121.01]]},
+    {"name": "Taxes and levies", "items": [
+      ["Excise duty", 21.95, 11.37, 11.37],
+      ["Road Maintenance Levy", 25.00, 25.00, 0],
+      ["Value Added Tax (8%)", 16.59, 16.65, 14.46],
+      ["Petroleum Development Levy", 5.40, 5.40, 0.40],
+      ["Petroleum Regulatory Levy", 0.75, 0.75, 0.75],
+      ["Railway Development Levy", 2.43, 2.70, 2.34],
+      ["Anti-adulteration Levy", 0, 0, 18.00],
+      ["Merchant Shipping Levy", 0.03, 0.03, 0.03],
+      ["Import Declaration Fee", 3.03, 3.38, 2.92]
+    ]},
+    {"name": "Oil company margins", "items": [
+      ["Importer (wholesale) margin", 6.77, 6.69, 6.62],
+      ["Dealer (retail) margin", 12.78, 12.78, 12.78]
+    ]},
+    {"name": "Transport, storage and losses", "items": [
+      ["Pipeline, Mombasa to Nairobi", 2.87, 2.87, 2.87],
+      ["Pipeline losses", 0.05, 0.05, 0.04],
+      ["Depot losses", 0.93, 0.57, 0.47],
+      ["Delivery to stations", 1.18, 1.18, 1.18]
+    ]},
+    {"name": "Price stabilisation", "items": [["Price stabilisation", -2.97, -5.24, 0]]}
+  ]
+}
